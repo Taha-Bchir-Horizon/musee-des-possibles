@@ -1,0 +1,1607 @@
+"use client";
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import styles from "./Museum3D.module.css";
+import { mergeMuseumConfig } from "./default-data";
+import type {
+  Museum3DProps,
+  MuseumDrawerSection,
+  MuseumImage,
+  MuseumPlanData,
+  MuseumStageController,
+} from "./types";
+import { createWebGLMuseum } from "./webgl-museum";
+
+function imageSrc(img?: string | MuseumImage): string {
+  if (!img) return "";
+  return typeof img === "string" ? img : img.src;
+}
+
+function imageSrcSet(img?: string | MuseumImage): string | undefined {
+  if (!img || typeof img === "string") return undefined;
+  return img.srcSet;
+}
+
+function imageAlt(img: string | MuseumImage | undefined, fallback: string): string {
+  if (!img || typeof img === "string") return fallback;
+  return img.alt || fallback;
+}
+
+export function Museum3D({
+  config: configOverrides,
+  className,
+  onWorkOpen,
+  onActiveWorkChange,
+  onContactSubmit,
+  renderAboutPanel,
+  renderServicesPanel,
+  renderContactPanel,
+  renderWorkFooter,
+}: Museum3DProps) {
+  const config = useMemo(
+    () => mergeMuseumConfig(configOverrides),
+    [configOverrides],
+  );
+  const { colors, labels } = config;
+  const works = useMemo(() => config.projects.slice(0, 12), [config.projects]);
+  const worksRef = useRef(works);
+  worksRef.current = works;
+
+  const journalRef = useRef(config.journal);
+  journalRef.current = config.journal;
+
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const controllerRef = useRef<MuseumStageController | null>(null);
+  const markerRef = useRef<SVGGElement | null>(null);
+  const progressRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const wasDrawerOpenRef = useRef(false);
+  const animatingCloseRef = useRef(false);
+  const queuedActionRef = useRef<(() => void) | null>(null);
+  const enterOnReadyRef = useRef(false);
+
+  const [activeWork, setActiveWork] = useState(-1);
+  const [cardWork, setCardWork] = useState(0);
+  const [openWork, setOpenWork] = useState(-1);
+  const [section, setSection] = useState<MuseumDrawerSection>(null);
+  const [articleIndex, setArticleIndex] = useState(-1);
+  const [plan, setPlan] = useState<MuseumPlanData | null>(null);
+  const [fallbackMode, setFallbackMode] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  const [contactStatus, setContactStatus] = useState<
+    "idle" | "sending" | "sent" | "error"
+  >("idle");
+  const [formName, setFormName] = useState("");
+  const [formEmail, setFormEmail] = useState("");
+  const [formProject, setFormProject] = useState("");
+
+  const openWorkRef = useRef(-1);
+  openWorkRef.current = openWork;
+  const sectionRef = useRef<MuseumDrawerSection>(null);
+  sectionRef.current = section;
+  const articleRef = useRef(-1);
+  articleRef.current = articleIndex;
+
+  const onWorkOpenRef = useRef(onWorkOpen);
+  onWorkOpenRef.current = onWorkOpen;
+  const onActiveWorkChangeRef = useRef(onActiveWorkChange);
+  onActiveWorkChangeRef.current = onActiveWorkChange;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setReady(true), 7000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const updateHash = useCallback(
+    (hashPath: string, push = false, isArticle = false) => {
+      try {
+        const currentState =
+          window.history.state && typeof window.history.state === "object"
+            ? (window.history.state as Record<string, unknown>)
+            : {};
+        const nextUrl = hashPath
+          ? `#${hashPath}`
+          : window.location.pathname + window.location.search;
+        if (push) {
+          window.history.pushState(
+            {
+              ...currentState,
+              muDepth: ((currentState.muDepth as number | undefined) || 0) + 1,
+              muArticle: isArticle,
+            },
+            "",
+            nextUrl,
+          );
+        } else {
+          window.history.replaceState(
+            { ...currentState, muArticle: false },
+            "",
+            nextUrl,
+          );
+        }
+      } catch {
+        // Ignore history restrictions in sandboxed environments
+      }
+    },
+    [],
+  );
+
+  const closeSheet = useCallback(
+    (fromHash = false) => {
+      if (
+        (!sectionRef.current && openWorkRef.current < 0) ||
+        animatingCloseRef.current
+      ) {
+        return;
+      }
+      animatingCloseRef.current = true;
+      if (!fromHash) {
+        const depth =
+          (window.history.state as { muDepth?: number } | null)?.muDepth || 0;
+        if (depth > 0) window.history.go(-depth);
+        else updateHash("");
+      }
+
+      const ctrl = controllerRef.current;
+      ctrl?.setInset(0);
+      if (openWorkRef.current >= 0) void ctrl?.release();
+
+      const finish = () => {
+        animatingCloseRef.current = false;
+        setSection(null);
+        setOpenWork(-1);
+        setArticleIndex(-1);
+        const target = returnFocusRef.current;
+        returnFocusRef.current = null;
+        if (target && target.isConnected) {
+          target.focus({ preventScroll: true });
+        }
+        const queued = queuedActionRef.current;
+        queuedActionRef.current = null;
+        if (queued) window.setTimeout(queued, 0);
+      };
+
+      const drawer = drawerRef.current;
+      const reduced =
+        typeof matchMedia !== "undefined" &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (drawer && !reduced && typeof drawer.animate === "function") {
+        drawer
+          .animate(
+            [{ transform: "none" }, { transform: "translateX(100%)" }],
+            {
+              duration: 620,
+              easing: "cubic-bezier(0.6, 0, 0.2, 1)",
+              fill: "forwards",
+            },
+          )
+          .finished.then(finish, finish);
+      } else {
+        finish();
+      }
+    },
+    [updateHash],
+  );
+
+  const leaveArticle = useCallback(() => {
+    setArticleIndex(-1);
+    if (sheetRef.current) sheetRef.current.scrollTop = 0;
+    if ((window.history.state as { muArticle?: boolean } | null)?.muArticle) {
+      window.history.back();
+    } else {
+      updateHash("journal");
+    }
+  }, [updateHash]);
+
+  const openArticle = useCallback(
+    (index: number) => {
+      const slug = journalRef.current[index]?.slug;
+      setArticleIndex(index);
+      if (sheetRef.current) sheetRef.current.scrollTop = 0;
+      if (slug) updateHash(`journal/${slug}`, true, true);
+    },
+    [updateHash],
+  );
+
+  const openSection = useCallback(
+    (
+      next: Exclude<MuseumDrawerSection, null>,
+      triggerEl?: HTMLElement | null,
+    ) => {
+      if (animatingCloseRef.current) {
+        queuedActionRef.current = () => openSection(next, triggerEl);
+        return;
+      }
+      if (sectionRef.current === next) {
+        if (next === "journal" && articleRef.current >= 0) leaveArticle();
+        return;
+      }
+      const isFreshOpen = !sectionRef.current && openWorkRef.current < 0;
+      if (isFreshOpen) returnFocusRef.current = triggerEl || null;
+      if (openWorkRef.current >= 0) {
+        setOpenWork(-1);
+        void controllerRef.current?.release();
+      }
+      setSection(next);
+      setArticleIndex(-1);
+      updateHash(next, isFreshOpen);
+      if (sheetRef.current) sheetRef.current.scrollTop = 0;
+    },
+    [leaveArticle, updateHash],
+  );
+
+  const openWorkDetail = useCallback(
+    (index: number, triggerEl?: HTMLElement | null, fromHash = false) => {
+      const item = worksRef.current[index];
+      if (!item) return;
+      if (animatingCloseRef.current) {
+        queuedActionRef.current = () =>
+          openWorkDetail(index, triggerEl, fromHash);
+        return;
+      }
+      if (openWorkRef.current < 0 && !sectionRef.current) {
+        returnFocusRef.current = triggerEl || null;
+      }
+      if (!fromHash) {
+        const shouldPush =
+          openWorkRef.current < 0 &&
+          (!sectionRef.current || sectionRef.current === "collection");
+        updateHash(item.slug ? `work/${item.slug}` : "work", shouldPush);
+      }
+      setSection(null);
+      setArticleIndex(-1);
+      setCardWork(index);
+      setOpenWork(index);
+      if (sheetRef.current) sheetRef.current.scrollTop = 0;
+
+      onWorkOpenRef.current?.(item, index);
+
+      const ctrl = controllerRef.current;
+      if (ctrl) {
+        const drawerWidth =
+          drawerRef.current?.offsetWidth || Math.max(window.innerWidth * 0.5, 480);
+        const inset =
+          window.innerWidth <= 809 ? 0 : drawerWidth / window.innerWidth;
+        ctrl.setInset(inset > 0.9 ? 0 : inset);
+        void ctrl.focus(index);
+      }
+    },
+    [updateHash],
+  );
+
+  const stepOpenWork = useCallback(
+    (dir: -1 | 1) => {
+      const curr = openWorkRef.current;
+      const len = worksRef.current.length;
+      if (curr < 0 || animatingCloseRef.current || !len) return;
+      openWorkDetail((curr + dir + len) % len);
+    },
+    [openWorkDetail],
+  );
+
+  const handleHomeClick = useCallback(() => {
+    if (sectionRef.current || openWorkRef.current >= 0) {
+      closeSheet();
+    } else {
+      controllerRef.current?.goToStart();
+    }
+  }, [closeSheet]);
+
+  const drawerOpen = Boolean(section) || openWork >= 0;
+
+  // Slide-in drawer animation & inset updates
+  useEffect(() => {
+    if (drawerOpen && !wasDrawerOpenRef.current) {
+      const drawer = drawerRef.current;
+      const reduced =
+        typeof matchMedia !== "undefined" &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (drawer && !reduced && typeof drawer.animate === "function") {
+        drawer.animate(
+          [{ transform: "translateX(100%)" }, { transform: "none" }],
+          { duration: 820, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        );
+      }
+      sheetRef.current?.focus({ preventScroll: true });
+    }
+    wasDrawerOpenRef.current = drawerOpen;
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const syncInset = () => {
+      if (animatingCloseRef.current) return;
+      const w = drawerRef.current?.offsetWidth || 0;
+      const cw = canvasRef.current?.clientWidth || 1;
+      const ratio = w / cw;
+      controllerRef.current?.setInset(ratio > 0.9 ? 0 : ratio);
+    };
+    syncInset();
+    window.addEventListener("resize", syncInset);
+    return () => window.removeEventListener("resize", syncInset);
+  }, [drawerOpen]);
+
+  // URL hash navigation
+  useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (hash && animatingCloseRef.current) {
+        queuedActionRef.current = syncFromHash;
+        return;
+      }
+      const releaseIfWork = () => {
+        if (openWorkRef.current >= 0) {
+          setOpenWork(-1);
+          void controllerRef.current?.release();
+        }
+      };
+
+      if (
+        hash === "menu" ||
+        hash === "collection" ||
+        hash === "about" ||
+        hash === "services" ||
+        hash === "journal" ||
+        hash === "contact"
+      ) {
+        releaseIfWork();
+        setSection(hash);
+        setArticleIndex(-1);
+      } else if (hash.startsWith("journal/")) {
+        releaseIfWork();
+        setSection("journal");
+        const idx = journalRef.current.findIndex(
+          (p) => p.slug === hash.slice(8),
+        );
+        setArticleIndex(idx);
+      } else if (hash.startsWith("work/")) {
+        const idx = worksRef.current.findIndex(
+          (w) => w.slug === hash.slice(5),
+        );
+        if (idx >= 0 && controllerRef.current) {
+          openWorkDetail(idx, null, true);
+        }
+      } else if (!hash && (openWorkRef.current >= 0 || sectionRef.current)) {
+        closeSheet(true);
+      }
+    };
+
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, [closeSheet, openWorkDetail]);
+
+  // Sliding underline mark in desktop nav
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const updateMark = () => {
+      const current = header.querySelector<HTMLElement>(
+        "[data-nav-links] [aria-current]",
+      );
+      const mark = header.querySelector<HTMLElement>("[data-nav-mark]");
+      if (current && mark) {
+        mark.style.width = `${current.offsetWidth}px`;
+        mark.style.transform = `translateX(${current.offsetLeft}px)`;
+      }
+    };
+    updateMark();
+    window.addEventListener("resize", updateMark);
+    document.fonts?.ready?.then(updateMark);
+    return () => window.removeEventListener("resize", updateMark);
+  }, [section]);
+
+  // Initialize WebGL2 museum stage & pointer/wheel/touch/keyboard interactions
+  const worksKey = useMemo(
+    () =>
+      JSON.stringify(
+        works.map((w) => [imageSrc(w.image), w.title, w.discipline, w.year]),
+      ),
+    [works],
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const stage = stageRef.current;
+    if (!canvas || !stage) return;
+
+    const computedFont =
+      getComputedStyle(stage).fontFamily ||
+      "Geist, Inter, Helvetica, Arial, sans-serif";
+
+    const ctrl = createWebGLMuseum(canvas, {
+      theme: config.theme,
+      projects: worksRef.current.map((w) => ({
+        image: imageSrc(w.image),
+        title: w.title,
+        discipline: w.discipline,
+        year: w.year,
+      })),
+      wall: colors.wall,
+      floor: colors.floor,
+      stone: colors.stone,
+      frame: colors.frame,
+      accent: colors.accent,
+      ink: colors.ink,
+      mount: config.theme === "futuristic" ? "#101A32" : colors.paper,
+      rooms: config.rooms,
+      closing: config.closing,
+      fontFamily: computedFont,
+      onReady: () => setReady(true),
+      onActive: (idx) => {
+        setActiveWork(idx);
+        if (idx >= 0) {
+          setCardWork(idx);
+          onActiveWorkChangeRef.current?.(worksRef.current[idx] ?? null, idx);
+        } else {
+          onActiveWorkChangeRef.current?.(null, idx);
+        }
+      },
+      onMove: (progress, x, z, yaw) => {
+        if (progressRef.current) {
+          progressRef.current.style.transform = `scaleX(${progress})`;
+        }
+        if (markerRef.current) {
+          markerRef.current.setAttribute(
+            "transform",
+            `translate(${(11 - z).toFixed(2)} ${(x + 12).toFixed(2)}) rotate(${((yaw * 180) / Math.PI).toFixed(1)})`,
+          );
+        }
+      },
+    });
+
+    if (!ctrl) {
+      setFallbackMode(true);
+      setReady(true);
+      return;
+    }
+
+    controllerRef.current = ctrl;
+    setPlan(ctrl.plan());
+
+    if (enterOnReadyRef.current) {
+      enterOnReadyRef.current = false;
+      if (worksRef.current.length) ctrl.goTo(0);
+      else ctrl.nudge(10, true);
+    }
+
+    if (window.location.hash.startsWith("#work/")) {
+      const slug = window.location.hash.slice(6);
+      const idx = worksRef.current.findIndex((w) => w.slug === slug);
+      if (idx >= 0) {
+        window.setTimeout(() => openWorkDetail(idx, null, true), 300);
+      }
+    }
+
+    const wheelSpeed = 0.0145 * (config.walkSpeed || 1);
+    let touchLastY = 0;
+    let touchLastX = 0;
+    let touchMoved = 0;
+    let pointerDown = false;
+    let downX = 0;
+    let downY = 0;
+    let dragDist = 0;
+
+    // Smoothly detect trackpad momentum tail vs mouse wheel clicks
+    let prevDelta = 0;
+    let prevTime = 0;
+    let prevSign = 0;
+    let streak = 0;
+    let isMomentum = false;
+    const checkTrackpadTail = (deltaY: number) => {
+      const mag = Math.abs(deltaY);
+      const now = performance.now();
+      const sign = Math.sign(deltaY);
+      if (now - prevTime > 140 || sign !== prevSign || mag > prevDelta * 1.1 + 1) {
+        streak = 0;
+        isMomentum = false;
+      } else if (mag < prevDelta && ++streak >= 6) {
+        isMomentum = true;
+      }
+      prevDelta = mag;
+      prevTime = now;
+      prevSign = sign;
+      return isMomentum;
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (openWorkRef.current >= 0 || sectionRef.current) return;
+      e.preventDefault();
+      const px = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+      ctrl.nudge(px * wheelSpeed * (checkTrackpadTail(e.deltaY) ? 0.22 : 1));
+    };
+
+    let gestureMode: "" | "walk" | "look" | "none" = "";
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchLastTime = 0;
+    let swipeVel = 0;
+
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      touchLastY = touchStartY = t.clientY;
+      touchLastX = touchStartX = t.clientX;
+      touchMoved = 0;
+      gestureMode = "";
+      swipeVel = 0;
+      touchLastTime = performance.now();
+      ctrl.hold();
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (openWorkRef.current >= 0 || sectionRef.current) return;
+      e.preventDefault();
+      if (e.touches.length > 1) {
+        gestureMode = "none";
+        return;
+      }
+      const t = e.touches[0];
+      if (!t) return;
+      const cy = t.clientY;
+      const cx = t.clientX;
+      const now = performance.now();
+      touchMoved += Math.abs(touchLastY - cy) + Math.abs(touchLastX - cx);
+      if (!gestureMode && Math.hypot(cx - touchStartX, cy - touchStartY) > 7) {
+        gestureMode =
+          Math.abs(cx - touchStartX) > Math.abs(cy - touchStartY) * 1.25
+            ? "look"
+            : "walk";
+      }
+      if (gestureMode === "walk") {
+        const delta = (touchLastY - cy) * wheelSpeed * 3.4;
+        ctrl.nudge(delta, false, 3.6);
+        const dtSec = Math.max(0.008, (now - touchLastTime) / 1000);
+        swipeVel = swipeVel * 0.65 + (delta / dtSec) * 0.35;
+      } else if (gestureMode === "look") {
+        ctrl.look((touchLastX - cx) * -0.0036, 0);
+      }
+      touchLastY = cy;
+      touchLastX = cx;
+      touchLastTime = now;
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length) return;
+      const recent = performance.now() - touchLastTime < 90;
+      if (
+        e.type === "touchend" &&
+        gestureMode === "walk" &&
+        recent &&
+        Math.abs(swipeVel) > 1.2 &&
+        openWorkRef.current < 0 &&
+        !sectionRef.current
+      ) {
+        ctrl.fling(swipeVel * 0.75);
+      }
+      gestureMode = "";
+      swipeVel = 0;
+    };
+
+    const toNdc = (e: PointerEvent): [number, number] => {
+      const rect = canvas.getBoundingClientRect();
+      return [
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        1 - ((e.clientY - rect.top) / rect.height) * 2,
+      ];
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== "touch" && e.target === canvas) {
+        pointerDown = true;
+        dragDist = 0;
+        downX = e.clientX;
+        downY = e.clientY;
+      }
+    };
+
+    const onPointerUp = () => {
+      pointerDown = false;
+      canvas.style.cursor = "";
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (
+        e.pointerType === "touch" ||
+        openWorkRef.current >= 0 ||
+        sectionRef.current
+      ) {
+        return;
+      }
+      const [nx, ny] = toNdc(e);
+      if (pointerDown) {
+        dragDist += Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY);
+        ctrl.look((e.clientX - downX) * -0.0028, (e.clientY - downY) * 0.0016);
+        downX = e.clientX;
+        downY = e.clientY;
+        if (dragDist > 5) canvas.style.cursor = "grabbing";
+      } else {
+        ctrl.pointer(nx, ny);
+        canvas.style.cursor =
+          e.target === canvas && ctrl.pick(nx, ny) >= 0 ? "pointer" : "grab";
+      }
+    };
+
+    const onCanvasClick = (e: MouseEvent) => {
+      if (e.target !== canvas || touchMoved > 8 || dragDist > 5) {
+        touchMoved = 0;
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = 1 - ((e.clientY - rect.top) / rect.height) * 2;
+      const hit = ctrl.pick(nx, ny);
+      if (hit >= 0) openWorkDetail(hit);
+      else ctrl.walkTo(nx, ny);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (sectionRef.current && openWorkRef.current < 0) {
+        if (e.key === "Escape") {
+          if (articleRef.current >= 0) leaveArticle();
+          else closeSheet();
+        }
+        return;
+      }
+      if (openWorkRef.current >= 0) {
+        if (e.key === "Escape") closeSheet();
+        else if (e.key === "ArrowRight") stepOpenWork(1);
+        else if (e.key === "ArrowLeft") stepOpenWork(-1);
+        return;
+      }
+
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      const walkSteps: Record<string, number> = {
+        ArrowDown: -1.6,
+        ArrowUp: 1.6,
+        s: -1.6,
+        w: 1.6,
+        PageDown: 10,
+        PageUp: -10,
+      };
+
+      if (key === "ArrowLeft") {
+        e.preventDefault();
+        ctrl.stepWork(-1);
+      } else if (key === "ArrowRight") {
+        e.preventDefault();
+        ctrl.stepWork(1);
+      } else if (key === "a") {
+        e.preventDefault();
+        ctrl.look(0.14, 0);
+      } else if (key === "d") {
+        e.preventDefault();
+        ctrl.look(-0.14, 0);
+      } else if (e.key === " " && tag !== "BUTTON" && tag !== "A") {
+        e.preventDefault();
+        ctrl.nudge(e.shiftKey ? -8 : 8, true);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        ctrl.goToStart();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        ctrl.goToEnd();
+      } else if (walkSteps[key] !== undefined) {
+        e.preventDefault();
+        ctrl.nudge(walkSteps[key], Math.abs(walkSteps[key]) > 2);
+      }
+    };
+
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: false });
+    stage.addEventListener("touchend", onTouchEnd, { passive: true });
+    stage.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    stage.addEventListener("pointerdown", onPointerDown);
+    stage.addEventListener("pointermove", onPointerMove);
+    stage.addEventListener("click", onCanvasClick);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      stage.removeEventListener("wheel", onWheel);
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
+      stage.removeEventListener("touchend", onTouchEnd);
+      stage.removeEventListener("touchcancel", onTouchEnd);
+      stage.removeEventListener("pointerdown", onPointerDown);
+      stage.removeEventListener("pointermove", onPointerMove);
+      stage.removeEventListener("click", onCanvasClick);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("keydown", onKeyDown);
+      ctrl.destroy();
+      controllerRef.current = null;
+    };
+  }, [
+    worksKey,
+    colors.wall,
+    colors.floor,
+    colors.stone,
+    colors.frame,
+    colors.accent,
+    colors.ink,
+    colors.paper,
+    config.rooms,
+    config.closing,
+    config.walkSpeed,
+    config.theme,
+    openWorkDetail,
+    leaveArticle,
+    closeSheet,
+    stepOpenWork,
+  ]);
+
+  const handleFormSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (contactStatus === "sending") return;
+    setContactStatus("sending");
+    try {
+      if (onContactSubmit) {
+        await onContactSubmit({
+          name: formName,
+          email: formEmail,
+          project: formProject,
+        });
+      } else {
+        await new Promise((r) => window.setTimeout(r, 450));
+      }
+      setContactStatus("sent");
+      setFormName("");
+      setFormEmail("");
+      setFormProject("");
+    } catch {
+      setContactStatus("error");
+    }
+  };
+
+  const navSections: Array<[Exclude<MuseumDrawerSection, null | "menu">, string]> =
+    [
+      ["collection", labels.collection],
+      ["about", labels.about],
+      ["services", labels.services],
+      ["journal", labels.journal],
+      ["contact", labels.contact],
+    ];
+
+  const isFuturistic = config.theme === "futuristic";
+  const surfaceBg = isFuturistic ? "rgba(13, 22, 44, 0.78)" : colors.paper;
+  const drawerBg = isFuturistic ? "rgba(11, 18, 36, 0.94)" : colors.paper;
+  const ctaBg = colors.primary ?? colors.ink;
+  const ctaFg = colors.primaryInk ?? colors.paper;
+  const themeVars = {
+    "--mu-accent": colors.accent,
+    "--mu-border": colors.border ?? "rgba(94, 234, 212, 0.24)",
+  } as React.CSSProperties;
+
+  const currentWork = works[cardWork];
+  const openWorkItem = openWork >= 0 ? works[openWork] : null;
+  const showCard = Boolean(currentWork) && activeWork >= 0 && !drawerOpen;
+  const showIntro = activeWork === -1 && !drawerOpen;
+
+  const drawerLabel = openWorkItem
+    ? openWorkItem.title
+    : section === "collection"
+      ? labels.collection
+      : section === "about"
+        ? labels.about
+        : section === "services"
+          ? labels.services
+          : section === "journal"
+            ? labels.journal
+            : section === "contact"
+              ? labels.contact
+              : labels.menu;
+
+  const headerEl = (
+    <header
+      ref={headerRef}
+      className={drawerOpen ? `${styles.top} ${styles.raised}` : styles.top}
+    >
+      <button
+        type="button"
+        className={styles.logo}
+        style={{ color: colors.ink }}
+        onClick={handleHomeClick}
+      >
+        {config.brand}
+      </button>
+
+      <nav
+        className={styles.nav}
+        aria-label={labels.menu}
+        style={{ backgroundColor: surfaceBg }}
+      >
+        <span className={styles.navLinks} data-nav-links="">
+          <i
+            className={styles.navMark}
+            data-nav-mark=""
+            style={{ background: isFuturistic ? colors.accent : colors.ink }}
+          />
+          <button
+            type="button"
+            className={styles.navItem}
+            aria-current={section ? undefined : "page"}
+            style={{ color: colors.ink }}
+            onClick={handleHomeClick}
+          >
+            {labels.home}
+          </button>
+          {navSections.map(([key, text]) => (
+            <button
+              key={key}
+              type="button"
+              className={styles.navItem}
+              aria-current={section === key ? "page" : undefined}
+              style={{ color: colors.ink }}
+              onClick={(e) => openSection(key, e.currentTarget)}
+            >
+              {text}
+            </button>
+          ))}
+          {config.extraLinks.map((lnk) => (
+            <a
+              key={lnk.label}
+              href={lnk.href}
+              target={lnk.external ? "_blank" : undefined}
+              rel={lnk.external ? "noreferrer noopener" : undefined}
+              className={styles.navItem}
+              style={{ color: colors.ink }}
+            >
+              {lnk.label}
+            </a>
+          ))}
+        </span>
+
+        <button
+          type="button"
+          className={`${styles.navItem} ${styles.menuBtn}`}
+          aria-expanded={drawerOpen}
+          style={{ color: colors.ink }}
+          onClick={(e) =>
+            drawerOpen
+              ? handleHomeClick()
+              : openSection("menu", e.currentTarget)
+          }
+        >
+          {drawerOpen ? labels.sheetClose : labels.menu}
+        </button>
+      </nav>
+    </header>
+  );
+
+  const renderDrawerBody = () => {
+    if (openWorkItem) {
+      const prevWork = works[(openWork - 1 + works.length) % works.length];
+      const nextWork = works[(openWork + 1) % works.length];
+      const storySections = [
+        [labels.brief, openWorkItem.brief],
+        [labels.idea, openWorkItem.idea],
+        [labels.result, openWorkItem.result],
+      ].filter((pair): pair is [string, string] => Boolean(pair[1]));
+
+      const factRows = [
+        [labels.client, openWorkItem.client],
+        [labels.discipline, openWorkItem.discipline],
+        [labels.year, openWorkItem.year],
+        [labels.role, openWorkItem.role],
+        [labels.materials, openWorkItem.materials],
+        [labels.size, openWorkItem.size],
+        [labels.madeIn, openWorkItem.madeIn],
+      ].filter((pair): pair is [string, string] => Boolean(pair[1]));
+
+      return (
+        <>
+          <div className={styles.pImg}>
+            <img
+              src={imageSrc(openWorkItem.image)}
+              srcSet={imageSrcSet(openWorkItem.image)}
+              sizes="100vw"
+              decoding="async"
+              alt={imageAlt(openWorkItem.image, openWorkItem.title)}
+            />
+          </div>
+          <h2>{openWorkItem.title}</h2>
+          {openWorkItem.badge && (
+            <span className={styles.badge}>{openWorkItem.badge}</span>
+          )}
+          <p className={styles.lead}>{openWorkItem.description}</p>
+          <div className={styles.pGrid}>
+            <div className={styles.pStory}>
+              {storySections.map(([heading, copy]) => (
+                <section key={heading}>
+                  <h3>{heading}</h3>
+                  <p>{copy}</p>
+                </section>
+              ))}
+            </div>
+            <dl className={styles.pFacts}>
+              {factRows.map(([dt, dd]) => (
+                <div key={dt}>
+                  <dt>{dt}</dt>
+                  <dd>{dd}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          {openWorkItem.gallery && openWorkItem.gallery.length > 0 && (
+            <div className={styles.gal}>
+              {openWorkItem.gallery.map((gImg, idx) => (
+                <div key={`${imageSrc(gImg)}-${idx}`}>
+                  <img
+                    src={imageSrc(gImg)}
+                    srcSet={imageSrcSet(gImg)}
+                    sizes="(max-width: 809px) 100vw, 42vw"
+                    loading="lazy"
+                    decoding="async"
+                    alt={imageAlt(gImg, openWorkItem.title)}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {openWorkItem.link && (
+            <a
+              href={openWorkItem.link.href}
+              target={openWorkItem.link.external ? "_blank" : undefined}
+              rel={openWorkItem.link.external ? "noreferrer noopener" : undefined}
+              className={styles.btn}
+              style={{ background: ctaBg, color: ctaFg }}
+            >
+              {openWorkItem.link.label || labels.visitWork}
+            </a>
+          )}
+
+          {renderWorkFooter?.(openWorkItem, openWork)}
+
+          {works.length > 1 && (
+            <div className={styles.pNav}>
+              <button
+                type="button"
+                style={{ color: colors.ink }}
+                onClick={() => stepOpenWork(-1)}
+              >
+                <small>{labels.previous}</small>
+                <span>{prevWork?.title}</span>
+              </button>
+              <button
+                type="button"
+                style={{ color: colors.ink }}
+                onClick={() => stepOpenWork(1)}
+              >
+                <small>{labels.next}</small>
+                <span>{nextWork?.title}</span>
+              </button>
+            </div>
+          )}
+        </>
+      );
+    }
+
+    if (section === "menu") {
+      return (
+        <div className={styles.mobileMenu}>
+          <button
+            type="button"
+            style={{ color: colors.ink }}
+            onClick={handleHomeClick}
+          >
+            {labels.home}
+          </button>
+          {navSections.map(([key, text]) => (
+            <button
+              key={key}
+              type="button"
+              style={{ color: colors.ink }}
+              onClick={(e) => openSection(key, e.currentTarget)}
+            >
+              {text}
+            </button>
+          ))}
+          {config.extraLinks.map((lnk) => (
+            <a
+              key={lnk.label}
+              href={lnk.href}
+              target={lnk.external ? "_blank" : undefined}
+              rel={lnk.external ? "noreferrer noopener" : undefined}
+              style={{ color: colors.ink }}
+            >
+              {lnk.label}
+            </a>
+          ))}
+        </div>
+      );
+    }
+
+    if (section === "collection") {
+      return (
+        <>
+          <h2>{labels.collectionHeading}</h2>
+          <p className={styles.lead}>{labels.collectionIntro}</p>
+          <ul className={styles.rows}>
+            {works.map((w, idx) => (
+              <li key={w.id || idx}>
+                <button
+                  type="button"
+                  style={{ color: colors.ink }}
+                  onClick={() => openWorkDetail(idx)}
+                >
+                  <img
+                    src={imageSrc(w.image)}
+                    srcSet={imageSrcSet(w.image)}
+                    sizes="56px"
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
+                  <strong>{w.title}</strong>
+                  <span>{w.discipline}</span>
+                  <span>{w.year}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    }
+
+    if (section === "about") {
+      if (renderAboutPanel) return renderAboutPanel(config.about);
+      return (
+        <>
+          <h2>{config.about.heading}</h2>
+          <p className={styles.statement}>{config.about.statement}</p>
+          {config.about.image && (
+            <div className={styles.fig}>
+              <img
+                src={imageSrc(config.about.image)}
+                srcSet={imageSrcSet(config.about.image)}
+                sizes="(max-width: 809px) 100vw, 42vw"
+                alt={imageAlt(config.about.image, config.about.heading)}
+              />
+            </div>
+          )}
+          <div className={styles.text}>
+            {config.about.paragraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
+            ))}
+          </div>
+          <dl className={styles.facts}>
+            {config.about.facts.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <h3>{config.about.approachHeading}</h3>
+          <div className={styles.approach}>
+            {config.about.approach.map((step) => (
+              <div key={step.title}>
+                <strong>{step.title}</strong>
+                <p>{step.text}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      );
+    }
+
+    if (section === "services") {
+      if (renderServicesPanel) {
+        return renderServicesPanel(config.services, () =>
+          openSection("contact"),
+        );
+      }
+      return (
+        <>
+          <h2>{config.services.heading}</h2>
+          <p className={styles.lead}>{config.services.intro}</p>
+          <div className={styles.servicesList}>
+            {config.services.items.map((item) => (
+              <div key={item.title} className={styles.serviceItem}>
+                <div className={styles.serviceRow}>
+                  <h3>{item.title}</h3>
+                  <span>{item.price}</span>
+                </div>
+                <p>{item.description}</p>
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            className={styles.btn}
+            style={{ background: ctaBg, color: ctaFg }}
+            onClick={() => openSection("contact")}
+          >
+            {config.services.ctaLabel}
+          </button>
+        </>
+      );
+    }
+
+    if (section === "journal") {
+      const post = articleIndex >= 0 ? config.journal[articleIndex] : null;
+      if (post) {
+        return (
+          <>
+            <button
+              type="button"
+              className={`${styles.link} ${styles.back}`}
+              style={{ color: colors.ink }}
+              onClick={leaveArticle}
+            >
+              {labels.journalBack}
+            </button>
+            <h2>{post.title}</h2>
+            <span className={styles.date}>{post.date}</span>
+            {post.image && (
+              <div className={styles.fig}>
+                <img
+                  src={imageSrc(post.image)}
+                  srcSet={imageSrcSet(post.image)}
+                  sizes="(max-width: 809px) 100vw, 42vw"
+                  alt={imageAlt(post.image, post.title)}
+                />
+              </div>
+            )}
+            <div className={styles.text}>
+              {post.body
+                .split(/\n\s*\n/)
+                .filter(Boolean)
+                .map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+            </div>
+          </>
+        );
+      }
+
+      return (
+        <>
+          <h2>{labels.journalHeading}</h2>
+          <p className={styles.lead}>{labels.journalIntro}</p>
+          <ul className={styles.posts}>
+            {config.journal.map((item, idx) => (
+              <li key={item.id || idx}>
+                <button
+                  type="button"
+                  style={{ color: colors.ink }}
+                  onClick={() => openArticle(idx)}
+                >
+                  {item.image && (
+                    <img
+                      src={imageSrc(item.image)}
+                      srcSet={imageSrcSet(item.image)}
+                      sizes="120px"
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                    />
+                  )}
+                  <span>
+                    <strong>{item.title}</strong>
+                    <small>{item.date}</small>
+                    <i>{item.excerpt}</i>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    }
+
+    if (section === "contact") {
+      if (renderContactPanel) return renderContactPanel(config.contact);
+      const submitText =
+        contactStatus === "sending"
+          ? config.contact.sendingLabel
+          : contactStatus === "sent"
+            ? config.contact.sentLabel
+            : contactStatus === "error"
+              ? config.contact.errorLabel
+              : config.contact.submitLabel;
+
+      return (
+        <>
+          <h2>{config.contact.heading}</h2>
+          <p className={styles.lead}>{config.contact.intro}</p>
+          <form className={styles.contactForm} onSubmit={handleFormSubmit}>
+            <div className={styles.field}>
+              <label htmlFor="mu-contact-name">{config.contact.nameLabel}</label>
+              <input
+                id="mu-contact-name"
+                type="text"
+                required
+                value={formName}
+                onChange={(e) => {
+                  setFormName(e.target.value);
+                  if (contactStatus === "sent") setContactStatus("idle");
+                }}
+                placeholder={config.contact.namePlaceholder}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="mu-contact-email">
+                {config.contact.emailLabel}
+              </label>
+              <input
+                id="mu-contact-email"
+                type="email"
+                required
+                value={formEmail}
+                onChange={(e) => {
+                  setFormEmail(e.target.value);
+                  if (contactStatus === "sent") setContactStatus("idle");
+                }}
+                placeholder={config.contact.emailPlaceholder}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="mu-contact-project">
+                {config.contact.projectLabel}
+              </label>
+              <textarea
+                id="mu-contact-project"
+                required
+                value={formProject}
+                onChange={(e) => {
+                  setFormProject(e.target.value);
+                  if (contactStatus === "sent") setContactStatus("idle");
+                }}
+                placeholder={config.contact.projectPlaceholder}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={contactStatus === "sending"}
+              className={styles.btn}
+              style={{
+                background: ctaBg,
+                color: ctaFg,
+                justifySelf: "start",
+              }}
+            >
+              {submitText}
+            </button>
+          </form>
+
+          <dl className={styles.facts}>
+            {config.contact.details.map((detail) => (
+              <div key={detail.label}>
+                <dt>{detail.label}</dt>
+                <dd>{detail.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className={styles.social}>
+            {config.contact.social.map((soc) => (
+              <a
+                key={soc.label}
+                href={soc.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                className={styles.link}
+                style={{ color: colors.ink }}
+              >
+                {soc.label}
+              </a>
+            ))}
+          </div>
+        </>
+      );
+    }
+
+    return null;
+  };
+
+  const drawerLayer = drawerOpen ? (
+    <div className={styles.layer}>
+      <button
+        type="button"
+        className={styles.scrim}
+        aria-label={labels.sheetClose}
+        onClick={() => closeSheet()}
+      />
+      <div
+        ref={drawerRef}
+        className={styles.drawer}
+        style={{ background: drawerBg }}
+      >
+        <button
+          type="button"
+          className={styles.tab}
+          aria-label={labels.sheetClose}
+          style={{ background: drawerBg, color: colors.ink }}
+          onClick={() => closeSheet()}
+        >
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M5 5l10 10M15 5L5 15"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            />
+          </svg>
+        </button>
+
+        <div
+          ref={sheetRef}
+          className={styles.sheet}
+          role="dialog"
+          aria-label={drawerLabel}
+          tabIndex={-1}
+          style={{ color: colors.ink }}
+        >
+          <div
+            className={styles.page}
+            key={`${section ?? "work"}-${openWork}-${articleIndex}`}
+          >
+            {renderDrawerBody()}
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
+  if (fallbackMode) {
+    return (
+      <section
+        data-theme={config.theme}
+        className={`${styles.fallback} ${className ?? ""}`}
+        style={{ ...themeVars, background: colors.floor, color: colors.ink }}
+      >
+        {headerEl}
+        {config.eyebrow && <p className={styles.eyebrow}>{config.eyebrow}</p>}
+        <h1 style={{ margin: "0 0 16px", fontSize: 40, fontWeight: 500 }}>
+          {config.heading}
+        </h1>
+        <p style={{ margin: "0 0 48px", maxWidth: 520, lineHeight: 1.5 }}>
+          {config.intro}
+        </p>
+        <div className={styles.fallbackGrid}>
+          {works.map((w, idx) => (
+            <button
+              key={w.id || idx}
+              type="button"
+              className={styles.fallbackCard}
+              style={{ color: colors.ink }}
+              onClick={(e) => openWorkDetail(idx, e.currentTarget)}
+            >
+              <img
+                src={imageSrc(w.image)}
+                srcSet={imageSrcSet(w.image)}
+                alt={imageAlt(w.image, w.title)}
+              />
+              <p>
+                {w.title}, {w.discipline}
+              </p>
+            </button>
+          ))}
+        </div>
+        {drawerLayer}
+      </section>
+    );
+  }
+
+  return (
+    <section
+      data-theme={config.theme}
+      className={`${styles.room} ${className ?? ""}`}
+      style={{ ...themeVars, background: colors.wall, color: colors.ink }}
+    >
+      <div
+        ref={stageRef}
+        className={styles.stage}
+        style={{ backgroundColor: colors.floor }}
+      >
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className={styles.canvas}
+        />
+
+        <div
+          className={ready ? `${styles.load} ${styles.loaded}` : styles.load}
+          aria-hidden="true"
+          style={{ background: colors.floor }}
+        >
+          <i style={{ background: isFuturistic ? colors.accent : colors.ink }} />
+        </div>
+
+        {headerEl}
+
+        <div
+          className={showIntro ? styles.intro : `${styles.intro} ${styles.off}`}
+          style={{ background: surfaceBg }}
+          inert={!showIntro || undefined}
+        >
+          {config.eyebrow && <p className={styles.eyebrow}>{config.eyebrow}</p>}
+          <h1>{config.heading}</h1>
+          <p>{config.intro}</p>
+          <button
+            type="button"
+            className={styles.btn}
+            style={{ background: ctaBg, color: ctaFg }}
+            onClick={() => {
+              const ctrl = controllerRef.current;
+              if (ctrl) {
+                if (works.length) ctrl.goTo(0);
+                else ctrl.nudge(10, true);
+              } else {
+                enterOnReadyRef.current = true;
+              }
+            }}
+          >
+            {config.enterLabel}
+          </button>
+        </div>
+
+        {currentWork && (
+          <aside
+            className={showCard ? styles.card : `${styles.card} ${styles.off}`}
+            inert={!showCard || undefined}
+            aria-live="polite"
+            style={{ background: surfaceBg }}
+          >
+            <button
+              key={cardWork}
+              type="button"
+              className={`${styles.cardBtn} ${styles.swap}`}
+              aria-label={`${labels.viewWork}: ${currentWork.title}`}
+              style={{ color: colors.ink }}
+              onClick={(e) => openWorkDetail(cardWork, e.currentTarget)}
+            >
+              <strong>{currentWork.title}</strong>
+              {currentWork.year && (
+                <span className={styles.cardMeta}>{currentWork.year}</span>
+              )}
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path
+                  d="M4 10h11M10.500 5.500 15 10l-4.500 4.500"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+              </svg>
+            </button>
+          </aside>
+        )}
+
+        {plan && (
+          <nav
+            className={styles.plan}
+            aria-label={labels.plan}
+            style={{ background: surfaceBg }}
+            inert={drawerOpen || undefined}
+          >
+            <svg viewBox="0 0 92 24" role="presentation">
+              {plan.solids.map((s, idx) => (
+                <rect
+                  key={`s-${idx}`}
+                  x={11 - s[3]}
+                  y={s[0] + 12}
+                  width={s[3] - s[2]}
+                  height={s[1] - s[0]}
+                  fill={colors.ink}
+                />
+              ))}
+              {plan.walls.map((line, idx) => (
+                <polyline
+                  key={`w-${idx}`}
+                  points={line.map((p) => `${11 - p[1]},${p[0] + 12}`).join(" ")}
+                  fill="none"
+                  stroke={colors.ink}
+                  strokeWidth={0.75}
+                />
+              ))}
+              {plan.circles.map((c, idx) => (
+                <circle
+                  key={`c-${idx}`}
+                  cx={11 - c[1]}
+                  cy={c[0] + 12}
+                  r={c[2]}
+                  fill={colors.ink}
+                />
+              ))}
+              {plan.plinths.map((p, idx) => (
+                <circle
+                  key={`p-${idx}`}
+                  cx={11 - p[1]}
+                  cy={p[0] + 12}
+                  r={p[2]}
+                  fill={colors.ink}
+                  opacity={0.16}
+                />
+              ))}
+              <polyline
+                points={plan.route
+                  .map((pt) => `${11 - pt[1]},${pt[0] + 12}`)
+                  .join(" ")}
+                fill="none"
+                stroke={colors.ink}
+                strokeWidth={0.22}
+                opacity={0.42}
+              />
+              <g ref={markerRef}>
+                <path
+                  d="M1.5 0 L-1 1.1 L-.45 0 L-1 -1.1 Z"
+                  fill={isFuturistic ? colors.accent : colors.ink}
+                />
+              </g>
+            </svg>
+
+            <div className={styles.ticks}>
+              {plan.works.map((pw, idx) => (
+                <button
+                  key={`tick-${idx}`}
+                  type="button"
+                  aria-label={works[idx]?.title || `Work ${idx + 1}`}
+                  aria-current={
+                    cardWork === idx && activeWork >= 0 ? "true" : undefined
+                  }
+                  style={{
+                    left: `${((11 - pw.z - pw.nz * 0.5) / 92) * 100}%`,
+                    top: `${((pw.x + pw.nx * 0.5 + 12) / 24) * 100}%`,
+                    color:
+                      isFuturistic && cardWork === idx && activeWork >= 0
+                        ? colors.accent
+                        : colors.ink,
+                  }}
+                  onClick={() => controllerRef.current?.goTo(idx)}
+                >
+                  <i />
+                </button>
+              ))}
+            </div>
+
+            <div className={styles.track}>
+              <div
+                ref={progressRef}
+                style={{ background: isFuturistic ? colors.accent : colors.ink }}
+              />
+            </div>
+
+            <div className={styles.walk}>
+              <button
+                type="button"
+                className={styles.link}
+                style={{ color: colors.ink }}
+                onClick={() => controllerRef.current?.stepWork(-1)}
+              >
+                {labels.previous}
+              </button>
+              <button
+                type="button"
+                className={styles.link}
+                style={{ color: colors.ink }}
+                onClick={() => controllerRef.current?.stepWork(1)}
+              >
+                {labels.next}
+              </button>
+            </div>
+          </nav>
+        )}
+
+        {drawerLayer}
+      </div>
+    </section>
+  );
+}

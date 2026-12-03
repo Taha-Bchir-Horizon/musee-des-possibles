@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070C1A"/>
+      <stop offset="100%" stop-color="#0E1935"/>
+    </linearGradient>
+    <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F4CA5E" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  
+        <path d="M690 830 A110 110 0 0 1 910 830" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-opacity="0.86"/><path d="M580 830 A220 220 0 0 1 1020 830" fill="none" stroke="#F4CA5E" stroke-width="2.5" stroke-opacity="0.72"/><path d="M470 830 A330 330 0 0 1 1130 830" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-opacity="0.58"/><path d="M360 830 A440 440 0 0 1 1240 830" fill="none" stroke="#F4CA5E" stroke-width="2.5" stroke-opacity="0.43999999999999995"/>
+        <circle cx="800" cy="430" r="64" fill="url(#coreGrad)"/>
+  <rect x="72" y="72" width="1456" height="1056" fill="none" stroke="#F4CA5E" stroke-opacity="0.28" stroke-width="1.5"/>
+  <text x="116" y="138" fill="#F4CA5E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" letter-spacing="5">EDITION 20  ·  2006 — 2046</text>
+  <text x="116" y="1064" fill="#F1F5FF" font-family="Geist, Inter, Arial, sans-serif" font-size="44" font-weight="600" letter-spacing="-1">PAVILLON DES POSSIBLES</text>
+</svg>

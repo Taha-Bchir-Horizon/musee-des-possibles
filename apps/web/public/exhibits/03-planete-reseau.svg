@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070C1A"/>
+      <stop offset="55%" stop-color="#0D1730"/>
+      <stop offset="100%" stop-color="#091122"/>
+    </linearGradient>
+    <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F4CA5E" stop-opacity="0.95"/>
+      <stop offset="65%" stop-color="#FB923C" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FB923C" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="gridPat" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#93C5FD" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  <rect width="1600" height="1200" fill="url(#gridPat)"/>
+  <circle cx="800" cy="560" r="520" fill="#FB923C" fill-opacity="0.07"/>
+  
+        <g stroke="#F4CA5E" stroke-opacity="0.55" stroke-width="2">
+          <line x1="420" y1="360" x2="800" y2="520"/><line x1="800" y1="520" x2="1180" y2="380"/>
+          <line x1="420" y1="360" x2="540" y2="740"/><line x1="540" y1="740" x2="800" y2="520"/>
+          <line x1="800" y1="520" x2="1060" y2="760"/><line x1="1060" y1="760" x2="1180" y2="380"/>
+          <line x1="420" y1="360" x2="1180" y2="380" stroke="#FB923C" stroke-dasharray="6 8"/>
+        </g>
+        <circle cx="800" cy="520" r="240" fill="none" stroke="#FB923C" stroke-opacity="0.35" stroke-width="2"/>
+        <circle cx="420" cy="360" r="18" fill="#F4CA5E" fill-opacity="0.85"/><circle cx="800" cy="520" r="34" fill="#FB923C" fill-opacity="0.85"/><circle cx="1180" cy="380" r="16" fill="#F4CA5E" fill-opacity="0.85"/><circle cx="540" cy="740" r="20" fill="#FB923C" fill-opacity="0.85"/><circle cx="1060" cy="760" r="16" fill="#F4CA5E" fill-opacity="0.85"/>
+  <rect x="72" y="72" width="1456" height="1056" fill="none" stroke="#F4CA5E" stroke-opacity="0.28" stroke-width="1.5"/>
+  <text x="116" y="138" fill="#F4CA5E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" letter-spacing="5">EXP-03  ·  2011 — 2015</text>
+  <text x="116" y="1064" fill="#F1F5FF" font-family="Geist, Inter, Arial, sans-serif" font-size="44" font-weight="600" letter-spacing="-1">UNE PLANÈTE EN RÉSEAU</text>
+  <text x="1484" y="138" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" letter-spacing="3">NUIT DE L'INFO 2026</text>
+</svg>

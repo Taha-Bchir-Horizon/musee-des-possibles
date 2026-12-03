@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070C1A"/>
+      <stop offset="55%" stop-color="#0D1730"/>
+      <stop offset="100%" stop-color="#091122"/>
+    </linearGradient>
+    <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F472B6" stop-opacity="0.95"/>
+      <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="gridPat" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#93C5FD" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  <rect width="1600" height="1200" fill="url(#gridPat)"/>
+  <circle cx="800" cy="560" r="520" fill="#38BDF8" fill-opacity="0.07"/>
+  
+        <line x1="320" y1="560" x2="320" y2="560" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="320" cy="560" r="10" fill="#F472B6"/><circle cx="320" cy="560" r="10" fill="#38BDF8"/><line x1="376" y1="643.6299566289055" x2="376" y2="476.37004337109454" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="376" cy="643.6299566289055" r="10" fill="#F472B6"/><circle cx="376" cy="476.37004337109454" r="10" fill="#38BDF8"/><line x1="432" y1="702.5931776098297" x2="432" y2="417.4068223901703" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="432" cy="702.5931776098297" r="10" fill="#F472B6"/><circle cx="432" cy="417.4068223901703" r="10" fill="#38BDF8"/><line x1="488" y1="719.498404552627" x2="488" y2="400.501595447373" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="488" cy="719.498404552627" r="10" fill="#F472B6"/><circle cx="488" cy="400.501595447373" r="10" fill="#38BDF8"/><line x1="544" y1="689.3594246111344" x2="544" y2="430.6405753888656" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="544" cy="689.3594246111344" r="10" fill="#F472B6"/><circle cx="544" cy="430.6405753888656" r="10" fill="#38BDF8"/><line x1="600" y1="621.0657587283731" x2="600" y2="498.93424127162695" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="600" cy="621.0657587283731" r="10" fill="#F472B6"/><circle cx="600" cy="498.93424127162695" r="10" fill="#38BDF8"/><line x1="656" y1="534.7606889370802" x2="656" y2="585.2393110629198" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="656" cy="534.7606889370802" r="10" fill="#F472B6"/><circle cx="656" cy="585.2393110629198" r="10" fill="#38BDF8"/><line x1="712" y1="455.8999780695732" x2="712" y2="664.1000219304268" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="712" cy="455.8999780695732" r="10" fill="#F472B6"/><circle cx="712" cy="664.1000219304268" r="10" fill="#38BDF8"/><line x1="768" y1="407.7436681776774" x2="768" y2="712.2563318223226" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="768" cy="407.7436681776774" r="10" fill="#F472B6"/><circle cx="768" cy="712.2563318223226" r="10" fill="#38BDF8"/><line x1="824" y1="404.49550889570867" x2="824" y2="715.5044911042913" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="824" cy="404.49550889570867" r="10" fill="#F472B6"/><circle cx="824" cy="715.5044911042913" r="10" fill="#38BDF8"/><line x1="880" y1="447.1135479087373" x2="880" y2="672.8864520912628" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="880" cy="447.1135479087373" r="10" fill="#F472B6"/><circle cx="880" cy="672.8864520912628" r="10" fill="#38BDF8"/><line x1="936" y1="523.0275538720974" x2="936" y2="596.9724461279026" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="936" cy="523.0275538720974" r="10" fill="#F472B6"/><circle cx="936" cy="596.9724461279026" r="10" fill="#38BDF8"/><line x1="992" y1="609.8466181621405" x2="992" y2="510.1533818378594" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="992" cy="609.8466181621405" r="10" fill="#F472B6"/><circle cx="992" cy="510.1533818378594" r="10" fill="#38BDF8"/><line x1="1048" y1="681.9633747778258" x2="1048" y2="438.0366252221742" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="1048" cy="681.9633747778258" r="10" fill="#F472B6"/><circle cx="1048" cy="438.0366252221742" r="10" fill="#38BDF8"/><line x1="1104" y1="718.1069174203201" x2="1104" y2="401.8930825796799" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="1104" cy="718.1069174203201" r="10" fill="#F472B6"/><circle cx="1104" cy="401.8930825796799" r="10" fill="#38BDF8"/><line x1="1160" y1="707.6166736382944" x2="1160" y2="412.3833263617056" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="1160" cy="707.6166736382944" r="10" fill="#F472B6"/><circle cx="1160" cy="412.3833263617056" r="10" fill="#38BDF8"/><line x1="1216" y1="653.5867508626818" x2="1216" y2="466.41324913731813" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="1216" cy="653.5867508626818" r="10" fill="#F472B6"/><circle cx="1216" cy="466.41324913731813" r="10" fill="#38BDF8"/><line x1="1272" y1="571.9533264623253" x2="1272" y2="548.0466735376747" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+                  <circle cx="1272" cy="571.9533264623253" r="10" fill="#F472B6"/><circle cx="1272" cy="548.0466735376747" r="10" fill="#38BDF8"/>
+  <rect x="72" y="72" width="1456" height="1056" fill="none" stroke="#F472B6" stroke-opacity="0.28" stroke-width="1.5"/>
+  <text x="116" y="138" fill="#F472B6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="24" letter-spacing="5">EXP-04  ·  2016 — 2020</text>
+  <text x="116" y="1064" fill="#F1F5FF" font-family="Geist, Inter, Arial, sans-serif" font-size="44" font-weight="600" letter-spacing="-1">LA SCIENCE QUI RASSEMBLE</text>
+  <text x="1484" y="138" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" letter-spacing="3">NUIT DE L'INFO 2026</text>
+</svg>
