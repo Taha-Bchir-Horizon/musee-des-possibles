@@ -173,28 +173,28 @@ export function createWebGLMuseum(
   const mountRgb = parseCssColor(options.mount || "#F5F3EE");
 
   const sunGlsl = isFuturistic
-    ? "vec3(.74,.90,1.)*4.4"
+    ? "vec3(.88,.95,1.)*6.4"
     : "vec3(1.,.84,.6)*5.4";
   const skyGlsl = isFuturistic
-    ? "vec3(.30,.44,.68)"
+    ? "vec3(.72,.84,1.)"
     : "vec3(.92,.88,.82)";
   const bounceGlsl = isFuturistic
-    ? "vec3(.42,.34,.18)"
+    ? "vec3(.58,.66,.84)"
     : "vec3(.92,.74,.52)";
   const fadeGlsl = isFuturistic
-    ? "vec3(.03,.05,.10)"
+    ? "vec3(.08,.12,.22)"
     : "vec3(.97,.93,.86)";
   const fogGlsl = isFuturistic
-    ? "vec3(.04,.07,.14)"
+    ? "vec3(.16,.24,.40)"
     : "vec3(.8,.68,.53)";
   const shaftGlsl = isFuturistic
-    ? "vec3(.45,.82,1.)"
+    ? "vec3(.58,.88,1.)"
     : "vec3(1.,.86,.64)";
   const haloGlsl = isFuturistic
-    ? "vec3(.38,.82,1.)"
+    ? "vec3(.52,.88,1.)"
     : "vec3(1.,.88,.68)";
   const reflClear: [number, number, number] = isFuturistic
-    ? [0.035, 0.055, 0.11]
+    ? [0.10, 0.16, 0.28]
     : [0.9, 0.82, 0.7];
 
   // Curved gallery wall profiles along Z for right (+1) and left (-1) sides
@@ -1120,25 +1120,25 @@ export function createWebGLMuseum(
       if(v_m==0||v_m==3){ vec2 w=vec2(abs(v_u)>.5?v_u:p.x+p.z,p.y); float row=floor(w.y/.92); vec2 c=vec2(w.x/1.84+.5*mod(row,2.),w.y/.92); vec2 id=floor(c), f=fract(c);
         float tone=h21(id*.137+1.3); float jt=min(min(f.x,1.-f.x)*1.84,min(f.y,1.-f.y)*.92);
         alb*=(.95+.09*tone)*(.94+.14*fbm(w*vec2(1.2,6.)+tone*9.)); alb*=mix(1.,.975+.05*smoothstep(.42,.68,fbm(w*vec2(9.,17.)+tone*5.)),fineK); alb*=mix(1.,mix(.74,1.,smoothstep(0.,.012+g_w*.8,jt)),mix(.35,1.,fineK)); }
-      else if(v_m==1){ if(p.x>11.15){ alb=${isFuturistic ? "vec3(.07,.10,.18)" : "vec3(.86,.76,.6)"}*(.86+.2*fbm(p.xz*.7)); float g=abs(fract(p.x/1.6+.5)-.5)*1.6; alb*=mix(1.,mix(.8,1.,smoothstep(0.,.02+g_w,g)),mix(.3,1.,fineK)); }
+      else if(v_m==1){ if(p.x>11.15){ alb=${isFuturistic ? "vec3(.24,.32,.48)" : "vec3(.86,.76,.6)"}*(.86+.2*fbm(p.xz*.7)); float g=abs(fract(p.x/1.6+.5)-.5)*1.6; alb*=mix(1.,mix(.8,1.,smoothstep(0.,.02+g_w,g)),mix(.3,1.,fineK)); }
         else { float f=fbm(p.xz*.42); alb=${floorCol}*(.9+.2*f); float sp=fbm(p.xz*19.), sp2=fbm(p.xz*33.+3.); float near=1.-smoothstep(4.,13.,length(u_eye-p)); alb*=1.+near*(.05*smoothstep(.52,.7,sp)-.05*smoothstep(.56,.72,sp2)); gloss=1.; } }
       else if(v_m==2){ alb=${wallCol}*1.04; }
       else if(v_m==4){ alb=${frameCol}*(.8+.4*fbm(vec2(p.x+p.z,p.y)*vec2(3.,48.))); }
       else if(v_m==5){ alb=${accentCol}*(.62+.3*fbm(vec2(p.x*2.2+p.z*.2,p.z*24.+p.x*7.))); }
       else if(v_m==6){ vec2 w=vec2(atan(n.z,n.x)*1.5+p.x*.2,p.y); float e=.035; float hA=fbm(w*1.5)+.42*fbm(w*5.2), hX=fbm((w+vec2(e,0.))*1.5)+.42*fbm((w+vec2(e,0.))*5.2), hY=fbm((w+vec2(0.,e))*1.5)+.42*fbm((w+vec2(0.,e))*5.2);
         vec3 t=normalize(cross(vec3(0.,1.,0.),n)); n=normalize(n-(t*(hX-hA)+vec3(0.,1.,0.)*(hY-hA))/e*.24); alb=${stoneCol}*(.5+.56*hA); }
-      else if(v_m==7){ float riser=1.-abs(n.y); alb=${wallCol}*(.84+.2*abs(n.y)); glow=${isFuturistic ? "mix(vec3(.24,.82,1.),vec3(.96,.78,.36),.32)*pow(riser,2.6)*1.25" : "vec3(1.,.72,.42)*pow(riser,3.)*.95"}; }
+      else if(v_m==7){ float riser=1.-abs(n.y); alb=${wallCol}*(.84+.2*abs(n.y)); glow=${isFuturistic ? "mix(vec3(.32,.88,1.),vec3(.98,.82,.40),.3)*pow(riser,2.2)*1.5" : "vec3(1.,.72,.42)*pow(riser,3.)*.95"}; }
       else if(v_m==8){ float vein=abs(fbm(vec2(p.x+p.z,p.y)*2.6)-.5); alb=${stoneCol}*(.84+.16*fbm(vec2(p.x-p.z,p.y)*1.5))*mix(.91,1.,smoothstep(.0,.035,vein)); }
-      else if(v_m==10){ alb=${isFuturistic ? "vec3(.02,.03,.06)" : "vec3(.035,.03,.026)"}; }
-      else if(v_m==11){ alb=${accentCol}*(.9+.3*fbm(vec2(p.z*16.,p.y*.9))); glow=${accentCol}*.28; }
+      else if(v_m==10){ alb=${isFuturistic ? "vec3(.04,.06,.11)" : "vec3(.035,.03,.026)"}; }
+      else if(v_m==11){ alb=${accentCol}*(.9+.3*fbm(vec2(p.z*16.,p.y*.9))); glow=${accentCol}*.32; }
       else if(v_m==13){ alb=${stoneCol}*(.96+.18*fbm(p.xz*vec2(1.3,2.1)+p.y)); }
       float d0=sdf(p.xz+n.xz*.5);
       float ao= n.y>.5 ? smoothstep(-.02,1.1,sdf(p.xz)) : n.y<-.5 ? smoothstep(-.02,1.8,sdf(p.xz)) : clamp(d0/.5,0.,1.)*smoothstep(-.1,.7,p.y)*smoothstep(-.1,.8,H-p.y);
       if(v_m>=6 && v_m<=8 || v_m==13) ao=.72+.28*smoothstep(0.,1.2,p.y);
-      ao=.36+.64*ao;
+      ao=${isFuturistic ? ".56+.44*ao" : ".36+.64*ao"};
       if(v_m==1&&p.x<11.){ ao*=mix(.58,1.,smoothstep(3.5,3.86,length(p.xz-vec2(1.,-8.))))*mix(.58,1.,smoothstep(2.7,3.05,length(p.xz-vec2(3.6,-42.)))); }
       float pool=1.-smoothstep(.72,2.3,ov(p.xz));
-      vec3 amb=mix(BOUNCE,SKY,n.y*.5+.5)*(.43+.4*pool)*ao;
+      vec3 amb=mix(BOUNCE,SKY,n.y*.5+.5)*(${isFuturistic ? ".62" : ".43"}+.4*pool)*ao;
       float ndl=max(dot(n,L),0.), s=0.;
       if(ndl>0.){ s=max(roofLight(p,L),glassLight(p)); if(s>.004){ s*=shadow(p+n*.05); if(v_m!=8) s*=caster(p,vec2(1.,-8.),1.28,5.4)*caster(p,vec2(3.6,-42.),1.15,2.2); } }
       vec3 c=alb*(amb+SUN*ndl*s*.66);
@@ -1149,13 +1149,13 @@ export function createWebGLMuseum(
         vec2 uv=gl_FragCoord.xy/u_res; float dist=length(u_eye-p);
         float wob=(fbm(p.xz*1.5)-.5)*.004, lod=clamp(.7+dist*.07,0.,3.2);
         vec3 r=pow(textureLod(u_refl,uv+vec2(wob,wob*.6),lod).rgb,vec3(2.2));
-        c=mix(c,r,${isFuturistic ? ".09+.56" : ".055+.5"}*pow(1.-max(V.y,0.),4.2));
+        c=mix(c,r,${isFuturistic ? ".10+.52" : ".055+.5"}*pow(1.-max(V.y,0.),4.2));
       }
       float dist=length(u_eye-p); c=mix(c,${fogGlsl},(1.-exp(-dist*.0066))*.24);
       if(u_q>.62 && u_my>0.){ g_w=.04; vec3 ro=u_eye, rd=(p-ro)/dist; float span=min(dist,20.), st=span/7., a=0.;
         float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
         for(int i=0;i<7;i++){ vec3 q=ro+rd*(float(i)+j)*st; a+=roofLight(q,L); }
-        c+=${shaftGlsl}*a/7.*(span/20.)*.13; }
+        c+=${shaftGlsl}*a/7.*(span/20.)*${isFuturistic ? ".20" : ".13"}; }
       o=vec4(finish(c),1.);
     }`,
   );
@@ -1397,12 +1397,26 @@ export function createWebGLMuseum(
     if (destroyed) return;
     for (const w of works) {
       const plaque = drawCanvas(640, 280, (ctx) => {
-        const size = fitFontSize(ctx, w.title, 620, 64, 500);
-        ctx.font = `500 ${size}px ${fontFamily}`;
-        ctx.fillText(w.title, 4, 8);
-        ctx.globalAlpha = 0.68;
-        ctx.font = `400 40px ${fontFamily}`;
-        ctx.fillText(w.meta, 4, size + 30);
+        if (isFuturistic) {
+          ctx.fillStyle = "rgba(9, 16, 36, 0.82)";
+          ctx.fillRect(0, 0, 640, 220);
+          ctx.fillStyle = options.accent || "#F4CA5E";
+          ctx.fillRect(0, 0, 640, 6);
+          ctx.fillStyle = inkColor;
+          const size = fitFontSize(ctx, w.title, 580, 58, 500);
+          ctx.font = `500 ${size}px ${fontFamily}`;
+          ctx.fillText(w.title, 26, 26);
+          ctx.fillStyle = options.accent || "#F4CA5E";
+          ctx.font = `500 34px ${fontFamily}`;
+          ctx.fillText(w.meta, 26, size + 46);
+        } else {
+          const size = fitFontSize(ctx, w.title, 620, 64, 500);
+          ctx.font = `500 ${size}px ${fontFamily}`;
+          ctx.fillText(w.title, 4, 8);
+          ctx.globalAlpha = 0.68;
+          ctx.font = `400 40px ${fontFamily}`;
+          ctx.fillText(w.meta, 4, size + 30);
+        }
       });
       if (w.labelTex) gl.deleteTexture(w.labelTex);
       w.labelTex = uploadTexture(plaque, false);
@@ -1453,6 +1467,11 @@ export function createWebGLMuseum(
       if (!text) return;
       const c = drawCanvas(1600, 260, (ctx) => {
         ctx.textAlign = "center";
+        if (isFuturistic) {
+          ctx.shadowColor = "rgba(7, 12, 26, 0.72)";
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 4;
+        }
         const size = fitFontSize(ctx, text, 1540, 190, 500);
         ctx.font = `500 ${size}px ${fontFamily}`;
         ctx.fillText(text, 800, (260 - size) / 2);
@@ -1469,6 +1488,11 @@ export function createWebGLMuseum(
       const lines: string[] = [];
       let line = "";
       const c = drawCanvas(1600, 1000, (ctx) => {
+        if (isFuturistic) {
+          ctx.shadowColor = "rgba(7, 12, 26, 0.72)";
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 4;
+        }
         ctx.font = `500 150px ${fontFamily}`;
         for (const word of words) {
           const next = line ? `${line} ${word}` : word;

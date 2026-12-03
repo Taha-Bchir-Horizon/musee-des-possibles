@@ -435,7 +435,7 @@ export function Museum3D({
       frame: colors.frame,
       accent: colors.accent,
       ink: colors.ink,
-      mount: config.theme === "futuristic" ? "#101A32" : colors.paper,
+      mount: config.theme === "futuristic" ? "#E4ECFA" : colors.paper,
       rooms: config.rooms,
       closing: config.closing,
       fontFamily: computedFont,
