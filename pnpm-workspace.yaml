@@ -1,0 +1,5 @@
+packages:
+  - "apps/*"
+  - "packages/eslint-config"
+  - "packages/types"
+  - "packages/typescript-config"

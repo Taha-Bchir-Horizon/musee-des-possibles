@@ -1,0 +1,28 @@
+---
+description: Express API with MongoDB and Mongoose. Keep routes small, validated, and typed.
+alwaysApply: true
+---
+
+## Stack
+
+- Express 5 on Node.js
+- MongoDB Atlas with Mongoose
+- TypeScript, ESM (`"type": "module"`)
+- Dev server uses `tsx watch src/server.ts`
+- Zod for environment and request validation
+
+## API conventions
+
+- Prefer route-level input validation with `zod`.
+- Keep handlers thin: validate -> call a model/service -> return a typed response.
+- Use consistent error responses; don’t leak internal error details.
+- Avoid side effects at import time (important for server startup and tests).
+- Prefer guard clauses / early returns to avoid deep nesting.
+- Keep modules cohesive (routes vs models vs services); avoid duplicating validation logic across endpoints.
+
+## Node/runtime rules
+
+- Use Node-friendly APIs; avoid Edge-only or browser-only constructs.
+- Keep environment access centralized; prefer `process.env` reads in config modules, not scattered throughout handlers.
+- Don’t log secrets or database connection strings.
+

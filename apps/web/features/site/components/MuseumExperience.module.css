@@ -1,0 +1,1068 @@
+.experience {
+  --paper: #f2ecdf;
+  --muted-paper: rgba(242, 236, 223, 0.62);
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--paper);
+  background:
+    radial-gradient(
+      ellipse at 50% 45%,
+      rgba(86, 97, 91, 0.42),
+      transparent 49%
+    ),
+    radial-gradient(
+      ellipse at 50% 110%,
+      rgba(184, 142, 93, 0.2),
+      transparent 54%
+    ),
+    #111412;
+  touch-action: none;
+}
+
+.atmosphere {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(8, 10, 9, 0.3),
+      transparent 40%,
+      rgba(8, 10, 9, 0.55)
+    ),
+    radial-gradient(
+      ellipse at 20% 44%,
+      rgba(128, 157, 145, 0.12),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 82% 36%,
+      rgba(164, 127, 93, 0.12),
+      transparent 33%
+    );
+  animation: atmosphere-drift 24s ease-in-out infinite alternate;
+}
+
+.atmosphere::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  opacity: 0.12;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.floor {
+  position: absolute;
+  z-index: -1;
+  right: -24%;
+  bottom: -51%;
+  left: -24%;
+  height: 83%;
+  border: 1px solid rgba(242, 236, 223, 0.12);
+  border-radius: 50% 50% 0 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(242, 236, 223, 0.15),
+      transparent 48%
+    ),
+    linear-gradient(180deg, rgba(243, 235, 220, 0.07), rgba(15, 18, 16, 0.08));
+  box-shadow: 0 -18px 90px rgba(238, 230, 214, 0.06);
+  transform: perspective(760px) rotateX(42deg);
+  transform-origin: 50% 0;
+}
+
+.intro {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      rgba(88, 88, 79, 0.62),
+      rgba(14, 16, 15, 0.96) 68%
+    ),
+    #111412;
+  transition:
+    opacity 850ms ease,
+    visibility 850ms ease;
+}
+
+.introLeaving {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.introEyebrow,
+.dialogEyebrow {
+  margin: 0 0 1.3rem;
+  color: #d3b88f;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.welcome {
+  margin: 0 0 0.45rem;
+  color: rgba(242, 236, 223, 0.74);
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(1.7rem, 3.2vw, 3.2rem);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.intro h1 {
+  max-width: 860px;
+  margin: 0;
+  font-size: clamp(2.2rem, 5vw, 5rem);
+  font-weight: 400;
+  letter-spacing: 0.045em;
+  line-height: 1.08;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.introCopy {
+  max-width: 600px;
+  margin: 1.55rem 0 2.25rem;
+  color: var(--muted-paper);
+  font-size: clamp(0.9rem, 1.25vw, 1.05rem);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.enterButton {
+  display: inline-flex;
+  min-height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  padding: 0.85rem 1.65rem;
+  border: 1px solid rgba(242, 236, 223, 0.48);
+  border-radius: 999px;
+  color: var(--paper);
+  background: rgba(242, 236, 223, 0.04);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  transition:
+    color 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease,
+    transform 220ms ease;
+}
+
+.enterButton:hover {
+  transform: translateY(-2px);
+  border-color: var(--paper);
+  color: #151714;
+  background: var(--paper);
+}
+
+.enterButton:focus-visible,
+.iconButton:focus-visible,
+.arrowButton:focus-visible,
+.progressButton:focus-visible,
+.portal:focus-visible,
+.collectionItem:focus-visible {
+  outline: 2px solid #e8c994;
+  outline-offset: 4px;
+}
+
+.enterButton svg {
+  width: 1rem;
+  height: 1rem;
+  animation: nudge-down 1.5s ease-in-out infinite;
+}
+
+.introNote {
+  margin: 1.25rem 0 0;
+  color: rgba(242, 236, 223, 0.48);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.header {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  padding: clamp(1rem, 2.2vw, 2rem) clamp(1rem, 2.8vw, 3rem);
+  background: linear-gradient(180deg, rgba(9, 11, 10, 0.35), transparent);
+  pointer-events: none;
+}
+
+.wordmark {
+  display: flex;
+  width: max-content;
+  flex-direction: column;
+  color: var(--paper);
+  font-size: clamp(0.78rem, 1.05vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.16;
+  text-transform: uppercase;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.24);
+}
+
+.headerYear {
+  margin: 0.45rem 0 0;
+  color: rgba(242, 236, 223, 0.86);
+  font-size: clamp(0.75rem, 1vw, 0.95rem);
+  letter-spacing: 0.22em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.controls {
+  display: flex;
+  justify-self: end;
+  gap: 0.7rem;
+  pointer-events: auto;
+}
+
+.iconButton,
+.arrowButton {
+  display: grid;
+  width: clamp(2.5rem, 3.8vw, 3.1rem);
+  height: clamp(2.5rem, 3.8vw, 3.1rem);
+  place-items: center;
+  border: 1px solid rgba(242, 236, 223, 0.28);
+  border-radius: 50%;
+  color: var(--paper);
+  background: rgba(18, 21, 19, 0.18);
+  cursor: pointer;
+  transition:
+    background 200ms ease,
+    border-color 200ms ease,
+    transform 200ms ease,
+    opacity 200ms ease;
+  backdrop-filter: blur(8px);
+}
+
+.iconButton:hover,
+.arrowButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(242, 236, 223, 0.82);
+  background: rgba(242, 236, 223, 0.1);
+}
+
+.iconButton svg,
+.arrowButton svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke-width: 1.5;
+}
+
+.roomLabel {
+  position: absolute;
+  z-index: 1;
+  top: 15%;
+  left: 50%;
+  width: min(90%, 700px);
+  text-align: center;
+  transform: translateX(-50%);
+  animation: label-in 700ms both;
+}
+
+.roomLabel > span {
+  color: #d3b88f;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.27em;
+  text-transform: uppercase;
+}
+
+.roomLabel h2 {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(1.55rem, 3vw, 2.8rem);
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.roomLabel p {
+  margin: 0.55rem 0 0;
+  color: var(--muted-paper);
+  font-size: clamp(0.75rem, 1vw, 0.9rem);
+  letter-spacing: 0.04em;
+}
+
+.gallery {
+  position: absolute;
+  top: 29%;
+  right: 0;
+  bottom: 17%;
+  left: 0;
+  perspective: 1300px;
+}
+
+.portal {
+  position: absolute;
+  top: 0;
+  display: flex;
+  width: min(25vw, 360px);
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  transform-origin: center bottom;
+  transition:
+    left 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 550ms ease,
+    filter 550ms ease;
+}
+
+.portalActive {
+  z-index: 2;
+  left: 50%;
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  filter: saturate(1);
+}
+
+.portalPrevious {
+  z-index: 1;
+  left: 50%;
+  opacity: 0.58;
+  transform: translateX(-158%) scale(0.78) rotateY(8deg);
+  filter: saturate(0.7);
+}
+
+.portalNext {
+  z-index: 1;
+  left: 50%;
+  opacity: 0.58;
+  transform: translateX(58%) scale(0.78) rotateY(-8deg);
+  filter: saturate(0.7);
+}
+
+.portal:hover {
+  opacity: 0.88;
+}
+
+.portalActive:hover {
+  opacity: 1;
+}
+
+.portalHeading {
+  display: flex;
+  min-height: 3.15rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding-bottom: 0.8rem;
+  color: var(--paper);
+  text-align: center;
+  transition: opacity 300ms ease;
+}
+
+.portalActive .portalHeading {
+  visibility: hidden;
+}
+
+.portalHeading > span:first-child {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(0.82rem, 1.2vw, 1.1rem);
+}
+
+.portalHeading > span:last-child {
+  color: rgba(242, 236, 223, 0.64);
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+}
+
+.portalFrame {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+  border-bottom-color: rgba(242, 236, 223, 0.3);
+  border-radius: 48% 48% 8px 8px / 27% 27% 8px 8px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, currentColor 12%, #202522),
+      rgba(16, 19, 17, 0.94)
+    ),
+    #1b201d;
+  box-shadow:
+    inset 0 0 40px color-mix(in srgb, currentColor 11%, transparent),
+    0 0 60px color-mix(in srgb, currentColor 10%, transparent),
+    0 28px 80px rgba(0, 0, 0, 0.2);
+  isolation: isolate;
+  transition:
+    border-color 350ms ease,
+    box-shadow 500ms ease,
+    background 500ms ease;
+}
+
+.portalFrame::before,
+.portalFrame::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+.portalFrame::before {
+  inset: 7px;
+  border: 1px solid rgba(242, 236, 223, 0.12);
+  border-radius: inherit;
+}
+
+.portalFrame::after {
+  right: -20%;
+  bottom: -13%;
+  left: -20%;
+  height: 38%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, currentColor 30%, transparent),
+    transparent 72%
+  );
+  filter: blur(18px);
+}
+
+.portalGlow {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: 65%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, currentColor 23%, transparent),
+    transparent 70%
+  );
+  filter: blur(10px);
+  transform: translateX(-50%);
+  transition: transform 800ms ease;
+}
+
+.portalArtwork {
+  position: relative;
+  display: grid;
+  width: 68%;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, currentColor 36%, transparent);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      color-mix(in srgb, currentColor 14%, transparent),
+      transparent 67%
+    ),
+    linear-gradient(145deg, rgba(242, 236, 223, 0.04), transparent 58%);
+  box-shadow:
+    inset 0 0 40px rgba(242, 236, 223, 0.035),
+    0 0 50px color-mix(in srgb, currentColor 12%, transparent);
+  transition: transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.portalIcon {
+  z-index: 1;
+  width: 27%;
+  height: 27%;
+  color: currentColor;
+  filter: drop-shadow(0 0 18px currentColor);
+}
+
+.orbit,
+.orbitInner {
+  position: absolute;
+  width: 77%;
+  height: 37%;
+  border: 1px solid color-mix(in srgb, currentColor 52%, transparent);
+  border-radius: 50%;
+  transform: rotate(-35deg);
+  animation: orbit-drift 18s linear infinite;
+}
+
+.orbitInner {
+  width: 58%;
+  height: 84%;
+  opacity: 0.48;
+  transform: rotate(38deg);
+  animation-direction: reverse;
+}
+
+.portalCaption {
+  position: absolute;
+  right: 0;
+  bottom: 7%;
+  left: 0;
+  color: rgba(242, 236, 223, 0.68);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.23em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.portalActive .portalFrame {
+  border-color: color-mix(in srgb, currentColor 70%, transparent);
+  box-shadow:
+    inset 0 0 55px color-mix(in srgb, currentColor 14%, transparent),
+    0 0 80px color-mix(in srgb, currentColor 17%, transparent),
+    0 28px 80px rgba(0, 0, 0, 0.24);
+}
+
+.portalActive .portalArtwork {
+  transform: translateY(-3%) scale(1.04);
+}
+
+.portalActive .portalGlow {
+  transform: translateX(-50%) scale(1.12);
+}
+
+.footer {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  align-items: end;
+  padding: 0 clamp(1rem, 2.8vw, 3rem) clamp(1rem, 2.2vw, 1.8rem);
+  background: linear-gradient(0deg, rgba(9, 11, 10, 0.72), transparent);
+  pointer-events: none;
+}
+
+.footerMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-bottom: 0.7rem;
+  color: rgba(242, 236, 223, 0.52);
+  font-size: 0.57rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.footerMeta span:last-child {
+  color: rgba(242, 236, 223, 0.82);
+}
+
+.footerMeta i {
+  display: inline-block;
+  width: 1.7rem;
+  height: 1px;
+  margin: 0 0.4rem 0.2rem;
+  background: rgba(242, 236, 223, 0.54);
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.55rem, 2vw, 1.5rem);
+  pointer-events: auto;
+}
+
+.arrowButton {
+  width: 2.4rem;
+  height: 2.4rem;
+  background: rgba(17, 20, 18, 0.38);
+}
+
+.arrowButton:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.arrowButton svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.scrollHint {
+  display: inline-flex;
+  min-width: 13rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(242, 236, 223, 0.82);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.scrollHint svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  animation: nudge-down 1.5s ease-in-out infinite;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.38rem;
+  padding-bottom: 1.2rem;
+  pointer-events: auto;
+}
+
+.progressButton {
+  width: clamp(0.8rem, 1.3vw, 1.2rem);
+  height: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(242, 236, 223, 0.28);
+  cursor: pointer;
+  transition:
+    width 260ms ease,
+    background 260ms ease;
+}
+
+.progressActive {
+  width: clamp(1.6rem, 2.2vw, 2.2rem);
+  background: #e8c994;
+}
+
+.shareMessage {
+  position: absolute;
+  z-index: 4;
+  right: 1rem;
+  bottom: 6rem;
+  margin: 0;
+  color: var(--paper);
+  font-size: 0.8rem;
+  text-align: right;
+  text-shadow: 0 2px 10px #000;
+}
+
+.apiMessage {
+  position: absolute;
+  z-index: 4;
+  bottom: 8.5rem;
+  left: 1rem;
+  max-width: min(28rem, calc(100% - 2rem));
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(242, 236, 223, 0.18);
+  border-radius: 0.6rem;
+  color: var(--paper);
+  background: rgba(9, 11, 10, 0.72);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-shadow: 0 2px 10px #000;
+}
+
+.dialog {
+  max-height: min(86dvh, 760px);
+  overflow-y: auto;
+  border: 1px solid rgba(242, 236, 223, 0.18);
+  border-radius: 1.1rem;
+  color: var(--paper);
+  background:
+    radial-gradient(
+      ellipse at 90% 0%,
+      rgba(184, 142, 93, 0.12),
+      transparent 42%
+    ),
+    rgba(19, 22, 20, 0.98);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(24px);
+}
+
+.dialog :global([data-slot="dialog-close"]) {
+  color: rgba(242, 236, 223, 0.72);
+}
+
+.dialogHeader {
+  gap: 0.55rem;
+  padding-right: 1.8rem;
+  text-align: left;
+}
+
+.dialogEyebrow {
+  margin-bottom: 0.1rem;
+  font-size: 0.62rem;
+}
+
+.dialogTitle {
+  color: var(--paper);
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.dialogDescription {
+  color: rgba(242, 236, 223, 0.65);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.dialogBody {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+  color: rgba(242, 236, 223, 0.82);
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+
+.dialogBody p {
+  margin: 0;
+}
+
+.dialogHint {
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(242, 236, 223, 0.14);
+  color: #d3b88f;
+}
+
+.collectionDialog {
+  max-width: min(38rem, calc(100vw - 2rem));
+}
+
+.collectionList {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.collectionItem {
+  display: grid;
+  grid-template-columns: 7.2rem 1fr auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  color: var(--paper);
+  background: rgba(242, 236, 223, 0.035);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease;
+}
+
+.collectionItem:hover,
+.collectionItemActive {
+  border-color: rgba(211, 184, 143, 0.3);
+  background: rgba(211, 184, 143, 0.1);
+}
+
+.collectionYears {
+  color: #d3b88f;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+}
+
+.collectionTitle {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 0.95rem;
+}
+
+.collectionArrow {
+  color: rgba(242, 236, 223, 0.55);
+}
+
+.exhibitDialog {
+  max-width: min(42rem, calc(100vw - 2rem));
+}
+
+.exhibitDialog .dialogBody {
+  margin-top: 0.5rem;
+}
+
+@keyframes atmosphere-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.08) translateY(-1.5%);
+  }
+}
+
+@keyframes orbit-drift {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes nudge-down {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes label-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 1.1rem 1rem;
+  }
+
+  .headerYear {
+    position: absolute;
+    top: 4.6rem;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+  }
+
+  .controls {
+    gap: 0.45rem;
+  }
+
+  .iconButton {
+    width: 2.45rem;
+    height: 2.45rem;
+  }
+
+  .iconButton svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .roomLabel {
+    top: 18%;
+    width: 92%;
+  }
+
+  .roomLabel h2 {
+    font-size: clamp(1.45rem, 7vw, 2.3rem);
+  }
+
+  .roomLabel p {
+    max-width: 26rem;
+    margin-right: auto;
+    margin-left: auto;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .gallery {
+    top: 34%;
+    bottom: 18%;
+  }
+
+  .portal {
+    width: min(29vw, 230px);
+  }
+
+  .portalPrevious {
+    transform: translateX(-142%) scale(0.76) rotateY(6deg);
+  }
+
+  .portalNext {
+    transform: translateX(42%) scale(0.76) rotateY(-6deg);
+  }
+
+  .portalHeading {
+    min-height: 2.8rem;
+    gap: 0.25rem;
+    padding-bottom: 0.6rem;
+  }
+
+  .portalHeading > span:first-child {
+    font-size: 0.75rem;
+  }
+
+  .portalHeading > span:last-child {
+    font-size: 0.52rem;
+  }
+
+  .portalCaption {
+    bottom: 6%;
+    font-size: 0.48rem;
+    letter-spacing: 0.13em;
+  }
+
+  .footer {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 0.65rem;
+    padding: 0 1rem 1rem;
+  }
+
+  .footerMeta {
+    display: none;
+  }
+
+  .navigation {
+    grid-row: 1;
+  }
+
+  .scrollHint {
+    min-width: 12rem;
+    gap: 0.2rem;
+    font-size: 0.52rem;
+  }
+
+  .arrowButton {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .progress {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .progressButton {
+    width: 0.72rem;
+  }
+
+  .progressActive {
+    width: 1.55rem;
+  }
+
+  .shareMessage {
+    right: 0;
+    bottom: 6.5rem;
+    left: 0;
+    text-align: center;
+  }
+
+  .apiMessage {
+    right: 1rem;
+    bottom: 8.5rem;
+    left: 1rem;
+    max-width: none;
+    text-align: center;
+  }
+}
+
+@media (max-width: 430px) {
+  .wordmark {
+    font-size: 0.72rem;
+  }
+
+  .header {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  .controls {
+    gap: 0.3rem;
+  }
+
+  .iconButton {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .gallery {
+    top: 36%;
+    bottom: 20%;
+  }
+
+  .portal {
+    width: 34vw;
+  }
+
+  .portalPrevious {
+    transform: translateX(-145%) scale(0.7) rotateY(6deg);
+  }
+
+  .portalNext {
+    transform: translateX(45%) scale(0.7) rotateY(-6deg);
+  }
+
+  .portalCaption {
+    letter-spacing: 0.08em;
+  }
+
+  .intro {
+    padding: 1.25rem;
+  }
+
+  .intro h1 {
+    font-size: clamp(2rem, 11vw, 3rem);
+  }
+
+  .introCopy {
+    margin-top: 1rem;
+    margin-bottom: 1.7rem;
+    font-size: 0.85rem;
+  }
+
+  .introNote {
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+  }
+
+  .collectionItem {
+    grid-template-columns: 5.7rem 1fr auto;
+    gap: 0.5rem;
+    padding: 0.75rem 0.4rem;
+  }
+
+  .collectionYears {
+    font-size: 0.55rem;
+  }
+
+  .collectionTitle {
+    font-size: 0.84rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience *,
+  .experience *::before,
+  .experience *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
