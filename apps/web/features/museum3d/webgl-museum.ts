@@ -48,6 +48,7 @@ interface WorkRenderItem extends FrameAnchor {
   src: string;
   title: string;
   meta: string;
+  obj: [number, number, number];
   tex: WebGLTexture | null;
   aspect: number;
   labelTex: WebGLTexture | null;
@@ -560,17 +561,24 @@ export function createWebGLMuseum(
 
   const works: WorkRenderItem[] = options.projects
     .slice(0, anchors.length)
-    .map((p, idx) => ({
-      ...anchors[idx],
-      i: idx,
-      src: p.image,
-      title: p.title || "",
-      meta: [p.discipline, p.year].filter(Boolean).join(", "),
-      tex: null,
-      aspect: 1,
-      labelTex: null,
-      s: 0,
-    }));
+    .map((p, idx) => {
+      const a = anchors[idx];
+      const obj: [number, number, number] = a.side
+        ? [a.c[0] + a.n[0] * 1.18, 0, a.c[2] + a.n[2] * 1.18]
+        : [0, 0, -101.2];
+      return {
+        ...a,
+        i: idx,
+        src: p.image,
+        title: p.title || "",
+        meta: [p.discipline, p.year].filter(Boolean).join(", "),
+        obj,
+        tex: null,
+        aspect: 1,
+        labelTex: null,
+        s: 0,
+      };
+    });
 
   const yawToFrame = (a: FrameAnchor) =>
     Math.atan2(a.c[0] - a.cam[0], -(a.c[2] - a.cam[1]));
@@ -1056,18 +1064,303 @@ export function createWebGLMuseum(
     pushQuad(pt(u0, y0, d0), pt(u1, y0, d0), pt(u1, y0, d1), pt(u0, y0, d1), [0, -1, 0], mat);
   };
 
-  for (const w of works) {
-    const tangent = cross2D(w.n);
-    const hw = w.w / 2 + 0.035;
-    const hh = w.h / 2 + 0.035;
-    const bar = 0.041;
-    const d0 = -0.3;
-    const d1 = 0.085;
-    pushOrientedBox(w.c, tangent, w.n, -hw, hw, hh - bar, hh, d0, d1, MAT.FRAME);
-    pushOrientedBox(w.c, tangent, w.n, -hw, hw, -hh, -hh + bar, d0, d1, MAT.FRAME);
-    pushOrientedBox(w.c, tangent, w.n, -hw, -hw + bar, -hh + bar, hh - bar, d0, d1, MAT.FRAME);
-    pushOrientedBox(w.c, tangent, w.n, hw - bar, hw, -hh + bar, hh - bar, d0, d1, MAT.FRAME);
-  }
+  // Replace flat 2D wall frames ("tableaux") with 12 bespoke 3D museum exhibit objects on pedestals
+  works.forEach((w, idx) => {
+    const tan = cross2D(w.n);
+    const origin = w.obj;
+    const isHero = w.side === 0;
+    const pw = isHero ? 2.4 : 0.92;
+    const pd = isHero ? 1.35 : 0.62;
+    const toLocal = (u: number, y: number, d: number): [number, number, number] => [
+      origin[0] + tan[0] * u + w.n[0] * d,
+      y,
+      origin[2] + tan[2] * u + w.n[2] * d,
+    ];
+    const pushObjCylinder = (
+      cu: number,
+      cy0: number,
+      cy1: number,
+      cd: number,
+      r: number,
+      mat: number,
+    ) => {
+      pushParametric(
+        (u, v) => {
+          const a = u * TAU;
+          return toLocal(cu + r * Math.cos(a), cy0 + v * (cy1 - cy0), cd + r * Math.sin(a));
+        },
+        24,
+        2,
+        mat,
+        (_u, v) => toLocal(cu, cy0 + v * (cy1 - cy0), cd),
+      );
+    };
+    const pushObjSphere = (
+      cu: number,
+      cy: number,
+      cd: number,
+      r: number,
+      mat: number,
+      hemi = false,
+    ) => {
+      pushParametric(
+        (u, v) => {
+          const th = v * (hemi ? Math.PI * 0.52 : Math.PI);
+          const ph = u * TAU;
+          return toLocal(
+            cu + r * Math.sin(th) * Math.cos(ph),
+            cy + r * Math.cos(th),
+            cd + r * Math.sin(th) * Math.sin(ph),
+          );
+        },
+        28,
+        16,
+        mat,
+        () => toLocal(cu, cy, cd),
+      );
+    };
+    const pushObjTorus = (
+      cu: number,
+      cy: number,
+      cd: number,
+      majR: number,
+      minR: number,
+      rx: number,
+      mat: number,
+    ) => {
+      const sr = Math.sin(rx);
+      const cr = Math.cos(rx);
+      pushParametric(
+        (u, v) => {
+          const a = u * TAU;
+          const b = v * TAU;
+          const r = majR + minR * Math.cos(b);
+          const lu = r * Math.cos(a);
+          const ly = minR * Math.sin(b);
+          const ld = r * Math.sin(a);
+          return toLocal(cu + lu, cy + ly * cr - ld * sr, cd + ly * sr + ld * cr);
+        },
+        40,
+        12,
+        mat,
+        (u) => {
+          const a = u * TAU;
+          const lu = majR * Math.cos(a);
+          const ld = majR * Math.sin(a);
+          return toLocal(cu + lu, cy - ld * sr, cd + ld * cr);
+        },
+      );
+    };
+
+    // Illuminated museum display pedestal
+    pushOrientedBox(origin, tan, w.n, -pw, pw, 0, 0.94, -pd, pd, MAT.PLINTH);
+    pushOrientedBox(origin, tan, w.n, -pw * 0.96, pw * 0.96, 0.94, 0.98, -pd * 0.96, pd * 0.96, MAT.EMIT);
+    pushOrientedBox(origin, tan, w.n, -pw * 1.03, pw * 1.03, 0.98, 1.05, -pd * 1.03, pd * 1.03, MAT.TECH);
+
+    if (idx === 0) {
+      // 2006-2008 · Le basculement tactile: Retired keypad phone + Iconic 2007 touchscreen smartphone
+      // Legacy physical-keypad block on left
+      pushOrientedBox(origin, tan, w.n, -0.74, -0.34, 1.05, 1.15, -0.22, 0.24, MAT.TECH);
+      pushOrientedBox(origin, tan, w.n, -0.68, -0.40, 1.15, 1.18, 0.0, 0.20, MAT.BRONZE);
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          pushOrientedBox(origin, tan, w.n, -0.68 + c * 0.1, -0.61 + c * 0.1, 1.15, 1.19, -0.18 + r * 0.06, -0.14 + r * 0.06, MAT.PLINTH);
+        }
+      }
+      // Iconic tall 2007 multi-touch smartphone monolith
+      pushOrientedBox(origin, tan, w.n, -0.12, 0.68, 1.05, 2.52, -0.11, 0.11, MAT.TECH);
+      pushOrientedBox(origin, tan, w.n, -0.06, 0.62, 1.24, 2.40, -0.12, 0.13, MAT.PORTAL);
+      // App grid icons on touchscreen face
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 3; col++) {
+          const ux = 0.02 + col * 0.2;
+          const yy = 1.44 + row * 0.23;
+          pushOrientedBox(origin, tan, w.n, ux, ux + 0.12, yy, yy + 0.13, 0.12, 0.15, MAT.EMIT);
+        }
+      }
+      // Classic circular home button
+      pushObjCylinder(0.28, 1.10, 1.19, 0.12, 0.045, MAT.FIN);
+    } else if (idx === 1) {
+      // 2010-2013 · Point de bascule grand public: Ascending 50% adoption bar columns + dual flagships
+      [0.35, 0.68, 1.08, 1.48].forEach((h, bi) => {
+        const u = -0.68 + bi * 0.26;
+        pushOrientedBox(origin, tan, w.n, u, u + 0.18, 1.05, 1.05 + h, -0.18, 0.18, bi >= 2 ? MAT.EMIT : MAT.PORTAL);
+      });
+      // Slim glass-back dual flagship smartphones
+      pushOrientedBox(origin, tan, w.n, 0.34, 0.72, 1.05, 2.26, -0.06, 0.06, MAT.SCULPT);
+      pushOrientedBox(origin, tan, w.n, 0.38, 0.68, 1.16, 2.16, 0.05, 0.08, MAT.EMIT);
+    } else if (idx === 2) {
+      // 2014-2016 · Ubiquite mondiale: Connected 3D Earth Globe + pocket mobile orbitals
+      pushObjCylinder(0, 1.05, 1.50, 0, 0.08, MAT.BRONZE);
+      pushObjSphere(0, 2.02, 0, 0.56, MAT.SCULPT);
+      pushObjTorus(0, 2.02, 0, 0.76, 0.035, 0.45, MAT.EMIT);
+      pushObjTorus(0, 2.02, 0, 0.76, 0.035, -0.52, MAT.PORTAL);
+      for (const u of [-0.62, 0.62]) {
+        pushOrientedBox(origin, tan, w.n, u - 0.1, u + 0.1, 1.05, 1.46, 0.18, 0.26, MAT.TECH);
+        pushOrientedBox(origin, tan, w.n, u - 0.08, u + 0.08, 1.11, 1.41, 0.25, 0.27, MAT.EMIT);
+      }
+    } else if (idx === 3) {
+      // 2016-2019 · Cloud mondial & Transformers: Stacked parallel attention layers & server blades
+      for (let layer = 0; layer < 3; layer++) {
+        const ly = 1.24 + layer * 0.46;
+        pushOrientedBox(origin, tan, w.n, -0.68, 0.68, ly, ly + 0.09, -0.34, 0.34, MAT.PORTAL);
+      }
+      for (const uu of [-0.46, 0, 0.46]) {
+        for (const dd of [-0.2, 0.2]) {
+          pushObjCylinder(uu, 1.05, 2.52, dd, 0.05, MAT.EMIT);
+        }
+      }
+      pushOrientedBox(origin, tan, w.n, -0.36, 0.36, 2.48, 2.74, -0.18, 0.18, MAT.TECH);
+    } else if (idx === 4) {
+      // 2020-2022 · ARN messager, AlphaFold & James-Webb: Gold JWST Honeycomb Mirror + Helix
+      // Sunshield layers
+      for (let k = 0; k < 3; k++) {
+        const sy = 1.26 + k * 0.11;
+        pushOrientedBox(origin, tan, w.n, -0.25, 0.75, sy, sy + 0.04, -0.34 + k * 0.04, 0.34 - k * 0.04, MAT.TECH);
+      }
+      // Tripod optical strut
+      pushObjCylinder(0.25, 1.55, 2.25, -0.15, 0.055, MAT.TECH);
+      // 7 Golden hexagonal mirror panels facing viewer
+      const hexOffsets: Array<[number, number]> = [
+        [0, 0],
+        [-0.24, 0],
+        [0.24, 0],
+        [-0.12, 0.21],
+        [0.12, 0.21],
+        [-0.12, -0.21],
+        [0.12, -0.21],
+      ];
+      for (const [hu, hy] of hexOffsets) {
+        pushOrientedBox(origin, tan, w.n, 0.16 + hu, 0.36 + hu, 2.08 + hy, 2.26 + hy, 0.02, 0.11, MAT.FIN);
+      }
+      // Companion mRNA / AlphaFold mini spiral on left
+      for (let step = 0; step < 6; step++) {
+        const ang = step * 0.9;
+        pushObjSphere(-0.56 + Math.cos(ang) * 0.12, 1.22 + step * 0.22, Math.sin(ang) * 0.12, 0.075, MAT.EMIT);
+      }
+    } else if (idx === 5) {
+      // 2023-2026 · IA generative & Web inclusif: AI Luminous Prism Cube + Sound-wave accessibility bars
+      // Open titanium cube frame
+      for (const su of [-0.36, 0.36]) {
+        for (const sd of [-0.32, 0.32]) {
+          pushOrientedBox(origin, tan, w.n, su - 0.03, su + 0.03, 1.26, 2.52, sd - 0.03, sd + 0.03, MAT.TECH);
+        }
+      }
+      pushOrientedBox(origin, tan, w.n, -0.39, 0.39, 2.46, 2.54, -0.35, 0.35, MAT.TECH);
+      pushOrientedBox(origin, tan, w.n, -0.39, 0.39, 1.22, 1.30, -0.35, 0.35, MAT.TECH);
+      // Floating glowing inner AI crystal
+      pushObjSphere(0, 1.9, 0, 0.28, MAT.EMIT);
+      pushObjTorus(0, 1.9, 0, 0.44, 0.04, 0.55, MAT.PORTAL);
+      // Equalizer / voice accessibility pillars
+      [0.42, 0.72, 0.56].forEach((h, i) => {
+        pushOrientedBox(origin, tan, w.n, -0.78 + i * 0.11, -0.71 + i * 0.11, 1.05, 1.05 + h, -0.08, 0.08, MAT.EMIT);
+        pushOrientedBox(origin, tan, w.n, 0.52 + i * 0.11, 0.59 + i * 0.11, 1.05, 1.05 + h, -0.08, 0.08, MAT.EMIT);
+      });
+    } else if (idx === 6) {
+      // 2026-2029 · Solaire massif, sodium-ion & reseaux: Sodium-ion Battery Cylinders + Solar Canopy
+      for (const bu of [-0.50, 0, 0.50]) {
+        pushObjCylinder(bu, 1.06, 1.88, 0, 0.18, MAT.TECH);
+        pushObjCylinder(bu, 1.40, 1.54, 0, 0.195, MAT.EMIT);
+        pushObjCylinder(bu, 1.88, 1.96, 0, 0.07, MAT.FIN);
+      }
+      // Elevated solar PV canopy array
+      pushOrientedBox(origin, tan, w.n, -0.78, 0.78, 2.15, 2.25, -0.45, 0.45, MAT.TECH);
+      pushOrientedBox(origin, tan, w.n, -0.72, 0.72, 2.25, 2.30, -0.40, 0.40, MAT.PORTAL);
+      pushObjCylinder(-0.52, 1.88, 2.18, -0.25, 0.04, MAT.BRONZE);
+      pushObjCylinder(0.52, 1.88, 2.18, -0.25, 0.04, MAT.BRONZE);
+    } else if (idx === 7) {
+      // 2030-2033 · Jumeaux climatiques & villes-eponges: Architectural City + Sponge Canal + Twin Grid
+      // River sponge canal right through the middle
+      pushOrientedBox(origin, tan, w.n, -0.82, 0.82, 1.05, 1.14, -0.12, 0.14, MAT.EMIT);
+      const buildings: Array<[number, number, number, number, number]> = [
+        [-0.64, -0.34, -0.38, -0.18, 0.78],
+        [-0.22, 0.14, -0.42, -0.18, 1.15],
+        [0.24, 0.64, -0.38, -0.18, 0.88],
+        [-0.56, -0.16, 0.18, 0.42, 0.96],
+        [0.08, 0.62, 0.18, 0.42, 0.68],
+      ];
+      for (const [u0, u1, d0, d1, h] of buildings) {
+        pushOrientedBox(origin, tan, w.n, u0, u1, 1.05, 1.05 + h, d0, d1, MAT.SCULPT);
+        // Living green roof canopy pad
+        pushOrientedBox(origin, tan, w.n, u0 - 0.02, u1 + 0.02, 1.05 + h, 1.12 + h, d0 - 0.02, d1 + 0.02, MAT.EMIT);
+      }
+      // Digital twin wireframe ring hovering above city
+      pushOrientedBox(origin, tan, w.n, -0.80, 0.80, 2.48, 2.54, -0.46, 0.46, MAT.PORTAL);
+    } else if (idx === 8) {
+      // 2034-2036 · Acier vert & fusion pilote: Magnetic Confinement Tokamak Fusion Torus
+      pushObjCylinder(0, 1.05, 1.48, 0, 0.34, MAT.TECH);
+      pushObjTorus(0, 2.02, 0, 0.56, 0.16, Math.PI * 0.5, MAT.EMIT);
+      // Magnetic D-field coil frames around torus
+      for (let c = 0; c < 6; c++) {
+        const a = (c / 6) * TAU;
+        const cu = Math.cos(a) * 0.56;
+        const cd = Math.sin(a) * 0.56;
+        pushObjTorus(cu, 2.02, cd, 0.25, 0.045, 0.15, MAT.TECH);
+      }
+    } else if (idx === 9) {
+      // 2036-2039 · Robotique frugale & regeneration: Autonomous Solar Agro-Robot Rover
+      // 4 articulated wheels
+      for (const wu of [-0.46, 0.46]) {
+        for (const wd of [-0.32, 0.32]) {
+          pushObjCylinder(wu, 1.05, 1.24, wd, 0.12, MAT.TECH);
+        }
+      }
+      // Rover chassis + acoustic sensor dome + top solar wing
+      pushOrientedBox(origin, tan, w.n, -0.52, 0.52, 1.22, 1.46, -0.28, 0.28, MAT.PORTAL);
+      pushObjCylinder(-0.22, 1.46, 1.88, 0, 0.045, MAT.TECH);
+      pushOrientedBox(origin, tan, w.n, -0.34, -0.10, 1.88, 2.04, -0.12, 0.14, MAT.EMIT);
+      pushOrientedBox(origin, tan, w.n, -0.62, 0.62, 2.15, 2.22, -0.38, 0.38, MAT.FIN);
+      pushObjCylinder(0.28, 1.46, 2.15, 0, 0.04, MAT.TECH);
+      // Glowing restored bio-sprouts beneath chassis
+      for (const fu of [-0.18, 0.08, 0.34]) {
+        pushObjSphere(fu, 1.12, 0.34, 0.07, MAT.EMIT);
+      }
+    } else if (idx === 10) {
+      // 2040-2043 · Medecine CRISPR & interfaces sans barrieres: Monumental 3D DNA Double Helix
+      for (const phase of [0, Math.PI]) {
+        pushParametric(
+          (u, v) => {
+            const y = 1.08 + v * 1.85;
+            const ang = phase + v * TAU * 1.4;
+            const cu = 0.36 * Math.cos(ang);
+            const cd = 0.36 * Math.sin(ang);
+            const r = 0.065;
+            const a = u * TAU;
+            return toLocal(cu + r * Math.cos(a), y, cd + r * Math.sin(a));
+          },
+          18,
+          36,
+          phase === 0 ? MAT.PORTAL : MAT.SCULPT,
+          (_u, v) => {
+            const ang = phase + v * TAU * 1.4;
+            return toLocal(0.36 * Math.cos(ang), 1.08 + v * 1.85, 0.36 * Math.sin(ang));
+          },
+        );
+      }
+      // Horizontal CRISPR glowing base-pair rungs
+      for (let r = 0; r < 8; r++) {
+        const y = 1.2 + r * 0.22;
+        const ang = (r / 8) * TAU * 1.4;
+        const cu = Math.cos(ang) * 0.34;
+        pushOrientedBox(origin, tan, w.n, -Math.abs(cu), Math.abs(cu), y - 0.025, y + 0.025, -0.04, 0.04, MAT.EMIT);
+      }
+    } else {
+      // 2044-2046 · Grand Finale Diorama: Lunar South-Pole Outpost & Closed-Loop Habitats
+      // Twin pressurized geodesic habitat domes
+      pushObjSphere(-0.95, 1.05, -0.15, 0.68, MAT.SCULPT, true);
+      pushObjSphere(0.95, 1.05, 0.15, 0.56, MAT.SCULPT, true);
+      // Connecting pressurized airlock bridge
+      pushOrientedBox(origin, tan, w.n, -0.55, 0.55, 1.05, 1.44, -0.18, 0.18, MAT.TECH);
+      pushOrientedBox(origin, tan, w.n, -0.45, 0.45, 1.22, 1.30, -0.20, 0.20, MAT.EMIT);
+      // Central optical lunar relay spire & orbital communications rings
+      pushObjCylinder(0, 1.44, 3.15, -0.45, 0.10, MAT.TECH);
+      pushObjTorus(0, 2.95, -0.45, 0.52, 0.04, 0.35, MAT.EMIT);
+      pushObjSphere(0, 3.32, -0.45, 0.18, MAT.EMIT);
+      // Solar & closed-loop radiator wings
+      pushOrientedBox(origin, tan, w.n, -2.05, -1.55, 1.35, 1.44, -0.45, 0.45, MAT.PORTAL);
+      pushOrientedBox(origin, tan, w.n, 1.55, 2.05, 1.35, 1.44, -0.45, 0.45, MAT.PORTAL);
+    }
+  });
 
   // Floor, ceiling, sky dome, garden backdrop
   pushQuad([-14, 0, 16], [34, 0, 16], [34, 0, -108], [-14, 0, -108], [0, 1, 0], MAT.FLOOR);
@@ -1106,41 +1399,32 @@ export function createWebGLMuseum(
     }
   }
 
-  // Wall light-pool + contact-shadow quads behind frames
+  // Floor light-pool + contact-shadow quads beneath each 3D exhibit pedestal
   const haloVerts: number[] = [];
   for (const w of works) {
-    const pw = w.w + 1.7;
-    const ph = w.h + 1.7;
-    const cols = w.side ? 18 : 1;
-    const sampleHalo = (iu: number, iv: number): number[] => {
-      const lx = (iu / cols - 0.5) * pw;
-      const ly = (iv - 0.5) * ph;
-      if (!w.side) {
-        const t = cross2D(w.n);
-        return [
-          w.c[0] + t[0] * lx + w.n[0] * 0.03,
-          w.c[1] + ly,
-          w.c[2] + t[2] * lx + w.n[2] * 0.03,
-          lx,
-          ly,
-          w.w,
-          w.h,
-        ];
-      }
-      const m = marchWall(w.side, w.c[2], lx);
-      return [m.x + m.n[0] * 0.03, w.c[1] + ly, m.z + m.n[2] * 0.03, lx, ly, w.w, w.h];
-    };
-    for (let iu = 0; iu < cols; iu++) {
-      for (const [u, v] of [
-        [iu, 0],
-        [iu + 1, 0],
-        [iu + 1, 1],
-        [iu, 0],
-        [iu + 1, 1],
-        [iu, 1],
-      ] as const) {
-        haloVerts.push(...sampleHalo(u, v));
-      }
+    const t = cross2D(w.n);
+    const pw = (w.side ? 1.84 : 4.8) + 1.4;
+    const ph = (w.side ? 1.24 : 2.7) + 1.4;
+    const sw = w.side ? 1.84 : 4.8;
+    const sh = w.side ? 1.24 : 2.7;
+    const ptAt = (lx: number, ly: number): number[] => [
+      w.obj[0] + t[0] * lx + w.n[0] * ly,
+      0.014,
+      w.obj[2] + t[2] * lx + w.n[2] * ly,
+      lx,
+      ly,
+      sw,
+      sh,
+    ];
+    for (const [u, v] of [
+      [-0.5 * pw, -0.5 * ph],
+      [0.5 * pw, -0.5 * ph],
+      [0.5 * pw, 0.5 * ph],
+      [-0.5 * pw, -0.5 * ph],
+      [0.5 * pw, 0.5 * ph],
+      [-0.5 * pw, 0.5 * ph],
+    ] as const) {
+      haloVerts.push(...ptAt(u, v));
     }
   }
 
@@ -1292,7 +1576,7 @@ export function createWebGLMuseum(
     uniform sampler2D u_sdf, u_refl;
     uniform vec3 u_eye;
     uniform vec2 u_res;
-    uniform float u_my, u_fade, u_q;
+    uniform float u_my, u_fade, u_q, u_time;
     const float H=${H.toFixed(2)};
     const vec4 OC[4]=vec4[4](${ocGlsl});
     const vec3 L=normalize(vec3(.72,.66,.34)), L2=normalize(vec3(-.74,.86,.3));
@@ -1469,14 +1753,22 @@ export function createWebGLMuseum(
       else if(v_m==5){ alb=epAccent*(.62+.3*fbm(vec2(p.x*2.2+p.z*.2,p.z*24.+p.x*7.))); }
       else if(v_m==6){ vec2 w=vec2(atan(n.z,n.x)*1.5+p.x*.2,p.y); float e=.035; float hA=fbm(w*1.5)+.42*fbm(w*5.2), hX=fbm((w+vec2(e,0.))*1.5)+.42*fbm((w+vec2(e,0.))*5.2), hY=fbm((w+vec2(0.,e))*1.5)+.42*fbm((w+vec2(0.,e))*5.2);
         vec3 t=normalize(cross(vec3(0.,1.,0.),n)); n=normalize(n-(t*(hX-hA)+vec3(0.,1.,0.)*(hY-hA))/e*.24); alb=epStone*(.5+.56*hA); }
-      else if(v_m==7){ float riser=1.-abs(n.y); alb=epWall*(.84+.2*abs(n.y)); glow=${isFuturistic ? "epAccent*pow(riser,2.0)*1.35" : "vec3(1.,.72,.42)*pow(riser,3.)*.95"}; }
+      else if(v_m==7){ float riser=1.-abs(n.y); float rPulse=.88+.12*sin(u_time*1.4); alb=epWall*(.84+.2*abs(n.y)); glow=${isFuturistic ? "epAccent*pow(riser,2.0)*1.35*rPulse" : "vec3(1.,.72,.42)*pow(riser,3.)*.95"}; }
       else if(v_m==8){ float vein=abs(fbm(vec2(p.x+p.z,p.y)*2.6)-.5); alb=epStone*(.84+.16*fbm(vec2(p.x-p.z,p.y)*1.5))*mix(.91,1.,smoothstep(.0,.035,vein)); }
       else if(v_m==10){ alb=${isFuturistic ? "vec3(.08,.07,.05)" : "vec3(.035,.03,.026)"}; }
       else if(v_m==11){ alb=epAccent*(.92+.28*fbm(vec2(p.z*16.,p.y*.9))); glow=epAccent*.42; }
       else if(v_m==13){ alb=epStone*(.96+.18*fbm(p.xz*vec2(1.3,2.1)+p.y)); }
       else if(v_m==14){ vec2 w=vec2(p.x+p.z,p.y); alb=vec3(.30,.18,.09)*(.82+.34*fbm(vec2(w.x*3.,w.y*16.))); }
       else if(v_m==15){ vec2 w=vec2(p.x+p.z,p.y); float seam=1.-smoothstep(.01,.03,abs(fract(w.y*1.4)-.5)); alb=mix(vec3(.07,.10,.16),epStone,.24)*(.9+.2*fbm(w*5.)); glow+=epAccent*seam*.08; }
-      else if(v_m==16){ alb=epAccent*1.25; glow=epAccent*1.35; }
+      else if(v_m==16){
+        float livePulse=1.;
+        if(epIdx==0){ livePulse=.84+.16*sin(p.y*42.-u_time*7.); }
+        else if(epIdx==1){ livePulse=.78+.22*sin(u_time*2.6+p.y*4.); }
+        else if(epIdx==2){ livePulse=.84+.16*sin(u_time*1.6+p.x*2.+p.z); }
+        else { livePulse=.78+.22*sin(u_time*3.+p.z*.5+p.y*2.2); }
+        alb=epAccent*1.25*livePulse;
+        glow=epAccent*1.35*livePulse;
+      }
       float d0=sdf(p.xz+n.xz*.5);
       float ao= n.y>.5 ? smoothstep(-.02,1.1,sdf(p.xz)) : n.y<-.5 ? smoothstep(-.02,1.8,sdf(p.xz)) : clamp(d0/.5,0.,1.)*smoothstep(-.1,.7,p.y)*smoothstep(-.1,.8,H-p.y);
       if(v_m>=6 && v_m<=8 || v_m>=13) ao=.74+.26*smoothstep(0.,1.2,p.y);
@@ -1514,6 +1806,7 @@ export function createWebGLMuseum(
     "u_res",
     "u_fade",
     "u_q",
+    "u_time",
   ]);
 
   const quadVs = `#version 300 es
@@ -1623,7 +1916,7 @@ export function createWebGLMuseum(
     precision highp float;
     in vec2 v; in float v_y;
     uniform vec3 u_accent;
-    uniform float u_fade, u_my, u_side, u_open, u_doorIdx;
+    uniform float u_fade, u_my, u_side, u_open, u_doorIdx, u_time;
     out vec4 o;
     void main(){
       if(u_my<0. && v_y<.002) discard;
@@ -1660,7 +1953,8 @@ export function createWebGLMuseum(
         detail=chev*.9+core*1.4;
         alphaK=.88;
       }
-      vec3 col=base+u_accent*(border*1.15+seam*1.35+detail*.6);
+      float dPulse=.90+.10*sin(u_time*3.2+v.y*8.);
+      vec3 col=base+u_accent*(border*1.15+seam*1.35*dPulse+detail*.6*dPulse);
       float alpha=(alphaK+.14*border)*(1.-u_open*.12)*u_fade;
       o=vec4(col*alpha,alpha);
     }`,
@@ -1676,6 +1970,7 @@ export function createWebGLMuseum(
     "u_side",
     "u_open",
     "u_doorIdx",
+    "u_time",
   ]);
 
   let destroyed = false;
@@ -1708,7 +2003,7 @@ export function createWebGLMuseum(
     return tex;
   };
 
-  let pendingFirstFour = works.filter((w) => w.src).slice(0, 4).length;
+  const pendingFirstFour = 0;
   let firstFrameDone = false;
   let readyFired = false;
 
@@ -1719,51 +2014,6 @@ export function createWebGLMuseum(
     }
   };
 
-  const makeFallbackTexture = (title: string): WebGLTexture | null => {
-    const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = 512;
-    const ctx = c.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = options.wall || "#E3D5C1";
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.fillStyle = options.ink || "#1F1810";
-      ctx.globalAlpha = 0.25;
-      ctx.font = `500 28px ${options.fontFamily || "sans-serif"}`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(title, 256, 256, 440);
-    }
-    return uploadTexture(c, true);
-  };
-
-  works.forEach((w, idx) => {
-    if (!w.src) return;
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    const settle = () => {
-      if (idx < 4) {
-        pendingFirstFour--;
-        notifyReadyIfDone();
-      }
-    };
-    image.onload = () => {
-      if (destroyed) return;
-      w.tex = uploadTexture(image, true);
-      w.aspect = image.naturalWidth / Math.max(1, image.naturalHeight);
-      dirty = true;
-      settle();
-    };
-    image.onerror = () => {
-      if (destroyed) return;
-      w.tex = makeFallbackTexture(w.title);
-      w.aspect = 1;
-      dirty = true;
-      settle();
-    };
-    image.src = w.src;
-  });
-
     const fontFamily = options.fontFamily || "Inter, Helvetica, Arial, sans-serif";
   const inkColor = options.ink || "#141311";
   const wallInscriptions: WallInscription[] = [];
@@ -1772,6 +2022,94 @@ export function createWebGLMuseum(
     z: number;
   }
   const doorSigns: DoorSign[] = [];
+
+  // Framed museum brand plaque rendered from /logo.png onto every room wall
+  let wallLogoTex: WebGLTexture | null = null;
+  const roomWallLogos: Array<{
+    c: [number, number, number];
+    r: [number, number, number];
+    u: [number, number, number];
+  }> = [
+    { c: [4.4, 2.95, doorZs[0] + 0.36], r: [1.22, 0, 0], u: [0, 0.42, 0] },
+    { c: [4.4, 2.95, doorZs[1] + 0.36], r: [1.22, 0, 0], u: [0, 0.42, 0] },
+    { c: [4.4, 2.95, doorZs[2] + 0.36], r: [1.22, 0, 0], u: [0, 0.42, 0] },
+    { c: [0, 5.05, -103.93], r: [1.45, 0, 0], u: [0, 0.50, 0] },
+  ];
+
+  if (typeof Image !== "undefined") {
+    const logoImg = new Image();
+    logoImg.decoding = "async";
+    logoImg.onload = () => {
+      if (destroyed) return;
+      const w = 1280;
+      const h = 440;
+      const r = 28;
+      const logoCanvas = document.createElement("canvas");
+      logoCanvas.width = w;
+      logoCanvas.height = h;
+      const ctx = logoCanvas.getContext("2d");
+      if (!ctx) return;
+
+      const drawRoundedRect = (x: number, y: number, rw: number, rh: number, rad: number) => {
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + rw - rad, y);
+        ctx.quadraticCurveTo(x + rw, y, x + rw, y + rad);
+        ctx.lineTo(x + rw, y + rh - rad);
+        ctx.quadraticCurveTo(x + rw, y + rh, x + rw - rad, y + rh);
+        ctx.lineTo(x + rad, y + rh);
+        ctx.quadraticCurveTo(x, y + rh, x, y + rh - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      };
+
+      drawRoundedRect(6, 6, w - 12, h - 12, r);
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, "rgba(11, 19, 44, 0.94)");
+      bgGrad.addColorStop(1, "rgba(6, 11, 27, 0.92)");
+      ctx.fillStyle = bgGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(244, 202, 94, 0.72)";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      drawRoundedRect(18, 18, w - 36, h - 36, r - 8);
+      ctx.strokeStyle = "rgba(244, 202, 94, 0.20)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Subtle brass corner mounting studs
+      ctx.fillStyle = "rgba(244, 202, 94, 0.75)";
+      for (const [px, py] of [
+        [36, 36],
+        [w - 36, 36],
+        [36, h - 36],
+        [w - 36, h - 36],
+      ]) {
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const maxW = w - 130;
+      const maxH = h - 72;
+      const aspect = (logoImg.naturalWidth || 1024) / (logoImg.naturalHeight || 341);
+      let drawW = maxW;
+      let drawH = drawW / aspect;
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = drawH * aspect;
+      }
+      ctx.drawImage(logoImg, (w - drawW) * 0.5, (h - drawH) * 0.5, drawW, drawH);
+
+      if (wallLogoTex) gl.deleteTexture(wallLogoTex);
+      wallLogoTex = uploadTexture(logoCanvas, false);
+      dirty = true;
+    };
+    logoImg.src = "/logo.png";
+  }
 
   const drawCanvas = (
     width: number,
@@ -2000,11 +2338,13 @@ export function createWebGLMuseum(
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   };
 
-  const reducedMotion =
+  let reducedMotion =
     typeof matchMedia !== "undefined" &&
     matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isCoarsePointer =
     typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse)").matches;
+  let animTime = 0;
+  let lastAmbientDraw = 0;
 
   let targetS = 0;
   let midS = 0;
@@ -2087,18 +2427,15 @@ export function createWebGLMuseum(
   };
 
   const focusPoseFor = (w: WorkRenderItem): CameraPose => {
-    const halfTan = Math.tan(fov / 2);
-    const openFrac = Math.max(0.3, 1 - targetShiftX);
-    const dist =
-      Math.max(w.h / (2 * halfTan * 0.7), w.w / (2 * halfTan * aspect * openFrac * 0.76)) +
-      0.1;
+    const isHero = w.side === 0;
+    const dist = isHero ? 5.6 : 3.5;
     const yaw = Math.atan2(-w.n[0], w.n[2]);
     return {
-      x: w.c[0] + w.n[0] * dist,
-      y: w.c[1],
-      z: w.c[2] + w.n[2] * dist,
+      x: w.obj[0] + w.n[0] * dist,
+      y: isHero ? 2.05 : 1.85,
+      z: w.obj[2] + w.n[2] * dist,
       yaw,
-      pitch: 0,
+      pitch: -0.05,
     };
   };
 
@@ -2202,6 +2539,7 @@ export function createWebGLMuseum(
     gl.uniform2f(archUni.u_res, viewW, viewH);
     gl.uniform1f(archUni.u_fade, fadeK);
     gl.uniform1f(archUni.u_q, isRefl || isCoarsePointer ? 0 : resScale);
+    gl.uniform1f(archUni.u_time, animTime);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, isRefl ? null : reflTex);
     gl.drawArrays(gl.TRIANGLES, 0, meshCount);
@@ -2225,32 +2563,6 @@ export function createWebGLMuseum(
       gl.disable(gl.BLEND);
     }
 
-    gl.useProgram(workProg);
-    gl.uniformMatrix4fv(workUni.u_vp, false, vpMat);
-    gl.uniform1f(workUni.u_my, mirrorY);
-    gl.uniform1i(workUni.u_t, 0);
-    gl.uniform1f(workUni.u_fade, fadeK);
-    gl.uniform3fv(workUni.u_mount, mountRgb);
-
-    for (const w of works) {
-      if (!w.tex) continue;
-      const tan = cross2D(w.n);
-      const innerAspect = (w.w - w.m * 2) / (w.h - w.m * 2);
-      gl.bindTexture(gl.TEXTURE_2D, w.tex);
-      gl.uniform2f(
-        workUni.u_cover,
-        w.aspect > innerAspect ? innerAspect / w.aspect : 1,
-        w.aspect > innerAspect ? 1 : w.aspect / innerAspect,
-      );
-      gl.uniform2f(workUni.u_inset, w.m / w.w, w.m / w.h);
-      drawQuad(
-        workUni,
-        [w.c[0] + w.n[0] * 0.058, w.c[1], w.c[2] + w.n[2] * 0.058],
-        [(tan[0] * w.w) / 2, 0, (tan[2] * w.w) / 2],
-        [0, w.h / 2, 0],
-      );
-    }
-
     if (!isRefl) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -2264,36 +2576,24 @@ export function createWebGLMuseum(
       gl.uniform1f(textUni.u_fade, fadeK);
       gl.uniform2f(textUni.u_span, 0, 1);
 
+      // Front pedestal identification plaques directly on every 3D exhibit plinth
       for (const w of works) {
         if (!w.labelTex) continue;
         const tan = cross2D(w.n);
-        const lw = 0.2;
+        const pd = w.side === 0 ? 1.35 : 0.62;
+        const lw = w.side === 0 ? 0.66 : 0.44;
         const lh = (lw * 280) / 640;
-        const along = w.label === "side" ? w.w / 2 + 0.34 : lw - w.w / 2;
-        const py =
-          w.label === "side" ? w.c[1] - w.h / 2 + lh : w.c[1] - w.h / 2 - lh - 0.1;
         gl.bindTexture(gl.TEXTURE_2D, w.labelTex);
-        if (w.side) {
-          const m = marchWall(w.side, w.c[2], along);
-          const mt = cross2D(m.n);
-          drawQuad(
-            textUni,
-            [m.x + m.n[0] * 0.036, py, m.z + m.n[2] * 0.036],
-            [mt[0] * lw, 0, mt[2] * lw],
-            [0, lh, 0],
-          );
-        } else {
-          drawQuad(
-            textUni,
-            [
-              w.c[0] + tan[0] * along + w.n[0] * 0.036,
-              py,
-              w.c[2] + tan[2] * along + w.n[2] * 0.036,
-            ],
-            [tan[0] * lw, 0, tan[2] * lw],
-            [0, lh, 0],
-          );
-        }
+        drawQuad(
+          textUni,
+          [
+            w.obj[0] + w.n[0] * (pd + 0.025),
+            0.58,
+            w.obj[2] + w.n[2] * (pd + 0.025),
+          ],
+          [tan[0] * lw, 0, tan[2] * lw],
+          [0, lh, 0],
+        );
       }
 
       for (const ins of wallInscriptions) {
@@ -2314,6 +2614,13 @@ export function createWebGLMuseum(
         drawQuad(textUni, [0, 5.45, ds.z - 0.36], [-1.9, 0, 0], [0, 0.30, 0]);
       }
 
+      if (wallLogoTex) {
+        gl.bindTexture(gl.TEXTURE_2D, wallLogoTex);
+        for (const logo of roomWallLogos) {
+          drawQuad(textUni, logo.c, logo.r, logo.u);
+        }
+      }
+
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
@@ -2327,6 +2634,7 @@ export function createWebGLMuseum(
     gl.uniformMatrix4fv(doorUni.u_vp, false, vpMat);
     gl.uniform1f(doorUni.u_my, mirrorY);
     gl.uniform1f(doorUni.u_fade, fadeK);
+    gl.uniform1f(doorUni.u_time, animTime);
     doorZs.forEach((zd, idx) => {
       const open = doorState[idx] ?? 0;
       const slide = open * (DOOR_HALF_W * 0.96);
@@ -2481,8 +2789,14 @@ export function createWebGLMuseum(
       Math.abs(goalYaw - lookYaw) < 0.001 &&
       Math.abs(goalPitch - lookPitch) < 0.001;
 
-    if (!dirty && settled) return;
+    const ambientDue =
+      !reducedMotion && resScale > 0.55 && now - lastAmbientDraw > 42;
+    if (!dirty && settled && !ambientDue) return;
     dirty = false;
+    if (!reducedMotion) {
+      animTime = now * 0.001;
+      lastAmbientDraw = now;
+    }
 
     aspect = viewW / viewH;
     fov = aspect < 0.8 ? 1.3 : aspect < 1.2 ? 1.16 : 1.04;
@@ -2717,20 +3031,28 @@ export function createWebGLMuseum(
     let bestIdx = -1;
     let bestT = 1e9;
     for (const w of works) {
-      const denom = d[0] * w.n[0] + d[2] * w.n[2];
-      if (denom >= -1e-4) continue;
-      const fx = w.c[0] + w.n[0] * 0.058;
-      const fz = w.c[2] + w.n[2] * 0.058;
-      const t = ((fx - o[0]) * w.n[0] + (fz - o[2]) * w.n[2]) / denom;
-      if (t <= 0 || t >= bestT) continue;
-      const dx = o[0] + d[0] * t - fx;
-      const dy = o[1] + d[1] * t - w.c[1];
-      const dz = o[2] + d[2] * t - fz;
       const tan = cross2D(w.n);
-      if (
-        Math.abs(dx * tan[0] + dz * tan[2]) <= w.w / 2 &&
-        Math.abs(dy) <= w.h / 2
-      ) {
+      const halfU = w.side === 0 ? 2.5 : 1.02;
+      const halfD = w.side === 0 ? 1.5 : 0.76;
+      const minY = 0;
+      const maxY = w.side === 0 ? 3.6 : 2.95;
+      const rel: [number, number, number] = [
+        o[0] - w.obj[0],
+        o[1],
+        o[2] - w.obj[2],
+      ];
+      const loO: [number, number, number] = [
+        rel[0] * tan[0] + rel[2] * tan[2],
+        rel[1],
+        rel[0] * w.n[0] + rel[2] * w.n[2],
+      ];
+      const loD: [number, number, number] = [
+        d[0] * tan[0] + d[2] * tan[2],
+        d[1],
+        d[0] * w.n[0] + d[2] * w.n[2],
+      ];
+      const t = rayBox(loO, loD, [-halfU, halfU, -halfD, halfD, minY, maxY]);
+      if (t > 0 && t < bestT) {
         bestIdx = w.i;
         bestT = t;
       }
@@ -2973,6 +3295,14 @@ export function createWebGLMuseum(
     },
     setInset(ratio: number) {
       targetShiftX = clamp(ratio || 0, 0, 0.7);
+      dirty = true;
+    },
+    setReducedMotion(enabled: boolean) {
+      reducedMotion = enabled;
+      if (enabled) {
+        animTime = 0;
+        ptrX = ptrY = smoothPtrX = smoothPtrY = 0;
+      }
       dirty = true;
     },
     release() {

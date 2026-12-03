@@ -9,8 +9,72 @@ const LANG_TAGS: Record<MuseumLanguage, string> = {
   ar: "ar-SA",
 };
 
+const PREFERRED_VOICE_HINTS: Record<MuseumLanguage, string[]> = {
+  fr: ["vivienne", "denise", "henri", "thomas", "amelie", "audrey", "hortense"],
+  en: ["aria", "jenny", "guy", "samantha", "daniel", "serena", "ava"],
+  ar: ["zariyah", "hamed", "salma", "shakir", "maged", "laila", "mariam", "tarik"],
+};
+
+function scoreVoice(voice: SpeechSynthesisVoice, lang: MuseumLanguage): number {
+  const vLang = voice.lang.toLowerCase();
+  const vName = voice.name.toLowerCase();
+  const target = LANG_TAGS[lang].toLowerCase();
+
+  // Reject voices from unrelated languages
+  if (!vLang.startsWith(lang)) return -1000;
+
+  let score = 0;
+  if (vLang === target) score += 35;
+  else score += 15;
+
+  // Prefer modern neural / natural cloud voices over robotic local SAPI voices
+  if (vName.includes("natural") || vName.includes("neural")) score += 140;
+  if (vName.includes("online")) score += 90;
+  if (vName.includes("google")) score += 85;
+  if (vName.includes("enhanced") || vName.includes("premium") || vName.includes("siri")) {
+    score += 75;
+  }
+  if (!voice.localService) score += 50;
+
+  for (const hint of PREFERRED_VOICE_HINTS[lang]) {
+    if (vName.includes(hint)) {
+      score += 45;
+      break;
+    }
+  }
+
+  // Slightly deprioritize generic older robotic defaults if a better one exists
+  if (vName.includes("espeak") || vName.includes("compact")) score -= 60;
+
+  return score;
+}
+
+function pickBestVoice(
+  voices: SpeechSynthesisVoice[],
+  lang: MuseumLanguage,
+): SpeechSynthesisVoice | null {
+  let best: SpeechSynthesisVoice | null = null;
+  let bestScore = -1;
+  for (const v of voices) {
+    const s = scoreVoice(v, lang);
+    if (s > bestScore) {
+      bestScore = s;
+      best = v;
+    }
+  }
+  return best;
+}
+
+function normalizeForSpeech(text: string): string {
+  return text
+    .replace(/\s*[—–·|]\s*/g, ", ")
+    .replace(/\s*\/\s*/g, ", ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function splitIntoSentences(text: string): string[] {
-  const cleaned = text.replace(/\s+/g, " ").trim();
+  const cleaned = normalizeForSpeech(text);
   if (!cleaned) return [];
   const parts = cleaned.match(/[^.!?؟]+[.!?؟]?/g);
   return (parts ?? [cleaned]).map((s) => s.trim()).filter(Boolean);
@@ -35,21 +99,39 @@ export function useSpeechGuide(): SpeechGuideState {
   const sessionRef = useRef(0);
   const activeIdRef = useRef<string | null>(null);
   activeIdRef.current = activeId;
+  const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
+  const pauseTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    setSupported(
-      typeof window !== "undefined" && "speechSynthesis" in window,
-    );
+    const hasSynth =
+      typeof window !== "undefined" && "speechSynthesis" in window;
+    setSupported(hasSynth);
+    if (!hasSynth) return;
+
+    const synth = window.speechSynthesis;
+    const syncVoices = () => {
+      const list = synth.getVoices();
+      if (list.length) voicesRef.current = list;
+    };
+    syncVoices();
+    synth.addEventListener?.("voiceschanged", syncVoices);
+
     return () => {
       sessionRef.current++;
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
+      if (pauseTimerRef.current !== null) {
+        globalThis.clearTimeout(pauseTimerRef.current);
       }
+      synth.removeEventListener?.("voiceschanged", syncVoices);
+      synth.cancel();
     };
   }, []);
 
   const stop = useCallback(() => {
     sessionRef.current++;
+    if (pauseTimerRef.current !== null) {
+      globalThis.clearTimeout(pauseTimerRef.current);
+      pauseTimerRef.current = null;
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -64,11 +146,14 @@ export function useSpeechGuide(): SpeechGuideState {
       if (!sentences.length) return;
 
       const session = ++sessionRef.current;
+      if (pauseTimerRef.current !== null) {
+        globalThis.clearTimeout(pauseTimerRef.current);
+        pauseTimerRef.current = null;
+      }
       setActiveId(id ?? null);
       setIsSpeaking(true);
 
       if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        // Caption-only timed fallback if speech synthesis is unavailable
         let idx = 0;
         setCurrentCaption(sentences[0]);
         const advance = () => {
@@ -81,21 +166,25 @@ export function useSpeechGuide(): SpeechGuideState {
             return;
           }
           setCurrentCaption(sentences[idx]);
-          globalThis.setTimeout(advance, Math.max(2200, sentences[idx].length * 55));
+          pauseTimerRef.current = globalThis.setTimeout(
+            advance,
+            Math.max(2200, sentences[idx].length * 55),
+          ) as unknown as number;
         };
-        globalThis.setTimeout(advance, Math.max(2200, sentences[0].length * 55));
+        pauseTimerRef.current = globalThis.setTimeout(
+          advance,
+          Math.max(2200, sentences[0].length * 55),
+        ) as unknown as number;
         return;
       }
 
       const synth = window.speechSynthesis;
       synth.cancel();
 
-      const voices = synth.getVoices();
-      const targetTag = LANG_TAGS[lang];
-      const shortTag = lang;
-      const voice =
-        voices.find((v) => v.lang.toLowerCase() === targetTag.toLowerCase()) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith(shortTag));
+      const liveVoices = synth.getVoices();
+      const pool = liveVoices.length ? liveVoices : voicesRef.current;
+      const voice = pickBestVoice(pool, lang);
+      const targetTag = voice?.lang || LANG_TAGS[lang];
 
       let index = 0;
       const speakNext = () => {
@@ -108,14 +197,23 @@ export function useSpeechGuide(): SpeechGuideState {
         }
         const chunk = sentences[index];
         setCurrentCaption(chunk);
+
         const utter = new SpeechSynthesisUtterance(chunk);
         utter.lang = targetTag;
         if (voice) utter.voice = voice;
-        utter.rate = 0.96;
+        // Conversational docent cadence & warm inflection
+        utter.rate = lang === "ar" ? 0.92 : 0.95;
+        utter.pitch = 1.02;
+        utter.volume = 1;
+
         utter.onend = () => {
           if (sessionRef.current !== session) return;
           index++;
-          speakNext();
+          // Natural 240ms breath pause between sentences
+          pauseTimerRef.current = globalThis.setTimeout(
+            speakNext,
+            240,
+          ) as unknown as number;
         };
         utter.onerror = () => {
           if (sessionRef.current !== session) return;

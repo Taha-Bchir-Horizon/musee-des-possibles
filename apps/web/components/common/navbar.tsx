@@ -19,10 +19,14 @@ export function Navbar() {
         <div className="flex h-16 items-center justify-between gap-4">
           <Link
             href="/"
-            className="font-semibold tracking-tight text-foreground"
+            className="inline-flex items-center gap-2 rounded-full bg-[#091022]/90 px-3 py-1.5 shadow-sm ring-1 ring-amber-300/25 transition hover:opacity-90"
             aria-label="Musée des possibles, accueil"
           >
-            Musée des possibles
+            <img
+              src="/logo.png"
+              alt="Musée des possibles"
+              className="h-7 w-auto object-contain"
+            />
           </Link>
 
           <nav

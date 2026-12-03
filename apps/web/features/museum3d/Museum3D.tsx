@@ -11,10 +11,18 @@ import {
 import {
   Accessibility,
   ArrowRight,
+  Bot,
   Box,
   ChevronLeft,
   ChevronRight,
+  Cpu,
   DoorOpen,
+  Eye,
+  EyeOff,
+  Headphones,
+  History,
+  Keyboard,
+  Leaf,
   Monitor,
   Pause,
   Play,
@@ -30,15 +38,25 @@ import { a11yStrings, localizeMuseumConfig } from "./translations";
 import type {
   AccessibilityPreferences,
   Museum3DProps,
+  MuseumContributionEntry,
   MuseumDrawerSection,
   MuseumImage,
   MuseumPlanData,
   MuseumStageController,
 } from "./types";
+import { useAmbientAudio } from "./useAmbientAudio";
 import { useSpeechGuide } from "./useSpeechGuide";
 import { createWebGLMuseum } from "./webgl-museum";
 
 const A11Y_STORAGE_KEY = "museum3d-a11y-prefs-v1";
+const CONTRIBUTIONS_STORAGE_KEY = "museum3d-contributions-v1";
+
+function EpochIcon({ roomIdx, size = 14 }: { roomIdx: number; size?: number }) {
+  if (roomIdx === 0) return <History size={size} strokeWidth={1.9} aria-hidden="true" />;
+  if (roomIdx === 1) return <Cpu size={size} strokeWidth={1.9} aria-hidden="true" />;
+  if (roomIdx === 2) return <Leaf size={size} strokeWidth={1.9} aria-hidden="true" />;
+  return <Bot size={size} strokeWidth={1.9} aria-hidden="true" />;
+}
 
 const DEFAULT_A11Y_PREFS: AccessibilityPreferences = {
   language: "fr",
@@ -49,6 +67,7 @@ const DEFAULT_A11Y_PREFS: AccessibilityPreferences = {
   reducedMotion: false,
   liteMode: false,
   captionsEnabled: true,
+  autoRead: false,
 };
 
 function imageSrc(img?: string | MuseumImage): string {
@@ -79,8 +98,17 @@ export function Museum3D({
 }: Museum3DProps) {
   const [prefs, setPrefs] = useState<AccessibilityPreferences>(DEFAULT_A11Y_PREFS);
   const [autoTour, setAutoTour] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
+  const [barsHidden, setBarsHidden] = useState(false);
+  const showShortcutsRef = useRef(false);
+  showShortcutsRef.current = showShortcuts;
+  const [roomToast, setRoomToast] = useState<number | null>(null);
+  const [contributions, setContributions] = useState<MuseumContributionEntry[]>([]);
 
   const speech = useSpeechGuide();
+  const ambient = useAmbientAudio();
+  const ambientRef = useRef(ambient);
+  ambientRef.current = ambient;
 
   useEffect(() => {
     try {
@@ -109,6 +137,15 @@ export function Museum3D({
           reducedMotion: prefersReduced || prev.reducedMotion,
           liteMode: saveData || prev.liteMode,
         }));
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+    try {
+      const savedContrib = window.localStorage.getItem(CONTRIBUTIONS_STORAGE_KEY);
+      if (savedContrib) {
+        const parsed = JSON.parse(savedContrib) as MuseumContributionEntry[];
+        if (Array.isArray(parsed)) setContributions(parsed);
       }
     } catch {
       // Ignore storage restrictions
@@ -171,6 +208,8 @@ export function Museum3D({
   const animatingCloseRef = useRef(false);
   const queuedActionRef = useRef<(() => void) | null>(null);
   const enterOnReadyRef = useRef(false);
+  const allowRoomToastRef = useRef(false);
+  const prevRoomRef = useRef(0);
 
   const [activeWork, setActiveWork] = useState(-1);
   const [activeRoom, setActiveRoom] = useState(0);
@@ -563,6 +602,12 @@ export function Museum3D({
       },
       onRoomChange: (roomIdx) => {
         setActiveRoom(roomIdx);
+        ambientRef.current.setEpoch(roomIdx);
+        if (allowRoomToastRef.current && prevRoomRef.current !== roomIdx) {
+          setRoomToast(roomIdx);
+          ambientRef.current.playDoorCue(roomIdx);
+        }
+        prevRoomRef.current = roomIdx;
       },
       onMove: (progress, x, z, yaw) => {
         if (progressRef.current) {
@@ -584,7 +629,11 @@ export function Museum3D({
     }
 
     controllerRef.current = ctrl;
+    ctrl.setReducedMotion(reducedMotionRef.current);
     setPlan(ctrl.plan());
+    window.setTimeout(() => {
+      allowRoomToastRef.current = true;
+    }, 900);
 
     if (enterOnReadyRef.current) {
       enterOnReadyRef.current = false;
@@ -597,6 +646,13 @@ export function Museum3D({
       const idx = worksRef.current.findIndex((w) => w.slug === slug);
       if (idx >= 0) {
         window.setTimeout(() => openWorkDetail(idx, null, true), 300);
+      }
+    } else if (window.location.hash.startsWith("#epoch/")) {
+      const epId = window.location.hash.slice(7);
+      const epIdx = (config.epochs ?? []).findIndex((ep) => ep.id === epId);
+      if (epIdx >= 0) {
+        allowRoomToastRef.current = true;
+        window.setTimeout(() => ctrl.goToRoom(epIdx), 250);
       }
     }
 
@@ -761,12 +817,14 @@ export function Museum3D({
       const ny = 1 - ((e.clientY - rect.top) / rect.height) * 2;
       const hit = ctrl.pick(nx, ny);
       if (hit >= 0) {
+        ambientRef.current.playSelectCue();
         openWorkDetail(hit);
         return;
       }
       const doorHit = ctrl.pickDoor(nx, ny);
       if (doorHit >= 0) {
         setAutoTour(false);
+        ambientRef.current.playSelectCue();
         ctrl.openDoor(doorHit);
         return;
       }
@@ -776,8 +834,19 @@ export function Museum3D({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && e.key.toLowerCase() === "a") {
         e.preventDefault();
+        setShowShortcuts(false);
         if (sectionRef.current === "accessibility") closeSheet();
         else openSection("accessibility", e.target as HTMLElement | null);
+        return;
+      }
+      if (e.key === "?" || (e.key === "/" && e.shiftKey)) {
+        e.preventDefault();
+        setShowShortcuts((prev) => !prev);
+        return;
+      }
+      if (e.key === "Escape" && showShortcutsRef.current) {
+        e.preventDefault();
+        setShowShortcuts(false);
         return;
       }
       if (sectionRef.current && openWorkRef.current < 0) {
@@ -821,6 +890,16 @@ export function Museum3D({
       } else if (e.key === " " && tag !== "BUTTON" && tag !== "A") {
         e.preventDefault();
         ctrl.nudge(e.shiftKey ? -8 : 8, true);
+      } else if (key === "m") {
+        e.preventDefault();
+        ambientRef.current.toggle();
+      } else if (key === "h") {
+        e.preventDefault();
+        setBarsHidden((prev) => !prev);
+      } else if (key === "1" || key === "2" || key === "3" || key === "4") {
+        e.preventDefault();
+        setAutoTour(false);
+        ctrl.goToRoom(Number(key) - 1);
       } else if (e.key === "Home") {
         e.preventDefault();
         ctrl.goToStart();
@@ -873,6 +952,7 @@ export function Museum3D({
     config.walkSpeed,
     config.theme,
     prefs.liteMode,
+    prefs.language,
     openWorkDetail,
     openSection,
     leaveArticle,
@@ -900,6 +980,40 @@ export function Museum3D({
     return () => window.clearInterval(timer);
   }, [autoTour, prefs.liteMode, drawerOpen, activeWork, works.length]);
 
+  // Sync live shader reduced-motion state
+  useEffect(() => {
+    controllerRef.current?.setReducedMotion(prefs.reducedMotion);
+  }, [prefs.reducedMotion]);
+
+  // Auto-hide room entry toast banner
+  useEffect(() => {
+    if (roomToast === null) return;
+    const t = window.setTimeout(() => setRoomToast(null), 2600);
+    return () => window.clearTimeout(t);
+  }, [roomToast]);
+
+  // Continuous audio guide narration when approaching an exhibit
+  useEffect(() => {
+    if (!prefs.autoRead || prefs.liteMode || drawerOpen || activeWork < 0) return;
+    const w = works[activeWork];
+    if (!w) return;
+    const summary =
+      prefs.simpleLanguage && w.simpleDescription ? w.simpleDescription : w.description;
+    const text = prefs.simpleLanguage
+      ? `${w.title}. ${w.year}. ${summary}`
+      : [w.title, w.year, summary, w.brief, w.idea, w.result].filter(Boolean).join(" ");
+    speech.speak(text, prefs.language, `auto-${w.id}`);
+  }, [
+    prefs.autoRead,
+    prefs.liteMode,
+    prefs.simpleLanguage,
+    prefs.language,
+    drawerOpen,
+    activeWork,
+    works,
+    speech,
+  ]);
+
   const handleFormSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (contactStatus === "sending") return;
@@ -914,6 +1028,26 @@ export function Museum3D({
       } else {
         await new Promise((r) => window.setTimeout(r, 450));
       }
+      const nextEntry: MuseumContributionEntry = {
+        id: `${Date.now()}`,
+        name: formName.trim(),
+        project: formProject.trim(),
+        createdAt: new Date().toLocaleDateString(
+          prefs.language === "ar" ? "ar" : prefs.language === "en" ? "en-US" : "fr-FR",
+        ),
+      };
+      setContributions((prev) => {
+        const updated = [nextEntry, ...prev].slice(0, 12);
+        try {
+          window.localStorage.setItem(
+            CONTRIBUTIONS_STORAGE_KEY,
+            JSON.stringify(updated),
+          );
+        } catch {
+          // Ignore storage restrictions
+        }
+        return updated;
+      });
       setContactStatus("sent");
       setFormName("");
       setFormEmail("");
@@ -1015,10 +1149,15 @@ export function Museum3D({
       <button
         type="button"
         className={styles.logo}
-        style={{ color: prefs.highContrast ? "#FFFFFF" : colors.ink }}
+        aria-label={config.brand}
+        style={{ backgroundColor: surfaceBg }}
         onClick={handleHomeClick}
       >
-        {config.brand}
+        <img
+          src="/logo.png"
+          alt={config.brand}
+          className={styles.logoImg}
+        />
       </button>
 
       <div className={styles.headerRight}>
@@ -1103,6 +1242,29 @@ export function Museum3D({
             <span>{a11y.a11yButton}</span>
           </button>
         </div>
+
+        {!isLiteView && !drawerOpen && (
+          <div
+            className={`${styles.a11yTriggerWrap} ${styles.barsToggleWrap}`}
+            style={{ backgroundColor: surfaceBg }}
+          >
+            <button
+              type="button"
+              className={styles.a11yTrigger}
+              aria-pressed={barsHidden}
+              aria-label={`${barsHidden ? a11y.showBars : a11y.hideBars} (H)`}
+              style={{ color: prefs.highContrast ? "#FFFFFF" : colors.ink }}
+              onClick={() => setBarsHidden((prev) => !prev)}
+            >
+              {barsHidden ? (
+                <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <EyeOff size={16} strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>{barsHidden ? a11y.showBars : a11y.hideBars}</span>
+            </button>
+          </div>
+        )}
       </div>
     </header>
   );
@@ -1589,6 +1751,25 @@ export function Museum3D({
             ))}
           </dl>
 
+          <div className={styles.contribWall}>
+            <h3>{a11y.contributionsHeading}</h3>
+            {contributions.length === 0 ? (
+              <p className={styles.contribEmpty}>{a11y.contributionsEmpty}</p>
+            ) : (
+              <ul className={styles.contribList}>
+                {contributions.map((entry) => (
+                  <li key={entry.id} className={styles.contribItem}>
+                    <div className={styles.contribMeta}>
+                      <strong>{entry.name}</strong>
+                      <span>{entry.createdAt}</span>
+                    </div>
+                    <p>{entry.project}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
           <div className={styles.social}>
             {config.contact.social.map((soc) => (
               <a
@@ -1720,10 +1901,14 @@ export function Museum3D({
                   style={{ borderColor: prefs.highContrast ? "#FFD84D" : ep.accent }}
                 >
                   <span
-                    className={styles.epochDot}
-                    style={{ backgroundColor: prefs.highContrast ? "#FFD84D" : ep.accent }}
-                    aria-hidden="true"
-                  />
+                    className={styles.liteEpochBadge}
+                    style={{
+                      color: prefs.highContrast ? "#000000" : "#091022",
+                      backgroundColor: prefs.highContrast ? "#FFD84D" : ep.accent,
+                    }}
+                  >
+                    <EpochIcon roomIdx={epIdx} size={16} />
+                  </span>
                   <div>
                     <strong className={styles.liteEpochTitle}>
                       {ep.range} · {ep.title}
@@ -1810,6 +1995,7 @@ export function Museum3D({
       data-contrast={prefs.highContrast ? "high" : undefined}
       data-dyslexia={prefs.dyslexiaSpacing ? "true" : undefined}
       data-reduced-motion={prefs.reducedMotion ? "true" : undefined}
+      data-bars-hidden={barsHidden && !drawerOpen ? "true" : undefined}
       className={`${styles.room} ${className ?? ""}`}
       style={{ ...themeVars, background: colors.wall, color: colors.ink }}
     >
@@ -2043,14 +2229,13 @@ export function Museum3D({
                   }
                   onClick={() => {
                     setAutoTour(false);
+                    ambient.playSelectCue();
                     controllerRef.current?.goToRoom(roomIdx);
                   }}
                 >
-                  <span
-                    className={styles.epochDot}
-                    style={{ backgroundColor: epColor }}
-                    aria-hidden="true"
-                  />
+                  <span style={{ color: epColor, display: "inline-flex" }}>
+                    <EpochIcon roomIdx={roomIdx} size={13} />
+                  </span>
                   <span>{ep.range}</span>
                 </button>
               );
@@ -2159,6 +2344,104 @@ export function Museum3D({
               <Monitor size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>{a11y.switchTo2D}</span>
             </button>
+            {ambient.supported && (
+              <button
+                type="button"
+                className={styles.dockBtn}
+                aria-pressed={ambient.enabled}
+                aria-label={ambient.enabled ? a11y.ambientSoundOn : a11y.ambientSoundOff}
+                title={`${ambient.currentTrack.title} · ${ambient.currentTrack.artist} (${ambient.currentTrack.license})`}
+                onClick={() => ambient.toggle()}
+              >
+                <Headphones size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>{ambient.enabled ? a11y.ambientSoundOn : a11y.ambientSoundOff}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className={styles.dockBtn}
+              aria-expanded={showShortcuts}
+              onClick={() => setShowShortcuts((prev) => !prev)}
+            >
+              <Keyboard size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>{a11y.shortcutsButton}</span>
+            </button>
+          </div>
+        )}
+
+        {roomToast !== null && epochs[roomToast] && !drawerOpen && (
+          <div
+            className={styles.roomToast}
+            role="status"
+            aria-live="polite"
+            style={{
+              background: surfaceBg,
+              borderColor: prefs.highContrast
+                ? "#FFD84D"
+                : epochs[roomToast].accent,
+              color: prefs.highContrast ? "#FFFFFF" : colors.ink,
+            }}
+          >
+            <span
+              className={styles.roomToastIcon}
+              style={{
+                background: prefs.highContrast
+                  ? "#FFD84D"
+                  : epochs[roomToast].accent,
+                color: "#091022",
+              }}
+            >
+              <EpochIcon roomIdx={roomToast} size={15} />
+            </span>
+            <span>
+              {a11y.roomEnteredLabel(
+                epochs[roomToast].range,
+                epochs[roomToast].title,
+              )}
+            </span>
+          </div>
+        )}
+
+        {showShortcuts && (
+          <div
+            className={styles.shortcutsBackdrop}
+            onClick={() => setShowShortcuts(false)}
+          >
+            <div
+              className={styles.shortcutsDialog}
+              role="dialog"
+              aria-label={a11y.shortcutsTitle}
+              style={{
+                background: drawerBg,
+                color: prefs.highContrast ? "#FFFFFF" : colors.ink,
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className={styles.shortcutsHead}>
+                <h3>
+                  <Keyboard size={18} strokeWidth={1.8} aria-hidden="true" />
+                  {a11y.shortcutsTitle}
+                </h3>
+                <button
+                  type="button"
+                  className={styles.shortcutsClose}
+                  aria-label={labels.sheetClose}
+                  onClick={() => setShowShortcuts(false)}
+                >
+                  <X size={16} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+              </div>
+              <dl className={styles.shortcutsList}>
+                {a11y.shortcutsItems.map((item) => (
+                  <div key={item.keys}>
+                    <dt>
+                      <kbd>{item.keys}</kbd>
+                    </dt>
+                    <dd>{item.action}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </div>
         )}
 

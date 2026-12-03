@@ -58,6 +58,7 @@ export function AccessibilityPanel({
       | "highContrast"
       | "simpleLanguage"
       | "captionsEnabled"
+      | "autoRead"
       | "dyslexiaSpacing"
       | "reducedMotion"
       | "liteMode"
@@ -79,6 +80,11 @@ export function AccessibilityPanel({
       key: "captionsEnabled",
       label: strings.captions,
       desc: strings.captionsDesc,
+    },
+    {
+      key: "autoRead",
+      label: strings.autoRead,
+      desc: strings.autoReadDesc,
     },
     {
       key: "dyslexiaSpacing",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Noto_Serif, Fira_Code } from "next/font/google";
+import { Cairo, Geist, Noto_Serif, Fira_Code } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/common/theme-provider";
 import { strings } from "@/lib/strings";
@@ -28,6 +28,11 @@ const fontSerif = Noto_Serif({
 const fontMono = Fira_Code({
   subsets: ["latin"],
   variable: "--font-mono",
+});
+
+const fontArabic = Cairo({
+  subsets: ["arabic"],
+  variable: "--font-arabic",
 });
 
 const siteDescription = strings.landing_description;
@@ -74,7 +79,7 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning className="scroll-smooth">
       <body
-        className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} font-sans antialiased`}
+        className={`${fontSans.variable} ${fontSerif.variable} ${fontMono.variable} ${fontArabic.variable} font-sans antialiased`}
       >
         <ThemeProvider>{children}</ThemeProvider>
       </body>

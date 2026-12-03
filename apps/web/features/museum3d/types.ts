@@ -13,6 +13,14 @@ export interface AccessibilityPreferences {
   reducedMotion: boolean;
   liteMode: boolean;
   captionsEnabled: boolean;
+  autoRead: boolean;
+}
+
+export interface MuseumContributionEntry {
+  id: string;
+  name: string;
+  project: string;
+  createdAt: string;
 }
 
 export interface MuseumGlossaryItem {
@@ -297,6 +305,7 @@ export interface MuseumStageController {
   pickDoor: (nx: number, ny: number) => number;
   focus: (index: number) => Promise<void>;
   setInset: (ratio: number) => void;
+  setReducedMotion: (enabled: boolean) => void;
   release: () => Promise<void>;
   plan: () => MuseumPlanData;
   position: () => number;
