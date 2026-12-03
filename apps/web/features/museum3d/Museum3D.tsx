@@ -8,16 +8,48 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import {
+  Accessibility,
+  ArrowRight,
+  Box,
+  ChevronLeft,
+  ChevronRight,
+  DoorOpen,
+  Monitor,
+  Pause,
+  Play,
+  Sparkles,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import styles from "./Museum3D.module.css";
+import { AccessibilityPanel } from "./AccessibilityPanel";
 import { mergeMuseumConfig } from "./default-data";
+import { a11yStrings, localizeMuseumConfig } from "./translations";
 import type {
+  AccessibilityPreferences,
   Museum3DProps,
   MuseumDrawerSection,
   MuseumImage,
   MuseumPlanData,
   MuseumStageController,
 } from "./types";
+import { useSpeechGuide } from "./useSpeechGuide";
 import { createWebGLMuseum } from "./webgl-museum";
+
+const A11Y_STORAGE_KEY = "museum3d-a11y-prefs-v1";
+
+const DEFAULT_A11Y_PREFS: AccessibilityPreferences = {
+  language: "fr",
+  fontScale: 1,
+  highContrast: false,
+  simpleLanguage: false,
+  dyslexiaSpacing: false,
+  reducedMotion: false,
+  liteMode: false,
+  captionsEnabled: true,
+};
 
 function imageSrc(img?: string | MuseumImage): string {
   if (!img) return "";
@@ -45,10 +77,79 @@ export function Museum3D({
   renderContactPanel,
   renderWorkFooter,
 }: Museum3DProps) {
-  const config = useMemo(
+  const [prefs, setPrefs] = useState<AccessibilityPreferences>(DEFAULT_A11Y_PREFS);
+  const [autoTour, setAutoTour] = useState(false);
+
+  const speech = useSpeechGuide();
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(A11Y_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<AccessibilityPreferences>;
+        setPrefs((prev) => ({ ...prev, ...parsed }));
+        return;
+      }
+      const prefersReduced =
+        typeof matchMedia !== "undefined" &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const conn = (
+        navigator as Navigator & {
+          connection?: { saveData?: boolean; effectiveType?: string };
+        }
+      ).connection;
+      const saveData = Boolean(
+        conn?.saveData ||
+          conn?.effectiveType === "2g" ||
+          conn?.effectiveType === "slow-2g",
+      );
+      if (prefersReduced || saveData) {
+        setPrefs((prev) => ({
+          ...prev,
+          reducedMotion: prefersReduced || prev.reducedMotion,
+          liteMode: saveData || prev.liteMode,
+        }));
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
+
+  const updatePrefs = useCallback((patch: Partial<AccessibilityPreferences>) => {
+    setPrefs((prev) => {
+      const next = { ...prev, ...patch };
+      try {
+        window.localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage restrictions
+      }
+      if (patch.language && patch.language !== prev.language) {
+        speech.stop();
+      }
+      return next;
+    });
+  }, [speech]);
+
+  const resetPrefs = useCallback(() => {
+    speech.stop();
+    setAutoTour(false);
+    setPrefs(DEFAULT_A11Y_PREFS);
+    try {
+      window.localStorage.removeItem(A11Y_STORAGE_KEY);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [speech]);
+
+  const baseConfig = useMemo(
     () => mergeMuseumConfig(configOverrides),
     [configOverrides],
   );
+  const config = useMemo(
+    () => localizeMuseumConfig(baseConfig, prefs.language),
+    [baseConfig, prefs.language],
+  );
+  const a11y = a11yStrings[prefs.language];
   const { colors, labels } = config;
   const works = useMemo(() => config.projects.slice(0, 12), [config.projects]);
   const worksRef = useRef(works);
@@ -72,6 +173,7 @@ export function Museum3D({
   const enterOnReadyRef = useRef(false);
 
   const [activeWork, setActiveWork] = useState(-1);
+  const [activeRoom, setActiveRoom] = useState(0);
   const [cardWork, setCardWork] = useState(0);
   const [openWork, setOpenWork] = useState(-1);
   const [section, setSection] = useState<MuseumDrawerSection>(null);
@@ -93,6 +195,8 @@ export function Museum3D({
   sectionRef.current = section;
   const articleRef = useRef(-1);
   articleRef.current = articleIndex;
+  const reducedMotionRef = useRef(false);
+  reducedMotionRef.current = prefs.reducedMotion;
 
   const onWorkOpenRef = useRef(onWorkOpen);
   onWorkOpenRef.current = onWorkOpen;
@@ -175,8 +279,9 @@ export function Museum3D({
 
       const drawer = drawerRef.current;
       const reduced =
-        typeof matchMedia !== "undefined" &&
-        matchMedia("(prefers-reduced-motion: reduce)").matches;
+        reducedMotionRef.current ||
+        (typeof matchMedia !== "undefined" &&
+          matchMedia("(prefers-reduced-motion: reduce)").matches);
       if (drawer && !reduced && typeof drawer.animate === "function") {
         drawer
           .animate(
@@ -306,8 +411,9 @@ export function Museum3D({
     if (drawerOpen && !wasDrawerOpenRef.current) {
       const drawer = drawerRef.current;
       const reduced =
-        typeof matchMedia !== "undefined" &&
-        matchMedia("(prefers-reduced-motion: reduce)").matches;
+        reducedMotionRef.current ||
+        (typeof matchMedia !== "undefined" &&
+          matchMedia("(prefers-reduced-motion: reduce)").matches);
       if (drawer && !reduced && typeof drawer.animate === "function") {
         drawer.animate(
           [{ transform: "translateX(100%)" }, { transform: "none" }],
@@ -354,7 +460,8 @@ export function Museum3D({
         hash === "about" ||
         hash === "services" ||
         hash === "journal" ||
-        hash === "contact"
+        hash === "contact" ||
+        hash === "accessibility"
       ) {
         releaseIfWork();
         setSection(hash);
@@ -413,6 +520,10 @@ export function Museum3D({
   );
 
   useEffect(() => {
+    if (prefs.liteMode) {
+      setReady(true);
+      return;
+    }
     const canvas = canvasRef.current;
     const stage = stageRef.current;
     if (!canvas || !stage) return;
@@ -437,6 +548,7 @@ export function Museum3D({
       ink: colors.ink,
       mount: config.theme === "futuristic" ? "#E4ECFA" : colors.paper,
       rooms: config.rooms,
+      epochs: config.epochs,
       closing: config.closing,
       fontFamily: computedFont,
       onReady: () => setReady(true),
@@ -449,6 +561,9 @@ export function Museum3D({
           onActiveWorkChangeRef.current?.(null, idx);
         }
       },
+      onRoomChange: (roomIdx) => {
+        setActiveRoom(roomIdx);
+      },
       onMove: (progress, x, z, yaw) => {
         if (progressRef.current) {
           progressRef.current.style.transform = `scaleX(${progress})`;
@@ -456,7 +571,7 @@ export function Museum3D({
         if (markerRef.current) {
           markerRef.current.setAttribute(
             "transform",
-            `translate(${(11 - z).toFixed(2)} ${(x + 12).toFixed(2)}) rotate(${((yaw * 180) / Math.PI).toFixed(1)})`,
+            `translate(${(13 - z).toFixed(2)} ${(x + 12).toFixed(2)}) rotate(${((yaw * 180) / Math.PI).toFixed(1)})`,
           );
         }
       },
@@ -629,8 +744,10 @@ export function Museum3D({
         if (dragDist > 5) canvas.style.cursor = "grabbing";
       } else {
         ctrl.pointer(nx, ny);
-        canvas.style.cursor =
-          e.target === canvas && ctrl.pick(nx, ny) >= 0 ? "pointer" : "grab";
+        const overInteractive =
+          e.target === canvas &&
+          (ctrl.pick(nx, ny) >= 0 || ctrl.pickDoor(nx, ny) >= 0);
+        canvas.style.cursor = overInteractive ? "pointer" : "grab";
       }
     };
 
@@ -643,11 +760,26 @@ export function Museum3D({
       const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       const ny = 1 - ((e.clientY - rect.top) / rect.height) * 2;
       const hit = ctrl.pick(nx, ny);
-      if (hit >= 0) openWorkDetail(hit);
-      else ctrl.walkTo(nx, ny);
+      if (hit >= 0) {
+        openWorkDetail(hit);
+        return;
+      }
+      const doorHit = ctrl.pickDoor(nx, ny);
+      if (doorHit >= 0) {
+        setAutoTour(false);
+        ctrl.openDoor(doorHit);
+        return;
+      }
+      ctrl.walkTo(nx, ny);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.altKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        if (sectionRef.current === "accessibility") closeSheet();
+        else openSection("accessibility", e.target as HTMLElement | null);
+        return;
+      }
       if (sectionRef.current && openWorkRef.current < 0) {
         if (e.key === "Escape") {
           if (articleRef.current >= 0) leaveArticle();
@@ -736,14 +868,37 @@ export function Museum3D({
     colors.ink,
     colors.paper,
     config.rooms,
+    config.epochs,
     config.closing,
     config.walkSpeed,
     config.theme,
+    prefs.liteMode,
     openWorkDetail,
+    openSection,
     leaveArticle,
     closeSheet,
     stepOpenWork,
   ]);
+
+  // Auto-guided tour for motor/elderly/child accessibility
+  useEffect(() => {
+    if (!autoTour || prefs.liteMode || drawerOpen) return;
+    const timer = window.setInterval(() => {
+      const ctrl = controllerRef.current;
+      if (!ctrl) return;
+      if (activeWork < 0) {
+        ctrl.goTo(0);
+        return;
+      }
+      const nextIdx = activeWork + 1;
+      if (nextIdx >= works.length) {
+        setAutoTour(false);
+        return;
+      }
+      ctrl.goTo(nextIdx);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [autoTour, prefs.liteMode, drawerOpen, activeWork, works.length]);
 
   const handleFormSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -780,113 +935,211 @@ export function Museum3D({
   const isFuturistic = config.theme === "futuristic";
   const surfaceBg = isFuturistic ? "rgba(13, 22, 44, 0.78)" : colors.paper;
   const drawerBg = isFuturistic ? "rgba(11, 18, 36, 0.94)" : colors.paper;
-  const ctaBg = colors.primary ?? colors.ink;
-  const ctaFg = colors.primaryInk ?? colors.paper;
+  const ctaBg = prefs.highContrast
+    ? "#FFD84D"
+    : (colors.primary ?? colors.ink);
+  const ctaFg = prefs.highContrast
+    ? "#000000"
+    : (colors.primaryInk ?? colors.paper);
+  const epochs = config.epochs ?? [];
+  const currentEpoch = epochs[activeRoom];
+  const dynamicAccent = prefs.highContrast
+    ? "#FFD84D"
+    : (currentEpoch?.accent ?? colors.accent);
   const themeVars = {
-    "--mu-accent": colors.accent,
-    "--mu-border": colors.border ?? "rgba(94, 234, 212, 0.24)",
+    "--mu-accent": dynamicAccent,
+    "--mu-border": prefs.highContrast
+      ? "#FFD84D"
+      : (colors.border ?? "rgba(94, 234, 212, 0.24)"),
+    "--mu-font-scale": String(prefs.fontScale),
   } as React.CSSProperties;
+
+  const isLiteView = fallbackMode || prefs.liteMode;
+  const dir = prefs.language === "ar" ? "rtl" : "ltr";
 
   const currentWork = works[cardWork];
   const openWorkItem = openWork >= 0 ? works[openWork] : null;
   const showCard = Boolean(currentWork) && activeWork >= 0 && !drawerOpen;
   const showIntro = activeWork === -1 && !drawerOpen;
 
+  const buildWorkSpeechText = useCallback(
+    (w: (typeof works)[number]) => {
+      const summary =
+        prefs.simpleLanguage && w.simpleDescription
+          ? w.simpleDescription
+          : w.description;
+      if (prefs.simpleLanguage) {
+        return `${w.title}. ${w.year}. ${summary}`;
+      }
+      return [w.title, w.year, summary, w.brief, w.idea, w.result]
+        .filter(Boolean)
+        .join(" ");
+    },
+    [prefs.simpleLanguage],
+  );
+
+  const liveAnnouncement =
+    activeWork >= 0 && works[activeWork]
+      ? a11y.roomAnnounce(
+          activeWork,
+          works.length,
+          works[activeWork].title,
+          works[activeWork].year,
+        )
+      : "";
+
   const drawerLabel = openWorkItem
     ? openWorkItem.title
-    : section === "collection"
-      ? labels.collection
-      : section === "about"
-        ? labels.about
-        : section === "services"
-          ? labels.services
-          : section === "journal"
-            ? labels.journal
-            : section === "contact"
-              ? labels.contact
-              : labels.menu;
+    : section === "accessibility"
+      ? a11y.a11yTitle
+      : section === "collection"
+        ? labels.collection
+        : section === "about"
+          ? labels.about
+          : section === "services"
+            ? labels.services
+            : section === "journal"
+              ? labels.journal
+              : section === "contact"
+                ? labels.contact
+                : labels.menu;
 
   const headerEl = (
     <header
       ref={headerRef}
       className={drawerOpen ? `${styles.top} ${styles.raised}` : styles.top}
     >
+      <a href="#museum-main-content" className={styles.skipLink}>
+        {a11y.skipToContent}
+      </a>
       <button
         type="button"
         className={styles.logo}
-        style={{ color: colors.ink }}
+        style={{ color: prefs.highContrast ? "#FFFFFF" : colors.ink }}
         onClick={handleHomeClick}
       >
         {config.brand}
       </button>
 
-      <nav
-        className={styles.nav}
-        aria-label={labels.menu}
-        style={{ backgroundColor: surfaceBg }}
-      >
-        <span className={styles.navLinks} data-nav-links="">
-          <i
-            className={styles.navMark}
-            data-nav-mark=""
-            style={{ background: isFuturistic ? colors.accent : colors.ink }}
-          />
-          <button
-            type="button"
-            className={styles.navItem}
-            aria-current={section ? undefined : "page"}
-            style={{ color: colors.ink }}
-            onClick={handleHomeClick}
-          >
-            {labels.home}
-          </button>
-          {navSections.map(([key, text]) => (
+      <div className={styles.headerRight}>
+        <nav
+          className={styles.nav}
+          aria-label={labels.menu}
+          style={{ backgroundColor: surfaceBg }}
+        >
+          <span className={styles.navLinks} data-nav-links="">
+            <i
+              className={styles.navMark}
+              data-nav-mark=""
+              style={{ background: isFuturistic ? colors.accent : colors.ink }}
+            />
             <button
-              key={key}
               type="button"
               className={styles.navItem}
-              aria-current={section === key ? "page" : undefined}
-              style={{ color: colors.ink }}
-              onClick={(e) => openSection(key, e.currentTarget)}
+              aria-current={section ? undefined : "page"}
+              style={{ color: prefs.highContrast ? "#FFFFFF" : colors.ink }}
+              onClick={handleHomeClick}
             >
-              {text}
+              {labels.home}
             </button>
-          ))}
-          {config.extraLinks.map((lnk) => (
-            <a
-              key={lnk.label}
-              href={lnk.href}
-              target={lnk.external ? "_blank" : undefined}
-              rel={lnk.external ? "noreferrer noopener" : undefined}
-              className={styles.navItem}
-              style={{ color: colors.ink }}
-            >
-              {lnk.label}
-            </a>
-          ))}
-        </span>
+            {navSections.map(([key, text]) => (
+              <button
+                key={key}
+                type="button"
+                className={styles.navItem}
+                aria-current={section === key ? "page" : undefined}
+                style={{ color: prefs.highContrast ? "#FFFFFF" : colors.ink }}
+                onClick={(e) => openSection(key, e.currentTarget)}
+              >
+                {text}
+              </button>
+            ))}
+            {config.extraLinks.map((lnk) => (
+              <a
+                key={lnk.label}
+                href={lnk.href}
+                target={lnk.external ? "_blank" : undefined}
+                rel={lnk.external ? "noreferrer noopener" : undefined}
+                className={styles.navItem}
+                style={{ color: prefs.highContrast ? "#FFFFFF" : colors.ink }}
+              >
+                {lnk.label}
+              </a>
+            ))}
+          </span>
 
-        <button
-          type="button"
-          className={`${styles.navItem} ${styles.menuBtn}`}
-          aria-expanded={drawerOpen}
-          style={{ color: colors.ink }}
-          onClick={(e) =>
-            drawerOpen
-              ? handleHomeClick()
-              : openSection("menu", e.currentTarget)
-          }
+          <button
+            type="button"
+            className={`${styles.navItem} ${styles.menuBtn}`}
+            aria-expanded={drawerOpen}
+            style={{ color: prefs.highContrast ? "#FFFFFF" : colors.ink }}
+            onClick={(e) =>
+              drawerOpen
+                ? handleHomeClick()
+                : openSection("menu", e.currentTarget)
+            }
+          >
+            {drawerOpen ? labels.sheetClose : labels.menu}
+          </button>
+        </nav>
+
+        <div
+          className={styles.a11yTriggerWrap}
+          style={{ backgroundColor: surfaceBg }}
         >
-          {drawerOpen ? labels.sheetClose : labels.menu}
-        </button>
-      </nav>
+          <button
+            type="button"
+            className={styles.a11yTrigger}
+            aria-expanded={section === "accessibility"}
+            aria-label={`${a11y.a11yTitle} (Alt+A)`}
+            style={{ color: prefs.highContrast ? "#FFFFFF" : colors.ink }}
+            onClick={(e) =>
+              section === "accessibility"
+                ? closeSheet()
+                : openSection("accessibility", e.currentTarget)
+            }
+          >
+            <Accessibility size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>{a11y.a11yButton}</span>
+          </button>
+        </div>
+      </div>
     </header>
   );
 
   const renderDrawerBody = () => {
+    if (section === "accessibility") {
+      return (
+        <AccessibilityPanel
+          prefs={prefs}
+          strings={a11y}
+          onUpdate={updatePrefs}
+          onReset={resetPrefs}
+          onStartAutoTour={() => {
+            closeSheet();
+            setAutoTour(true);
+            if (!prefs.liteMode && activeWork < 0 && works.length) {
+              controllerRef.current?.goTo(0);
+            }
+          }}
+          accentColor={colors.accent}
+          ctaBg={ctaBg}
+          ctaFg={ctaFg}
+          inkColor={prefs.highContrast ? "#FFFFFF" : colors.ink}
+        />
+      );
+    }
+
     if (openWorkItem) {
       const prevWork = works[(openWork - 1 + works.length) % works.length];
       const nextWork = works[(openWork + 1) % works.length];
+      const activeDescription =
+        prefs.simpleLanguage && openWorkItem.simpleDescription
+          ? openWorkItem.simpleDescription
+          : openWorkItem.description;
+      const speechId = `work-${openWorkItem.id}`;
+      const isReadingThis = speech.isSpeaking && speech.activeId === speechId;
+
       const storySections = [
         [labels.brief, openWorkItem.brief],
         [labels.idea, openWorkItem.idea],
@@ -918,7 +1171,45 @@ export function Museum3D({
           {openWorkItem.badge && (
             <span className={styles.badge}>{openWorkItem.badge}</span>
           )}
-          <p className={styles.lead}>{openWorkItem.description}</p>
+          <button
+            type="button"
+            className={styles.audioAction}
+            aria-pressed={isReadingThis}
+            onClick={() =>
+              speech.toggle(
+                buildWorkSpeechText(openWorkItem),
+                prefs.language,
+                speechId,
+              )
+            }
+          >
+            {isReadingThis ? (
+              <VolumeX size={16} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Volume2 size={16} strokeWidth={1.75} aria-hidden="true" />
+            )}
+            <span>{isReadingThis ? a11y.stopListening : a11y.listen}</span>
+          </button>
+          {prefs.simpleLanguage && (
+            <p className={styles.simpleBanner}>
+              <Sparkles size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>{a11y.simpleModeBanner}</span>
+            </p>
+          )}
+          <p className={styles.lead}>{activeDescription}</p>
+          {openWorkItem.glossary && openWorkItem.glossary.length > 0 && (
+            <div className={styles.glossaryBox}>
+              <h3>{a11y.glossaryHeading}</h3>
+              <dl className={styles.glossaryList}>
+                {openWorkItem.glossary.map((g) => (
+                  <div key={g.term}>
+                    <dt>{g.term}</dt>
+                    <dd>{g.explanation}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
           <div className={styles.pGrid}>
             <div className={styles.pStory}>
               {storySections.map(([heading, copy]) => (
@@ -1024,6 +1315,13 @@ export function Museum3D({
               {lnk.label}
             </a>
           ))}
+          <button
+            type="button"
+            style={{ color: colors.accent }}
+            onClick={(e) => openSection("accessibility", e.currentTarget)}
+          >
+            {a11y.a11yTitle}
+          </button>
         </div>
       );
     }
@@ -1332,14 +1630,7 @@ export function Museum3D({
           style={{ background: drawerBg, color: colors.ink }}
           onClick={() => closeSheet()}
         >
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path
-              d="M5 5l10 10M15 5L5 15"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-            />
-          </svg>
+          <X size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>
 
         <div
@@ -1361,57 +1652,177 @@ export function Museum3D({
     </div>
   ) : null;
 
-  if (fallbackMode) {
+  const captionLayer =
+    prefs.captionsEnabled && speech.currentCaption ? (
+      <div
+        className={styles.captionBar}
+        role="status"
+        aria-live="polite"
+        style={{
+          background: drawerBg,
+          color: prefs.highContrast ? "#FFFFFF" : colors.ink,
+        }}
+      >
+        <strong>{a11y.captionPrefix}</strong>
+        <span>{speech.currentCaption}</span>
+      </div>
+    ) : null;
+
+  if (isLiteView) {
     return (
       <section
+        dir={dir}
         data-theme={config.theme}
+        data-contrast={prefs.highContrast ? "high" : undefined}
+        data-dyslexia={prefs.dyslexiaSpacing ? "true" : undefined}
+        data-reduced-motion={prefs.reducedMotion ? "true" : undefined}
         className={`${styles.fallback} ${className ?? ""}`}
-        style={{ ...themeVars, background: colors.floor, color: colors.ink }}
+        style={{
+          ...themeVars,
+          background: prefs.highContrast ? "#000000" : colors.floor,
+          color: prefs.highContrast ? "#FFFFFF" : colors.ink,
+        }}
       >
         {headerEl}
-        {config.eyebrow && <p className={styles.eyebrow}>{config.eyebrow}</p>}
-        <h1 style={{ margin: "0 0 16px", fontSize: 40, fontWeight: 500 }}>
-          {config.heading}
-        </h1>
-        <p style={{ margin: "0 0 48px", maxWidth: 520, lineHeight: 1.5 }}>
-          {config.intro}
-        </p>
-        <div className={styles.fallbackGrid}>
-          {works.map((w, idx) => (
-            <button
-              key={w.id || idx}
-              type="button"
-              className={styles.fallbackCard}
-              style={{ color: colors.ink }}
-              onClick={(e) => openWorkDetail(idx, e.currentTarget)}
-            >
-              <img
-                src={imageSrc(w.image)}
-                srcSet={imageSrcSet(w.image)}
-                alt={imageAlt(w.image, w.title)}
-              />
-              <p>
-                {w.title}, {w.discipline}
-              </p>
-            </button>
-          ))}
-        </div>
+        <main id="museum-main-content" tabIndex={-1}>
+          {config.eyebrow && <p className={styles.eyebrow}>{config.eyebrow}</p>}
+          <h1 style={{ margin: "0 0 16px", fontSize: 40, fontWeight: 500 }}>
+            {config.heading}
+          </h1>
+          <p style={{ margin: "0 0 24px", maxWidth: 620, lineHeight: 1.55 }}>
+            {config.intro}
+          </p>
+          <div className={styles.liteBanner}>
+            <span>{a11y.liteModeBanner}</span>
+            {!fallbackMode && (
+              <button
+                type="button"
+                className={styles.dockBtn}
+                onClick={() => updatePrefs({ liteMode: false })}
+              >
+                <Box size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>{a11y.switchTo3D}</span>
+              </button>
+            )}
+          </div>
+          {(epochs.length >= 4 ? epochs : [{ id: "all", range: "2006 — 2046", title: config.heading, subtitle: "", accent: colors.accent, surface: colors.wall }]).map((ep, epIdx) => {
+            const roomWorks =
+              epochs.length >= 4
+                ? works.slice(epIdx * 3, epIdx * 3 + 3).map((w, localIdx) => ({
+                    w,
+                    idx: epIdx * 3 + localIdx,
+                  }))
+                : works.map((w, idx) => ({ w, idx }));
+            return (
+              <section key={ep.id} className={styles.liteEpochSection}>
+                <header
+                  className={styles.liteEpochHeader}
+                  style={{ borderColor: prefs.highContrast ? "#FFD84D" : ep.accent }}
+                >
+                  <span
+                    className={styles.epochDot}
+                    style={{ backgroundColor: prefs.highContrast ? "#FFD84D" : ep.accent }}
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <strong className={styles.liteEpochTitle}>
+                      {ep.range} · {ep.title}
+                    </strong>
+                    {ep.subtitle && (
+                      <p className={styles.liteEpochSub}>{ep.subtitle}</p>
+                    )}
+                  </div>
+                </header>
+                <div className={styles.fallbackGrid}>
+                  {roomWorks.map(({ w, idx }) => {
+                    const summary =
+                      prefs.simpleLanguage && w.simpleDescription
+                        ? w.simpleDescription
+                        : w.description;
+                    const speechId = `lite-${w.id}`;
+                    const speakingThis =
+                      speech.isSpeaking && speech.activeId === speechId;
+                    return (
+                      <article
+                        key={w.id || idx}
+                        className={styles.fallbackCard}
+                        style={{ color: prefs.highContrast ? "#FFFFFF" : colors.ink }}
+                      >
+                        <button
+                          type="button"
+                          className={styles.fallbackCardMain}
+                          onClick={(e) => openWorkDetail(idx, e.currentTarget)}
+                        >
+                          <img
+                            src={imageSrc(w.image)}
+                            srcSet={imageSrcSet(w.image)}
+                            alt={imageAlt(w.image, w.title)}
+                          />
+                          <p>
+                            {w.title} · {w.year}
+                          </p>
+                          <span className={styles.fallbackCardDesc}>{summary}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.audioAction}
+                          aria-pressed={speakingThis}
+                          onClick={() =>
+                            speech.toggle(
+                              buildWorkSpeechText(w),
+                              prefs.language,
+                              speechId,
+                            )
+                          }
+                        >
+                          {speakingThis ? (
+                            <VolumeX size={16} strokeWidth={1.75} aria-hidden="true" />
+                          ) : (
+                            <Volume2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                          )}
+                          <span>{speakingThis ? a11y.stopListening : a11y.listen}</span>
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </main>
+        {captionLayer}
         {drawerLayer}
       </section>
     );
   }
 
+  const activeNarrationWork =
+    activeWork >= 0 ? works[activeWork] : currentWork;
+  const dockSpeechId = activeNarrationWork
+    ? `dock-${activeNarrationWork.id}`
+    : "dock-intro";
+  const dockSpeaking = speech.isSpeaking && speech.activeId === dockSpeechId;
+
   return (
     <section
+      dir={dir}
       data-theme={config.theme}
+      data-contrast={prefs.highContrast ? "high" : undefined}
+      data-dyslexia={prefs.dyslexiaSpacing ? "true" : undefined}
+      data-reduced-motion={prefs.reducedMotion ? "true" : undefined}
       className={`${styles.room} ${className ?? ""}`}
       style={{ ...themeVars, background: colors.wall, color: colors.ink }}
     >
       <div
+        id="museum-main-content"
         ref={stageRef}
         className={styles.stage}
         style={{ backgroundColor: colors.floor }}
       >
+        <div className={styles.srOnly} aria-live="polite" aria-atomic="true">
+          {liveAnnouncement}
+        </div>
+
         <canvas
           ref={canvasRef}
           aria-hidden="true"
@@ -1473,14 +1884,7 @@ export function Museum3D({
               {currentWork.year && (
                 <span className={styles.cardMeta}>{currentWork.year}</span>
               )}
-              <svg viewBox="0 0 20 20" aria-hidden="true">
-                <path
-                  d="M4 10h11M10.500 5.500 15 10l-4.500 4.500"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                />
-              </svg>
+              <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </aside>
         )}
@@ -1492,11 +1896,11 @@ export function Museum3D({
             style={{ background: surfaceBg }}
             inert={drawerOpen || undefined}
           >
-            <svg viewBox="0 0 92 24" role="presentation">
+            <svg viewBox="0 0 118 24" role="presentation">
               {plan.solids.map((s, idx) => (
                 <rect
                   key={`s-${idx}`}
-                  x={11 - s[3]}
+                  x={13 - s[3]}
                   y={s[0] + 12}
                   width={s[3] - s[2]}
                   height={s[1] - s[0]}
@@ -1506,16 +1910,28 @@ export function Museum3D({
               {plan.walls.map((line, idx) => (
                 <polyline
                   key={`w-${idx}`}
-                  points={line.map((p) => `${11 - p[1]},${p[0] + 12}`).join(" ")}
+                  points={line.map((p) => `${13 - p[1]},${p[0] + 12}`).join(" ")}
                   fill="none"
                   stroke={colors.ink}
                   strokeWidth={0.75}
                 />
               ))}
+              {plan.doors.map((d, idx) => (
+                <line
+                  key={`door-${idx}`}
+                  x1={13 - d.z}
+                  y1={12 - d.width / 2}
+                  x2={13 - d.z}
+                  y2={12 + d.width / 2}
+                  stroke={epochs[d.roomIndex]?.accent ?? dynamicAccent}
+                  strokeWidth={0.85}
+                  strokeDasharray="1.1 0.8"
+                />
+              ))}
               {plan.circles.map((c, idx) => (
                 <circle
                   key={`c-${idx}`}
-                  cx={11 - c[1]}
+                  cx={13 - c[1]}
                   cy={c[0] + 12}
                   r={c[2]}
                   fill={colors.ink}
@@ -1524,7 +1940,7 @@ export function Museum3D({
               {plan.plinths.map((p, idx) => (
                 <circle
                   key={`p-${idx}`}
-                  cx={11 - p[1]}
+                  cx={13 - p[1]}
                   cy={p[0] + 12}
                   r={p[2]}
                   fill={colors.ink}
@@ -1533,7 +1949,7 @@ export function Museum3D({
               ))}
               <polyline
                 points={plan.route
-                  .map((pt) => `${11 - pt[1]},${pt[0] + 12}`)
+                  .map((pt) => `${13 - pt[1]},${pt[0] + 12}`)
                   .join(" ")}
                 fill="none"
                 stroke={colors.ink}
@@ -1543,7 +1959,7 @@ export function Museum3D({
               <g ref={markerRef}>
                 <path
                   d="M1.5 0 L-1 1.1 L-.45 0 L-1 -1.1 Z"
-                  fill={isFuturistic ? colors.accent : colors.ink}
+                  fill={isFuturistic ? dynamicAccent : colors.ink}
                 />
               </g>
             </svg>
@@ -1558,11 +1974,11 @@ export function Museum3D({
                     cardWork === idx && activeWork >= 0 ? "true" : undefined
                   }
                   style={{
-                    left: `${((11 - pw.z - pw.nz * 0.5) / 92) * 100}%`,
+                    left: `${((13 - pw.z - pw.nz * 0.5) / 118) * 100}%`,
                     top: `${((pw.x + pw.nx * 0.5 + 12) / 24) * 100}%`,
                     color:
                       isFuturistic && cardWork === idx && activeWork >= 0
-                        ? colors.accent
+                        ? dynamicAccent
                         : colors.ink,
                   }}
                   onClick={() => controllerRef.current?.goTo(idx)}
@@ -1575,7 +1991,7 @@ export function Museum3D({
             <div className={styles.track}>
               <div
                 ref={progressRef}
-                style={{ background: isFuturistic ? colors.accent : colors.ink }}
+                style={{ background: isFuturistic ? dynamicAccent : colors.ink }}
               />
             </div>
 
@@ -1600,6 +2016,153 @@ export function Museum3D({
           </nav>
         )}
 
+        {!drawerOpen && epochs.length >= 4 && (
+          <nav
+            className={styles.epochBar}
+            aria-label={a11y.epochsNavLabel}
+            style={{ background: surfaceBg }}
+          >
+            {epochs.map((ep, roomIdx) => {
+              const isCurrent = activeRoom === roomIdx;
+              const epColor = prefs.highContrast ? "#FFD84D" : ep.accent;
+              return (
+                <button
+                  key={ep.id}
+                  type="button"
+                  className={
+                    isCurrent
+                      ? `${styles.epochPill} ${styles.epochPillActive}`
+                      : styles.epochPill
+                  }
+                  aria-current={isCurrent ? "location" : undefined}
+                  aria-label={`${ep.range} · ${ep.title}`}
+                  style={
+                    isCurrent
+                      ? { borderColor: epColor, color: prefs.highContrast ? "#000000" : "#FFFFFF", background: prefs.highContrast ? "#FFD84D" : undefined }
+                      : undefined
+                  }
+                  onClick={() => {
+                    setAutoTour(false);
+                    controllerRef.current?.goToRoom(roomIdx);
+                  }}
+                >
+                  <span
+                    className={styles.epochDot}
+                    style={{ backgroundColor: epColor }}
+                    aria-hidden="true"
+                  />
+                  <span>{ep.range}</span>
+                </button>
+              );
+            })}
+            {activeRoom < epochs.length - 1 && (
+              <button
+                type="button"
+                className={styles.epochDoorBtn}
+                aria-label={a11y.doorToLabel(epochs[activeRoom + 1]?.range ?? "")}
+                style={{
+                  color: prefs.highContrast
+                    ? "#000000"
+                    : (colors.primaryInk ?? "#091022"),
+                  background: prefs.highContrast
+                    ? "#FFD84D"
+                    : (epochs[activeRoom + 1]?.accent ?? dynamicAccent),
+                }}
+                onClick={() => {
+                  setAutoTour(false);
+                  controllerRef.current?.openDoor(activeRoom);
+                }}
+              >
+                <DoorOpen size={15} strokeWidth={1.9} aria-hidden="true" />
+                <span>{a11y.passDoorLabel}</span>
+              </button>
+            )}
+          </nav>
+        )}
+
+        {!drawerOpen && (
+          <div
+            className={styles.motorDock}
+            role="toolbar"
+            aria-label={a11y.a11yTitle}
+            style={{ background: surfaceBg }}
+          >
+            <button
+              type="button"
+              className={styles.dockBtn}
+              aria-label={a11y.prevRoom}
+              onClick={() => {
+                setAutoTour(false);
+                controllerRef.current?.stepWork(-1);
+              }}
+            >
+              <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>{labels.previous}</span>
+            </button>
+            <button
+              type="button"
+              className={styles.dockBtn}
+              aria-pressed={autoTour}
+              onClick={() => {
+                setAutoTour((prev) => {
+                  const next = !prev;
+                  if (next && activeWork < 0 && works.length) {
+                    controllerRef.current?.goTo(0);
+                  }
+                  return next;
+                });
+              }}
+            >
+              {autoTour ? (
+                <Pause size={15} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Play size={15} strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>{autoTour ? a11y.autoTourStop : a11y.autoTourStart}</span>
+            </button>
+            <button
+              type="button"
+              className={styles.dockBtn}
+              aria-pressed={dockSpeaking}
+              onClick={() => {
+                const text =
+                  activeWork >= 0 && activeNarrationWork
+                    ? buildWorkSpeechText(activeNarrationWork)
+                    : `${config.heading}. ${config.intro}`;
+                speech.toggle(text, prefs.language, dockSpeechId);
+              }}
+            >
+              {dockSpeaking ? (
+                <VolumeX size={16} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Volume2 size={16} strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>{dockSpeaking ? a11y.stopListening : a11y.listen}</span>
+            </button>
+            <button
+              type="button"
+              className={styles.dockBtn}
+              aria-label={a11y.nextRoom}
+              onClick={() => {
+                setAutoTour(false);
+                controllerRef.current?.stepWork(1);
+              }}
+            >
+              <span>{labels.next}</span>
+              <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className={styles.dockBtn}
+              onClick={() => updatePrefs({ liteMode: true })}
+            >
+              <Monitor size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>{a11y.switchTo2D}</span>
+            </button>
+          </div>
+        )}
+
+        {captionLayer}
         {drawerLayer}
       </div>
     </section>

@@ -1,4 +1,5 @@
 import type {
+  MuseumEpochMeta,
   MuseumPlanData,
   MuseumStageController,
   MuseumThemeMode,
@@ -21,11 +22,13 @@ export interface WebGLMuseumOptions {
   accent: string;
   ink: string;
   mount: string;
-  rooms: [string, string, string];
+  rooms: string[];
+  epochs?: MuseumEpochMeta[];
   closing: string;
   fontFamily: string;
   onReady?: () => void;
   onActive?: (index: number) => void;
+  onRoomChange?: (roomIndex: number) => void;
   onMove?: (progress: number, x: number, z: number, yaw: number) => void;
 }
 
@@ -95,6 +98,9 @@ const MAT = {
   FIN: 11,
   GARDEN: 12,
   PLINTH: 13,
+  WOOD: 14,
+  TECH: 15,
+  EMIT: 16,
 } as const;
 
 function parseCssColor(color: string): [number, number, number] {
@@ -197,28 +203,49 @@ export function createWebGLMuseum(
     ? [0.10, 0.16, 0.28]
     : [0.9, 0.82, 0.7];
 
-  // Curved gallery wall profiles along Z for right (+1) and left (-1) sides
+  // Curved gallery wall profiles along Z for 4 separate 10-year epoch rooms (2006–2046)
+  // Partitions with portal doors sit at z = -18, -46, -74
+  const doorZs = [-18, -46, -74] as const;
+  const DOOR_HALF_W = 2.2;
+  const DOOR_H = 4.4;
+
   const profiles: Record<string, Array<[number, number]>> = {
     "1": [
-      [10, 11],
-      [-6, 11],
-      [-14, 11.4],
-      [-30, 5.5],
-      [-42, 10.6],
-      [-56, 5.5],
-      [-68, 11],
-      [-77.8, 6.5],
-      [-80, 6.5],
+      [12, 11],
+      [0, 11],
+      [-5, 11.2],
+      [-13.5, 9.8],
+      [-18, 6.6],
+      [-23, 10.4],
+      [-32, 11.0],
+      [-41, 10.2],
+      [-46, 6.6],
+      [-51, 10.4],
+      [-60, 11.0],
+      [-69, 10.2],
+      [-74, 6.6],
+      [-80, 10.8],
+      [-92, 10.8],
+      [-101.8, 6.5],
+      [-104, 6.5],
     ],
     "-1": [
-      [10, 11],
-      [-8, 11.5],
-      [-30, 5.5],
-      [-42, 10.8],
-      [-56, 5.5],
-      [-68, 11],
-      [-77.8, 6.5],
-      [-80, 6.5],
+      [12, 11],
+      [0, 11.2],
+      [-13.5, 9.8],
+      [-18, 6.6],
+      [-23, 10.4],
+      [-32, 11.0],
+      [-41, 10.2],
+      [-46, 6.6],
+      [-51, 10.4],
+      [-60, 11.0],
+      [-69, 10.2],
+      [-74, 6.6],
+      [-80, 10.8],
+      [-92, 10.8],
+      [-101.8, 6.5],
+      [-104, 6.5],
     ],
   };
 
@@ -251,80 +278,222 @@ export function createWebGLMuseum(
     };
   };
 
-  const apseCorner = { x: 4.3, z: -77.8, r: 2.2 };
-  const hasWall = (side: number, z: number) => side < 0 || z <= -6;
+  const apseCorner = { x: 4.3, z: -101.8, r: 2.2 };
+  const hasWall = (side: number, z: number) => side < 0 || z <= -4;
 
   const solidBoxes: Array<[number, number, number, number, number, number, number]> = [
-    [-12, 12, 10, 11, 0, H, MAT.WALL],
-    [-12, 12, -81, -80, 0, H, MAT.WALL],
-    [11, 12, -6.6, -6, 0, H, MAT.WALL],
+    [-12, 12, 12, 13, 0, H, MAT.WALL],
+    [-12, 12, -105, -104, 0, H, MAT.WALL],
+    [11, 12, -4.6, -4, 0, H, MAT.WALL],
   ];
+  // Add full room partition walls at each epoch threshold with central doorway opening
+  for (const zd of doorZs) {
+    solidBoxes.push(
+      [-7.6, -DOOR_HALF_W, zd - 0.34, zd + 0.34, 0, H, MAT.WALL],
+      [DOOR_HALF_W, 7.6, zd - 0.34, zd + 0.34, 0, H, MAT.WALL],
+    );
+  }
+
   const portalColumns: Array<[number, number, number]> = [];
+  // Sculpted organic stone monoliths exclusively in Epoch III (2026-2036 Bio-Digital Sanctuary)
   const rockColumns: Array<[number, number, number, number]> = [
-    [-8.7, 0.5, 1.5, 1.1],
-    [-9.2, -14, 1.35, 0.8],
-    [9.4, -41, 1.3, -0.8],
+    [-8.4, -52.5, 1.25, 0.72],
+    [8.4, -67.5, 1.15, -0.68],
   ];
   const plinths: Array<[number, number, number, number]> = [
-    [1, -8, 3.5, 0.58],
-    [3.6, -42, 2.7, 0.46],
+    [0.5, -9.5, 2.35, 0.52],
+    [0.0, -32.0, 2.25, 0.46],
+    [0.0, -60.0, 2.35, 0.48],
   ];
   const oculi: Array<[number, number, number, number]> = [
-    [1, -8, 7, 9.5],
-    [0, -42, 5.5, 7.5],
-    [0, -68, 5.5, 7],
+    [0.5, -8, 6.5, 8.2],
+    [0, -32, 5.6, 7.4],
+    [0, -60, 5.6, 7.4],
+    [0, -88, 5.6, 7.2],
   ];
 
   const allBoxes = solidBoxes.slice();
+  // Door lintels, metallic portal jambs & luminous floor thresholds
+  for (const zd of doorZs) {
+    allBoxes.push(
+      [-DOOR_HALF_W, DOOR_HALF_W, zd - 0.34, zd + 0.34, DOOR_H, H, MAT.WALL],
+      [-DOOR_HALF_W - 0.14, -DOOR_HALF_W + 0.02, zd - 0.42, zd + 0.42, 0, DOOR_H + 0.14, MAT.PORTAL],
+      [DOOR_HALF_W - 0.02, DOOR_HALF_W + 0.14, zd - 0.42, zd + 0.42, 0, DOOR_H + 0.14, MAT.PORTAL],
+      [-DOOR_HALF_W - 0.14, DOOR_HALF_W + 0.14, zd - 0.42, zd + 0.42, DOOR_H - 0.04, DOOR_H + 0.16, MAT.FIN],
+      [-DOOR_HALF_W, DOOR_HALF_W, zd - 0.24, zd + 0.24, 0.002, 0.026, MAT.FIN],
+    );
+  }
 
-  // Bronze garden window mullions
-  for (let z = -6; z <= 10.01; z += 3.2) {
+  // Bronze garden window mullions (Epoch I foyer garden)
+  for (let z = -4; z <= 12.01; z += 3.2) {
     allBoxes.push([10.94, 11.08, z - 0.07, z + 0.07, 0, H, MAT.BRONZE]);
   }
   for (const y of [0.06, 2.9, 7.12]) {
-    allBoxes.push([10.94, 11.08, -6, 10, y - 0.05, y + 0.05, MAT.BRONZE]);
+    allBoxes.push([10.94, 11.08, -4, 12, y - 0.05, y + 0.05, MAT.BRONZE]);
   }
-  // Exterior wooden sun fins
+  // Exterior timber sun fins
   for (let i = 0; i < 23; i++) {
-    const z = -5.7 + i * 0.7;
+    const z = -3.7 + i * 0.7;
     const bottom = 1.3 + 2.5 * (0.5 + 0.5 * Math.sin(i * 2.4 + 1));
-    allBoxes.push([11.32, 11.62, z - 0.09, z + 0.09, bottom, 7.6, MAT.FIN]);
+    allBoxes.push([11.32, 11.62, z - 0.09, z + 0.09, bottom, 7.6, MAT.WOOD]);
   }
-  // Gallery benches
-  for (const [x0, x1, z0, z1] of [
-    [8.1, 9.3, -3.2, 1.2],
-    [-1.9, 1.9, -73.3, -72.5],
+
+  // =========================================================================
+  // EPOCH I (2006 — 2016) EXCLUSIVE ASSETS: Vintage Studio, CRT Terminal, Bookcase & Timber Rafters
+  // =========================================================================
+  // Classic oak ceiling rafters across Epoch I
+  for (const zr of [8.5, 4.0, -0.5, -5.0, -10.5, -14.8]) {
+    allBoxes.push([-8.5, 8.5, zr - 0.14, zr + 0.14, 6.72, 7.18, MAT.WOOD]);
+  }
+  // Wooden bench + stacked vintage encyclopedia volumes + brass reading lamp
+  allBoxes.push(
+    [7.8, 9.0, -1.0, 3.2, 0.34, 0.47, MAT.WOOD],
+    [7.9, 8.9, -0.8, -0.55, 0, 0.34, MAT.BRONZE],
+    [7.9, 8.9, 2.75, 3.0, 0, 0.34, MAT.BRONZE],
+    // Stacked books & archival crate next to bench
+    [7.95, 8.65, 3.45, 4.15, 0, 0.55, MAT.WOOD],
+    [8.02, 8.58, 3.55, 4.05, 0.55, 0.72, MAT.BENCH],
+    [8.08, 8.52, 3.60, 3.98, 0.72, 0.86, MAT.WALL],
+    // Warm brass floor lamp
+    [8.35, 8.45, -1.75, -1.65, 0, 1.85, MAT.BRONZE],
+    [8.12, 8.68, -1.98, -1.42, 1.78, 2.15, MAT.EMIT],
+  );
+  // Vintage 2006 CRT Computer Workstation & Beige Tower at (-6.3, 0.8)
+  allBoxes.push(
+    // Oak drafting desk & legs
+    [-7.15, -5.45, -0.25, 1.85, 0.76, 0.86, MAT.WOOD],
+    [-7.08, -6.96, -0.18, -0.06, 0, 0.76, MAT.BRONZE],
+    [-5.58, -5.46, -0.18, -0.06, 0, 0.76, MAT.BRONZE],
+    [-7.08, -6.96, 1.66, 1.78, 0, 0.76, MAT.BRONZE],
+    [-5.58, -5.46, 1.66, 1.78, 0, 0.76, MAT.BRONZE],
+    // Chunky desktop tower chassis + 5.25" drive slots
+    [-6.95, -6.48, 0.02, 0.62, 0.86, 1.48, MAT.PLINTH],
+    [-6.50, -6.46, 0.12, 0.52, 1.26, 1.34, MAT.TECH],
+    [-6.50, -6.46, 0.12, 0.52, 1.12, 1.20, MAT.TECH],
+    [-6.50, -6.46, 0.18, 0.24, 0.94, 0.99, MAT.EMIT],
+    // Bulky CRT monitor body + glowing amber phosphor screen
+    [-6.95, -6.12, 0.78, 1.56, 0.98, 1.68, MAT.PLINTH],
+    [-6.60, -6.22, 0.96, 1.38, 0.86, 0.98, MAT.TECH],
+    [-6.12, -6.06, 0.86, 1.48, 1.08, 1.58, MAT.EMIT],
+    // Vintage mechanical keyboard tray
+    [-5.98, -5.66, 0.76, 1.48, 0.86, 0.92, MAT.PLINTH],
+  );
+  // Central Vintage Brass/Wooden Monument on Epoch I plinth (0.5, -9.5)
+  allBoxes.push(
+    [-0.1, 1.1, -10.1, -8.9, 0.52, 0.92, MAT.WOOD],
+    [0.2, 0.8, -9.8, -9.2, 0.92, 1.36, MAT.BRONZE],
+  );
+
+  // =========================================================================
+  // EPOCH II (2016 — 2026) EXCLUSIVE ASSETS: Cloud Data Racks & Telemetry Hub
+  // =========================================================================
+  // Suspended linear studio LED fixtures
+  for (const zl of [-23.5, -32.0, -40.5]) {
+    allBoxes.push(
+      [-4.2, 4.2, zl - 0.12, zl + 0.12, 6.72, 6.88, MAT.TECH],
+      [-4.1, 4.1, zl - 0.07, zl + 0.07, 6.69, 6.73, MAT.EMIT],
+    );
+  }
+  // Twin Cloud Server Cabinets with LED telemetry blades
+  for (const [rx, rz] of [
+    [6.15, -23.2],
+    [-6.15, -41.0],
   ] as const) {
-    allBoxes.push([x0, x1, z0, z1, 0.34, 0.47, MAT.BENCH]);
-    const wideX = x1 - x0 > z1 - z0;
-    for (const frac of [0.08, 0.92]) {
-      if (wideX) {
-        const cx = x0 + (x1 - x0) * frac;
-        allBoxes.push([cx - 0.06, cx + 0.06, z0 + 0.05, z1 - 0.05, 0, 0.34, MAT.BENCH]);
-      } else {
-        const cz = z0 + (z1 - z0) * frac;
-        allBoxes.push([x0 + 0.05, x1 - 0.05, cz - 0.06, cz + 0.06, 0, 0.34, MAT.BENCH]);
-      }
+    allBoxes.push(
+      [rx - 0.65, rx + 0.65, rz - 0.55, rz + 0.55, 0, 2.75, MAT.TECH],
+      [rx - 0.72, rx + 0.72, rz - 0.60, rz + 0.60, 0, 0.14, MAT.PORTAL],
+    );
+    for (let k = 0; k < 6; k++) {
+      const ly = 0.42 + k * 0.36;
+      allBoxes.push([
+        rx - 0.68,
+        rx + 0.68,
+        rz - 0.42,
+        rz + 0.42,
+        ly,
+        ly + 0.055,
+        MAT.EMIT,
+      ]);
     }
   }
-  // Stacked geometric sculpture in Hall 2
-  for (const [dx, dz, sx, sz, y0, h] of [
-    [-1, 0.3, 1.3, 1, 0, 0.8],
-    [0.45, -0.3, 1.2, 1.1, 0, 0.72],
-    [-0.2, 0.75, 0.95, 0.75, 0, 0.55],
-    [-0.55, 0.1, 0.9, 0.8, 0.8, 0.58],
-    [0.5, -0.25, 0.75, 0.7, 0.72, 0.46],
-    [0, 0, 0.55, 0.5, 1.38, 0.34],
+  // Central Cloud Core Tower on Epoch II plinth (0, -32)
+  allBoxes.push(
+    [-0.75, 0.75, -32.75, -31.25, 0.46, 2.55, MAT.TECH],
+    [-0.82, 0.82, -32.82, -31.18, 1.15, 1.24, MAT.EMIT],
+    [-0.82, 0.82, -32.82, -31.18, 1.92, 2.01, MAT.EMIT],
+    [-0.45, 0.45, -32.45, -31.55, 2.55, 3.35, MAT.PORTAL],
+  );
+
+  // =========================================================================
+  // EPOCH III (2026 — 2036) EXCLUSIVE ASSETS: Bio-Timber Louvers & Solar Totems
+  // =========================================================================
+  // Bioclimatic warm timber ceiling louver canopy
+  for (const zb of [-51.0, -54.5, -58.0, -62.0, -65.5, -69.0]) {
+    allBoxes.push([-6.5, 6.5, zb - 0.11, zb + 0.11, 6.76, 7.12, MAT.WOOD]);
+  }
+  // Tiered Living Botanical Canopy Rings & Terraces at (0, -60)
+  allBoxes.push(
+    [-1.4, 1.4, -61.4, -58.6, 0.48, 0.72, MAT.WOOD],
+    [-1.05, 1.05, -61.05, -58.95, 0.72, 0.94, MAT.EMIT],
+    [-0.7, 0.7, -60.7, -59.3, 2.35, 2.58, MAT.WOOD],
+    [-1.15, 1.15, -61.15, -58.85, 3.25, 3.45, MAT.SCULPT],
+  );
+  // Solar Micro-Grid Totem & Organic Bench
+  allBoxes.push(
+    [-5.8, -4.4, -65.4, -64.4, 0, 0.44, MAT.WOOD],
+    [5.85, 6.15, -53.2, -52.8, 0, 2.4, MAT.WOOD],
+    [5.25, 6.75, -53.55, -52.45, 2.38, 2.52, MAT.TECH],
+    [5.35, 6.65, -53.45, -52.55, 2.52, 2.58, MAT.EMIT],
+  );
+
+  // =========================================================================
+  // EPOCH IV (2036 — 2046) EXCLUSIVE ASSETS: Robotic Sentinels, Telemetry Rails & Aerospace Ribs
+  // =========================================================================
+  // Futuristic aerospace hull ribs + overhead energy trims
+  for (const zf of [-79.5, -85.5, -91.5, -97.5]) {
+    allBoxes.push(
+      [-7.8, -5.2, zf - 0.16, zf + 0.16, 0, 6.8, MAT.TECH],
+      [5.2, 7.8, zf - 0.16, zf + 0.16, 0, 6.8, MAT.TECH],
+      [-7.8, 7.8, zf - 0.14, zf + 0.14, 6.75, 7.18, MAT.TECH],
+      [-5.6, 5.6, zf - 0.05, zf + 0.05, 6.71, 6.77, MAT.EMIT],
+    );
+  }
+  // Glowing floor quantum waveguide conduits leading toward the 2046 finale mural
+  allBoxes.push(
+    [-1.95, -1.85, -102.0, -74.5, 0.002, 0.024, MAT.EMIT],
+    [1.85, 1.95, -102.0, -74.5, 0.002, 0.024, MAT.EMIT],
+    // Sleek futuristic levitating bench in front of 2046 apse
+    [-1.9, 1.9, -96.5, -95.7, 0.34, 0.48, MAT.TECH],
+    [-1.75, 1.75, -96.42, -95.78, 0.28, 0.34, MAT.EMIT],
+  );
+  // 4 Articulated Robotic Sentinel Sculptures framing entry & 2046 mural
+  for (const [sx, sz] of [
+    [-4.9, -78.5],
+    [4.9, -78.5],
+    [-5.3, -96.5],
+    [5.3, -96.5],
   ] as const) {
-    allBoxes.push([
-      3.6 + dx - sx / 2,
-      3.6 + dx + sx / 2,
-      -42 + dz - sz / 2,
-      -42 + dz + sz / 2,
-      0.46 + y0,
-      0.46 + y0 + h,
-      MAT.SCULPT,
-    ]);
+    allBoxes.push(
+      // Chamfered titanium pedestal
+      [sx - 0.68, sx + 0.68, sz - 0.68, sz + 0.68, 0, 0.36, MAT.TECH],
+      [sx - 0.72, sx + 0.72, sz - 0.72, sz + 0.72, 0.36, 0.42, MAT.EMIT],
+      // Twin robotic leg struts
+      [sx - 0.34, sx - 0.12, sz - 0.14, sz + 0.14, 0.42, 1.55, MAT.TECH],
+      [sx + 0.12, sx + 0.34, sz - 0.14, sz + 0.14, 0.42, 1.55, MAT.TECH],
+      // Articulated hip & waist core
+      [sx - 0.38, sx + 0.38, sz - 0.22, sz + 0.22, 1.55, 1.85, MAT.PORTAL],
+      // Sculpted torso armor + glowing chest reactor core
+      [sx - 0.56, sx + 0.56, sz - 0.28, sz + 0.28, 1.85, 2.75, MAT.TECH],
+      [sx - 0.16, sx + 0.16, sz - 0.31, sz + 0.31, 2.20, 2.48, MAT.EMIT],
+      // Shoulder pauldrons & articulated arms
+      [sx - 0.82, sx - 0.54, sz - 0.22, sz + 0.22, 2.38, 2.82, MAT.SCULPT],
+      [sx + 0.54, sx + 0.82, sz - 0.22, sz + 0.22, 2.38, 2.82, MAT.SCULPT],
+      [sx - 0.76, sx - 0.58, sz - 0.12, sz + 0.12, 1.48, 2.38, MAT.PORTAL],
+      [sx + 0.58, sx + 0.76, sz - 0.12, sz + 0.12, 1.48, 2.38, MAT.PORTAL],
+      // Robotic sensor head + glowing optical visor strip
+      [sx - 0.24, sx + 0.24, sz - 0.22, sz + 0.22, 2.82, 3.28, MAT.SCULPT],
+      [sx - 0.26, sx + 0.26, sz - 0.24, sz + 0.24, 3.04, 3.13, MAT.EMIT],
+    );
   }
 
   const placeOnWall = (
@@ -354,33 +523,38 @@ export function createWebGLMuseum(
       label: "side",
       side,
       cam: [
-        wInfo.x + n[0] * 5 + wInfo.t[0] * 2.6,
-        wInfo.z + n[2] * 5 + wInfo.t[2] * 2.6,
+        wInfo.x + n[0] * 4.8 + wInfo.t[0] * 2.2,
+        wInfo.z + n[2] * 4.8 + wInfo.t[2] * 2.2,
       ],
     };
   };
 
+  // 3 works per 10-year room (total 12):
+  // Room 0 (2006-2016): z in [12, -18] -> 0, 1, 2
+  // Room 1 (2016-2026): z in [-18, -46] -> 3, 4, 5
+  // Room 2 (2026-2036): z in [-46, -74] -> 6, 7, 8
+  // Room 3 (2036-2046): z in [-74, -104] -> 9, 10, 11
   const anchors: FrameAnchor[] = [
-    placeOnWall(1, -9, 2.55, 2.2, 2.8),
-    placeOnWall(1, -13.5, 2.45, 2.8, 2.2),
-    placeOnWall(1, -18, 2.55, 3.2, 2.5),
-    placeOnWall(1, -22.5, 2.55, 2.6, 2.6),
-    placeOnWall(-1, -41, 2.45, 2.4, 2.1),
-    placeOnWall(-1, -45, 2.55, 2.1, 2.7),
-    placeOnWall(-1, -49, 2.55, 3, 2.4),
-    placeOnWall(-1, -53, 2.45, 2.2, 2.1),
-    placeOnWall(1, -66, 2.5, 3, 2.4),
-    placeOnWall(1, -71, 2.5, 3, 2.4),
-    placeOnWall(-1, -70, 2.5, 3.2, 2.5),
+    placeOnWall(1, -5.5, 2.55, 2.3, 2.7),
+    placeOnWall(-1, -9.5, 2.45, 2.7, 2.2),
+    placeOnWall(1, -12.8, 2.55, 2.8, 2.4),
+    placeOnWall(-1, -26.5, 2.55, 2.6, 2.4),
+    placeOnWall(1, -32.0, 2.5, 2.9, 2.3),
+    placeOnWall(-1, -37.5, 2.55, 2.6, 2.5),
+    placeOnWall(1, -54.5, 2.5, 2.9, 2.4),
+    placeOnWall(-1, -60.0, 2.55, 2.7, 2.4),
+    placeOnWall(1, -65.5, 2.55, 2.6, 2.5),
+    placeOnWall(1, -83.5, 2.5, 3.0, 2.4),
+    placeOnWall(-1, -88.5, 2.5, 3.1, 2.5),
     {
-      c: [0, 2.95, -80],
+      c: [0, 2.95, -104],
       n: [0, 0, 1],
       w: 8,
       h: 4.6,
       m: 0,
       label: "below",
       side: 0,
-      cam: [0, -67.5],
+      cam: [0, -91.5],
     },
   ];
 
@@ -409,27 +583,29 @@ export function createWebGLMuseum(
   ];
 
   const waypoints: Array<[number, number, number, number?]> = [
-    [-3.2, 9, 0.2],
-    [2.6, 3, 0.5],
+    [-2.8, 10.5, 0.2],
+    [2.4, 3.5, 0.45],
     stopPoint(0),
     stopPoint(1),
     stopPoint(2),
+    [0.0, -15.4, 0.0],
+    [0.0, -18.0, 0.0],
+    [0.0, -21.2, -0.15],
     stopPoint(3),
-    [2.4, -26.5, 0.15],
-    [-1.2, -31, -0.2],
-    [-3.6, -36, -0.55],
     stopPoint(4),
     stopPoint(5),
+    [0.0, -43.4, 0.0],
+    [0.0, -46.0, 0.0],
+    [0.0, -49.2, 0.15],
     stopPoint(6),
     stopPoint(7),
-    [-2, -52.5, -0.2],
-    [1.2, -56, 0.15],
-    [3.4, -60, 0.45],
     stopPoint(8),
+    [0.0, -71.4, 0.0],
+    [0.0, -74.0, 0.0],
+    [0.0, -77.2, 0.1],
     stopPoint(9),
-    [0.2, -66.2, 0],
     stopPoint(10),
-    [-2.2, -66.6, -0.3],
+    [-1.4, -90.0, -0.15],
     stopPoint(11),
   ];
 
@@ -589,8 +765,8 @@ export function createWebGLMuseum(
   // Curved gallery side walls
   for (const side of [1, -1]) {
     let uAcc = 200 * side;
-    for (let z = side > 0 ? -6 : 10; z > -80; z -= 0.25) {
-      const zNext = Math.max(-80, z - 0.25);
+    for (let z = side > 0 ? -4 : 12; z > -104; z -= 0.25) {
+      const zNext = Math.max(-104, z - 0.25);
       const a = wallAt(side, z);
       const b = wallAt(side, zNext);
       const segLen = Math.hypot(a.x - b.x, a.z - b.z);
@@ -684,51 +860,120 @@ export function createWebGLMuseum(
     );
   }
 
-  // Organic centerpiece sculpture in Hall 1
-  (() => {
-    const cx = 1;
-    const cz = -8;
-    const scale = 1.02;
-    const rot = 0.5;
-    const toWorld = (
-      x: number,
-      y: number,
-      z: number,
-    ): [number, number, number] => [
-      cx + (x * Math.cos(rot) + z * Math.sin(rot)) * scale,
-      0.56 + y * scale,
-      cz + (-x * Math.sin(rot) + z * Math.cos(rot)) * scale,
-    ];
-    const curve = (a: number): [number, number, number] => [
-      1.2 * Math.sin(a) + 0.16 * Math.sin(2 * a),
-      2.42 + 2.05 * Math.cos(a),
-      0.34 * Math.sin(2 * a),
-    ];
+  // =========================================================================
+  // PARAMETRIC SCULPTURES EXCLUSIVE TO EACH ÉPOQUE
+  // =========================================================================
+  const pushTorusRing = (
+    cx: number,
+    cy: number,
+    cz: number,
+    majR: number,
+    minR: number,
+    rx: number,
+    rz: number,
+    mat: number,
+  ) => {
+    const sx = Math.sin(rx);
+    const cxR = Math.cos(rx);
+    const sz = Math.sin(rz);
+    const czR = Math.cos(rz);
+    const rotPt = (px: number, py: number, pz: number): [number, number, number] => {
+      const y1 = py * cxR - pz * sx;
+      const z1 = py * sx + pz * cxR;
+      const x2 = px * czR - y1 * sz;
+      const y2 = px * sz + y1 * czR;
+      return [cx + x2, cy + y2, cz + z1];
+    };
     pushParametric(
       (u, v) => {
         const a = u * TAU;
-        const p = curve(a);
-        const r = 0.36 + 0.56 * (0.5 - 0.5 * Math.cos(a)) ** 2.4;
         const b = v * TAU;
-        const dx = Math.sin(a);
-        const dy = Math.cos(a) * 0.86;
-        const len = Math.hypot(dx, dy);
-        return toWorld(
-          p[0] + (dx / len) * r * Math.cos(b),
-          Math.max(-0.03, p[1] + (dy / len) * r * Math.cos(b)),
-          p[2] + r * 1.1 * Math.sin(b),
-        );
+        const r = majR + minR * Math.cos(b);
+        return rotPt(r * Math.cos(a), minR * Math.sin(b), r * Math.sin(a));
       },
-      112,
-      28,
-      MAT.SCULPT,
+      56,
+      14,
+      mat,
       (u) => {
-        const p = curve(u * TAU);
-        return toWorld(p[0], p[1], p[2]);
+        const a = u * TAU;
+        return rotPt(majR * Math.cos(a), 0, majR * Math.sin(a));
       },
       0.002,
     );
-  })();
+  };
+
+  // Epoch I (2006-2016): Vintage Brass Astrolabe / Archival Globe Rings on (0.5, -9.5)
+  pushTorusRing(0.5, 2.35, -9.5, 1.08, 0.08, 0.42, 0.25, MAT.FIN);
+  pushTorusRing(0.5, 2.35, -9.5, 0.78, 0.065, -0.58, 0.75, MAT.WOOD);
+  // Vintage inner brass sphere
+  pushParametric(
+    (u, v) => {
+      const th = v * Math.PI;
+      const ph = u * TAU;
+      const r = 0.34;
+      return [
+        0.5 + r * Math.sin(th) * Math.cos(ph),
+        2.35 + r * Math.cos(th),
+        -9.5 + r * Math.sin(th) * Math.sin(ph),
+      ];
+    },
+    28,
+    18,
+    MAT.FIN,
+    () => [0.5, 2.35, -9.5],
+  );
+
+  // Epoch II (2016-2026): Orbital Telemetry Ring around the Cloud Server Core at (0, -32)
+  pushTorusRing(0, 2.25, -32, 1.55, 0.075, 0.36, -0.28, MAT.EMIT);
+  pushTorusRing(0, 2.25, -32, 1.25, 0.055, -0.44, 0.52, MAT.PORTAL);
+
+  // Epoch III (2026-2036): Twin Helical Biomimetic Living Columns at (0, -60)
+  for (const phase of [0, Math.PI]) {
+    pushParametric(
+      (u, v) => {
+        const y = 0.75 + v * 4.2;
+        const twist = phase + v * TAU * 1.15;
+        const spiralR = 0.55 * (1 - 0.45 * v);
+        const cx = spiralR * Math.cos(twist);
+        const cz = -60 + spiralR * Math.sin(twist);
+        const tubeR = 0.16 * (1 - 0.35 * v);
+        const a = u * TAU;
+        return [cx + tubeR * Math.cos(a), y, cz + tubeR * Math.sin(a)];
+      },
+      24,
+      36,
+      MAT.WOOD,
+      (_u, v) => {
+        const y = 0.75 + v * 4.2;
+        const twist = phase + v * TAU * 1.15;
+        const spiralR = 0.55 * (1 - 0.45 * v);
+        return [spiralR * Math.cos(twist), y, -60 + spiralR * Math.sin(twist)];
+      },
+    );
+  }
+  pushTorusRing(0, 4.35, -60, 1.45, 0.14, 0.08, -0.05, MAT.SCULPT);
+
+  // Epoch IV (2036-2046): Overhead Levitating Quantum Gyroscope & Energy Core at (0, 5.15, -90)
+  pushTorusRing(0, 5.15, -90, 1.85, 0.09, 0.38, 0.24, MAT.TECH);
+  pushTorusRing(0, 5.15, -90, 1.42, 0.065, -0.52, -0.45, MAT.EMIT);
+  pushTorusRing(0, 5.15, -90, 0.96, 0.055, 0.85, -0.30, MAT.FIN);
+  // Levitating luminous quantum core sphere
+  pushParametric(
+    (u, v) => {
+      const th = v * Math.PI;
+      const ph = u * TAU;
+      const r = 0.38;
+      return [
+        r * Math.sin(th) * Math.cos(ph),
+        5.15 + r * Math.cos(th),
+        -90 + r * Math.sin(th) * Math.sin(ph),
+      ];
+    },
+    32,
+    20,
+    MAT.EMIT,
+    () => [0, 5.15, -90],
+  );
 
   // Stepped skylight oculi rings
   const oculusProfile: Array<[number, number]> = [
@@ -825,9 +1070,9 @@ export function createWebGLMuseum(
   }
 
   // Floor, ceiling, sky dome, garden backdrop
-  pushQuad([-14, 0, 14], [34, 0, 14], [34, 0, -84], [-14, 0, -84], [0, 1, 0], MAT.FLOOR);
-  pushQuad([-14, H, -84], [14, H, -84], [14, H, 14], [-14, H, 14], [0, -1, 0], MAT.CEIL);
-  pushQuad([-14, 8.25, 14], [14, 8.25, 14], [14, 8.25, -84], [-14, 8.25, -84], [0, -1, 0], MAT.SKY);
+  pushQuad([-14, 0, 16], [34, 0, 16], [34, 0, -108], [-14, 0, -108], [0, 1, 0], MAT.FLOOR);
+  pushQuad([-14, H, -108], [14, H, -108], [14, H, 16], [-14, H, 16], [0, -1, 0], MAT.CEIL);
+  pushQuad([-14, 8.25, 16], [14, 8.25, 16], [14, 8.25, -108], [-14, 8.25, -108], [0, -1, 0], MAT.SKY);
   pushQuad([34, -1, 40], [34, -1, -40], [34, 22, -40], [34, 22, 40], [-1, 0, 0], MAT.GARDEN);
 
   // Curved rear apse corners
@@ -940,12 +1185,12 @@ export function createWebGLMuseum(
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 
-  // Build 2D signed distance field texture for soft shadows & AO
-  const sdfData = new Float32Array(168 * 588);
-  for (let iz = 0; iz < 588; iz++) {
+  // Build 2D signed distance field texture for soft shadows & AO (168 x 744 covering z in [-108, 16])
+  const sdfData = new Float32Array(168 * 744);
+  for (let iz = 0; iz < 744; iz++) {
     for (let ix = 0; ix < 168; ix++) {
       const px = -14 + ((ix + 0.5) / 168) * 28;
-      const pz = -84 + ((iz + 0.5) / 588) * 98;
+      const pz = -108 + ((iz + 0.5) / 744) * 124;
       let d = 1e9;
       for (const b of solidBoxes) {
         const dx = Math.abs(px - (b[0] + b[1]) / 2) - (b[1] - b[0]) / 2;
@@ -957,7 +1202,7 @@ export function createWebGLMuseum(
       }
       for (const side of [1, -1]) {
         if (hasWall(side, pz)) {
-          const w = wallAt(side, Math.max(-80, Math.min(10, pz)));
+          const w = wallAt(side, Math.max(-104, Math.min(12, pz)));
           d = Math.min(d, (wallX(side, pz) - side * px) / w.l);
         }
       }
@@ -977,7 +1222,7 @@ export function createWebGLMuseum(
   const sdfTex = gl.createTexture();
   gl.activeTexture(gl.TEXTURE2);
   gl.bindTexture(gl.TEXTURE_2D, sdfTex);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 168, 588, 0, gl.RED, gl.FLOAT, sdfData);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 168, 744, 0, gl.RED, gl.FLOAT, sdfData);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -1049,22 +1294,22 @@ export function createWebGLMuseum(
     uniform vec2 u_res;
     uniform float u_my, u_fade, u_q;
     const float H=${H.toFixed(2)};
-    const vec4 OC[3]=vec4[3](${ocGlsl});
+    const vec4 OC[4]=vec4[4](${ocGlsl});
     const vec3 L=normalize(vec3(.72,.66,.34)), L2=normalize(vec3(-.74,.86,.3));
     const vec3 SUN=${sunGlsl}, SKY=${skyGlsl}, BOUNCE=${bounceGlsl};
     float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
     float fbm(vec2 p){ float a=.5,v=0.; for(int i=0;i<4;i++){ v+=a*vn(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return v; }
-    float sdf(vec2 q){ return texture(u_sdf,vec2((q.x+14.)/28.,(q.y+84.)/98.)).r; }
-    float ov(vec2 q){ float m=9.; for(int i=0;i<3;i++) m=min(m,length((q-OC[i].xy)/OC[i].zw)); return m; }
+    float sdf(vec2 q){ return texture(u_sdf,vec2((q.x+14.)/28.,(q.y+108.)/124.)).r; }
+    float ov(vec2 q){ float m=9.; for(int i=0;i<4;i++) m=min(m,length((q-OC[i].xy)/OC[i].zw)); return m; }
     float g_w=0.;
     float mull(vec2 q){ vec2 a=vec2(.82,.57); float u=abs(fract(dot(q,a)/1.75)-.5)*1.75, v=abs(fract(dot(q,vec2(-a.y,a.x))/5.2)-.5)*5.2, w=.022+g_w; return mix(smoothstep(.047-w,.047+w,min(u,v)),.92,smoothstep(.1,.42,g_w)); }
     float roofLight(vec3 p,vec3 d){ vec2 r=p.xz+d.xz/d.y*(H+.6-p.y); float e=ov(r), b=.025+(H-p.y)*.008; float a=1.-smoothstep(1.-b,1.+b,e); if(a<.002) return 0.;
       return a*(.62+.38*smoothstep(.34,.58,fbm(r*.85+4.)))*mull(r); }
     float wideLight(vec3 p,vec3 d){ vec2 r=p.xz+d.xz/d.y*(H+.6-p.y); float e=ov(r), b=.05+(H-p.y)*.012; float a=1.-smoothstep(1.-b,1.+b,e); if(a<.002) return 0.;
       float bars=smoothstep(.18,.5,abs(sin(dot(r,vec2(.82,.57))*1.05))); return a*bars*(.6+.4*smoothstep(.34,.6,fbm(r*.7+4.))); }
-    float glassLight(vec3 p){ float t=(11.-p.x)/L.x; if(t<0.) return 0.; vec3 q=p+L*t; if(q.z>10.||q.z<-6.||q.y>H) return 0.;
-      float f=abs(fract((q.z+5.7)/.7+.5)-.5)*.7, b=abs(fract((q.z+6.)/3.2+.5)-.5)*3.2, y=abs(q.y-2.9);
+    float glassLight(vec3 p){ float t=(11.-p.x)/L.x; if(t<0.) return 0.; vec3 q=p+L*t; if(q.z>12.||q.z<-4.||q.y>H) return 0.;
+      float f=abs(fract((q.z+3.7)/.7+.5)-.5)*.7, b=abs(fract((q.z+4.)/3.2+.5)-.5)*3.2, y=abs(q.y-2.9);
       return smoothstep(.1-g_w,.17+g_w,f)*smoothstep(.06-g_w,.1+g_w,b)*smoothstep(.04-g_w,.08+g_w,y); }
     float shadow(vec3 p){ float r=1.,t=.05; for(int i=0;i<12;i++){ vec3 q=p+L*t; if(q.y>H||q.x>11.) break; float d=sdf(q.xz); r=min(r,8.*d/t); if(r<.01) return 0.; t+=clamp(d,.07,.8); } return clamp(r,0.,1.); }
     float caster(vec3 p,vec2 c,float rad,float top){ vec2 l=L.xz; float t=dot(c-p.xz,l)/dot(l,l); if(t<0.) return 1.; vec3 q=p+L*t; if(q.y>top) return 1.; float soft=.12+t*.06; return smoothstep(rad-soft,rad+soft,length(q.xz-c)); }
@@ -1116,35 +1361,136 @@ export function createWebGLMuseum(
         }
         o=vec4(finish(s),1.); return;
       }
-      vec3 alb=${wallCol}; float gloss=0.; vec3 glow=vec3(0.);
+      // Distinct per-epoch architectural palette, surface motif & material evolution (2006 -> 2046)
+      vec3 epWall=${wallCol};
+      vec3 epFloor=${floorCol};
+      vec3 epStone=${stoneCol};
+      vec3 epAccent=${accentCol};
+      vec3 epShaft=${shaftGlsl};
+      int epIdx=3;
+      if(p.z>-18.05){ epIdx=0; }
+      else if(p.z>-46.05){ epIdx=1; }
+      else if(p.z>-74.05){ epIdx=2; }
+      else { epIdx=3; }
+      ${
+        isFuturistic
+          ? `if(epIdx==0){
+        epWall=vec3(.62,.54,.43);
+        epFloor=vec3(.20,.14,.09);
+        epStone=vec3(.68,.60,.50);
+        epAccent=vec3(.96,.62,.16);
+        epShaft=vec3(1.,.88,.64);
+      }else if(epIdx==1){
+        epWall=vec3(.22,.32,.50);
+        epFloor=vec3(.07,.12,.22);
+        epStone=vec3(.38,.52,.72);
+        epAccent=vec3(.22,.78,.98);
+        epShaft=vec3(.50,.88,1.);
+      }else if(epIdx==2){
+        epWall=vec3(.26,.43,.37);
+        epFloor=vec3(.08,.15,.12);
+        epStone=vec3(.44,.62,.52);
+        epAccent=vec3(.28,.88,.54);
+        epShaft=vec3(.74,1.,.78);
+      }else{
+        epWall=vec3(.52,.60,.78);
+        epFloor=vec3(.06,.09,.19);
+        epStone=vec3(.70,.78,.94);
+        epAccent=vec3(.96,.80,.36);
+        epShaft=vec3(.72,.92,1.);
+      }`
+          : ""
+      }
+      vec3 alb=epWall; float gloss=0.; vec3 glow=vec3(0.);
       if(v_m==0||v_m==3){ vec2 w=vec2(abs(v_u)>.5?v_u:p.x+p.z,p.y); float row=floor(w.y/.92); vec2 c=vec2(w.x/1.84+.5*mod(row,2.),w.y/.92); vec2 id=floor(c), f=fract(c);
         float tone=h21(id*.137+1.3); float jt=min(min(f.x,1.-f.x)*1.84,min(f.y,1.-f.y)*.92);
-        alb*=(.95+.09*tone)*(.94+.14*fbm(w*vec2(1.2,6.)+tone*9.)); alb*=mix(1.,.975+.05*smoothstep(.42,.68,fbm(w*vec2(9.,17.)+tone*5.)),fineK); alb*=mix(1.,mix(.74,1.,smoothstep(0.,.012+g_w*.8,jt)),mix(.35,1.,fineK)); }
+        alb*=(.95+.09*tone)*(.94+.14*fbm(w*vec2(1.2,6.)+tone*9.)); alb*=mix(1.,.975+.05*smoothstep(.42,.68,fbm(w*vec2(9.,17.)+tone*5.)),fineK); alb*=mix(1.,mix(.74,1.,smoothstep(0.,.012+g_w*.8,jt)),mix(.35,1.,fineK));
+        ${
+          isFuturistic
+            ? `if(v_m==0){
+          if(epIdx==0){
+            // Vintage oak wainscoting lower dado + brass dado rail
+            float dado=1.-smoothstep(1.06,1.12,p.y);
+            float rail=exp(-abs(p.y-1.12)*38.);
+            float slat=abs(fract(w.x*3.2)-.5);
+            vec3 woodDado=vec3(.30,.19,.10)*(.88+.22*fbm(vec2(w.x*2.5,p.y*12.)))*mix(.78,1.,smoothstep(0.,.04,slat));
+            alb=mix(alb,woodDado,dado);
+            alb=mix(alb,epAccent*.9,rail*.85);
+          }else if(epIdx==1){
+            // Vertical fluted architectural concrete & acoustic ribs
+            float rib=smoothstep(.15,.85,abs(sin(w.x*11.)));
+            alb*=mix(.86,1.06,rib);
+          }else if(epIdx==2){
+            // Rammed earth organic horizontal mineral strata
+            float strata=sin(p.y*5.6+fbm(w*1.4)*3.2)*.5+.5;
+            alb*=mix(.86,1.08,strata);
+          }else{
+            // Futuristic chamfered aerospace hull armor + holographic hairline seams
+            float hull=abs(fract(w.x*.42+abs(fract(w.y*.45)-.5)*.32)-.5);
+            float seam=1.-smoothstep(.008,.025,hull);
+            alb=mix(alb,epStone*1.12,smoothstep(.12,.22,hull)*.35);
+            glow+=epAccent*seam*.24;
+          }
+        }
+        if(v_m==3){ alb=mix(epStone,epAccent,.24); glow=epAccent*.24; }`
+            : ""
+        } }
       else if(v_m==1){ if(p.x>11.15){ alb=${isFuturistic ? "vec3(.24,.32,.48)" : "vec3(.86,.76,.6)"}*(.86+.2*fbm(p.xz*.7)); float g=abs(fract(p.x/1.6+.5)-.5)*1.6; alb*=mix(1.,mix(.8,1.,smoothstep(0.,.02+g_w,g)),mix(.3,1.,fineK)); }
-        else { float f=fbm(p.xz*.42); alb=${floorCol}*(.9+.2*f); float sp=fbm(p.xz*19.), sp2=fbm(p.xz*33.+3.); float near=1.-smoothstep(4.,13.,length(u_eye-p)); alb*=1.+near*(.05*smoothstep(.52,.7,sp)-.05*smoothstep(.56,.72,sp2)); gloss=1.; } }
-      else if(v_m==2){ alb=${wallCol}*1.04; }
+        else { float f=fbm(p.xz*.42); alb=epFloor*(.9+.2*f);
+          ${
+            isFuturistic
+              ? `if(epIdx==0){
+            // Vintage warm herringbone oak parquet strips
+            vec2 pq=vec2(p.x+p.z,p.x-p.z)*1.55;
+            float strip=fract(pq.x*2.);
+            float plank=h21(floor(vec2(pq.x*2.,pq.y*.6)));
+            alb=vec3(.26,.16,.09)*(.78+.34*plank+.18*fbm(pq*vec2(8.,1.5)))*mix(.82,1.,smoothstep(0.,.05,min(strip,1.-strip)));
+          }else if(epIdx==1){
+            // Cloud hub cyber grid floor lines
+            float gx=abs(fract(p.x*.5)-.5), gz=abs(fract(p.z*.5)-.5);
+            float grid=(1.-smoothstep(.01,.03,min(gx,gz)))*smoothstep(5.5,1.5,abs(p.x));
+            glow+=epAccent*grid*.16;
+          }else if(epIdx==2){
+            // Living stone courtyard pavers with mossy grout
+            vec2 gp=fract(p.xz*.42);
+            float grout=1.-smoothstep(.012,.038,min(min(gp.x,1.-gp.x),min(gp.y,1.-gp.y)));
+            alb=mix(alb,vec3(.12,.30,.18),grout*.65);
+          }else{
+            // 2046 quantum corridor geometric matrix
+            float qx=abs(fract(p.x*.65+p.z*.25)-.5), qz=abs(fract(p.z*.65-p.x*.25)-.5);
+            float hexLine=(1.-smoothstep(.008,.024,min(qx,qz)))*smoothstep(6.,1.5,abs(p.x));
+            glow+=mix(vec3(.22,.82,1.),epAccent,.5)*hexLine*.22;
+          }`
+              : ""
+          }
+          float sp=fbm(p.xz*19.), sp2=fbm(p.xz*33.+3.); float near=1.-smoothstep(4.,13.,length(u_eye-p)); alb*=1.+near*(.05*smoothstep(.52,.7,sp)-.05*smoothstep(.56,.72,sp2)); gloss=1.; } }
+      else if(v_m==2){ alb=epWall*1.04; }
       else if(v_m==4){ alb=${frameCol}*(.8+.4*fbm(vec2(p.x+p.z,p.y)*vec2(3.,48.))); }
-      else if(v_m==5){ alb=${accentCol}*(.62+.3*fbm(vec2(p.x*2.2+p.z*.2,p.z*24.+p.x*7.))); }
+      else if(v_m==5){ alb=epAccent*(.62+.3*fbm(vec2(p.x*2.2+p.z*.2,p.z*24.+p.x*7.))); }
       else if(v_m==6){ vec2 w=vec2(atan(n.z,n.x)*1.5+p.x*.2,p.y); float e=.035; float hA=fbm(w*1.5)+.42*fbm(w*5.2), hX=fbm((w+vec2(e,0.))*1.5)+.42*fbm((w+vec2(e,0.))*5.2), hY=fbm((w+vec2(0.,e))*1.5)+.42*fbm((w+vec2(0.,e))*5.2);
-        vec3 t=normalize(cross(vec3(0.,1.,0.),n)); n=normalize(n-(t*(hX-hA)+vec3(0.,1.,0.)*(hY-hA))/e*.24); alb=${stoneCol}*(.5+.56*hA); }
-      else if(v_m==7){ float riser=1.-abs(n.y); alb=${wallCol}*(.84+.2*abs(n.y)); glow=${isFuturistic ? "mix(vec3(.32,.88,1.),vec3(.98,.82,.40),.3)*pow(riser,2.2)*1.5" : "vec3(1.,.72,.42)*pow(riser,3.)*.95"}; }
-      else if(v_m==8){ float vein=abs(fbm(vec2(p.x+p.z,p.y)*2.6)-.5); alb=${stoneCol}*(.84+.16*fbm(vec2(p.x-p.z,p.y)*1.5))*mix(.91,1.,smoothstep(.0,.035,vein)); }
-      else if(v_m==10){ alb=${isFuturistic ? "vec3(.04,.06,.11)" : "vec3(.035,.03,.026)"}; }
-      else if(v_m==11){ alb=${accentCol}*(.9+.3*fbm(vec2(p.z*16.,p.y*.9))); glow=${accentCol}*.32; }
-      else if(v_m==13){ alb=${stoneCol}*(.96+.18*fbm(p.xz*vec2(1.3,2.1)+p.y)); }
+        vec3 t=normalize(cross(vec3(0.,1.,0.),n)); n=normalize(n-(t*(hX-hA)+vec3(0.,1.,0.)*(hY-hA))/e*.24); alb=epStone*(.5+.56*hA); }
+      else if(v_m==7){ float riser=1.-abs(n.y); alb=epWall*(.84+.2*abs(n.y)); glow=${isFuturistic ? "epAccent*pow(riser,2.0)*1.35" : "vec3(1.,.72,.42)*pow(riser,3.)*.95"}; }
+      else if(v_m==8){ float vein=abs(fbm(vec2(p.x+p.z,p.y)*2.6)-.5); alb=epStone*(.84+.16*fbm(vec2(p.x-p.z,p.y)*1.5))*mix(.91,1.,smoothstep(.0,.035,vein)); }
+      else if(v_m==10){ alb=${isFuturistic ? "vec3(.08,.07,.05)" : "vec3(.035,.03,.026)"}; }
+      else if(v_m==11){ alb=epAccent*(.92+.28*fbm(vec2(p.z*16.,p.y*.9))); glow=epAccent*.42; }
+      else if(v_m==13){ alb=epStone*(.96+.18*fbm(p.xz*vec2(1.3,2.1)+p.y)); }
+      else if(v_m==14){ vec2 w=vec2(p.x+p.z,p.y); alb=vec3(.30,.18,.09)*(.82+.34*fbm(vec2(w.x*3.,w.y*16.))); }
+      else if(v_m==15){ vec2 w=vec2(p.x+p.z,p.y); float seam=1.-smoothstep(.01,.03,abs(fract(w.y*1.4)-.5)); alb=mix(vec3(.07,.10,.16),epStone,.24)*(.9+.2*fbm(w*5.)); glow+=epAccent*seam*.08; }
+      else if(v_m==16){ alb=epAccent*1.25; glow=epAccent*1.35; }
       float d0=sdf(p.xz+n.xz*.5);
       float ao= n.y>.5 ? smoothstep(-.02,1.1,sdf(p.xz)) : n.y<-.5 ? smoothstep(-.02,1.8,sdf(p.xz)) : clamp(d0/.5,0.,1.)*smoothstep(-.1,.7,p.y)*smoothstep(-.1,.8,H-p.y);
-      if(v_m>=6 && v_m<=8 || v_m==13) ao=.72+.28*smoothstep(0.,1.2,p.y);
-      ao=${isFuturistic ? ".56+.44*ao" : ".36+.64*ao"};
-      if(v_m==1&&p.x<11.){ ao*=mix(.58,1.,smoothstep(3.5,3.86,length(p.xz-vec2(1.,-8.))))*mix(.58,1.,smoothstep(2.7,3.05,length(p.xz-vec2(3.6,-42.)))); }
+      if(v_m>=6 && v_m<=8 || v_m>=13) ao=.74+.26*smoothstep(0.,1.2,p.y);
+      ao=${isFuturistic ? ".58+.42*ao" : ".36+.64*ao"};
+      if(v_m==1&&p.x<11.){ ao*=mix(.58,1.,smoothstep(2.35,2.75,length(p.xz-vec2(.5,-9.5))))*mix(.58,1.,smoothstep(2.25,2.65,length(p.xz-vec2(0.,-32.))))*mix(.58,1.,smoothstep(2.35,2.75,length(p.xz-vec2(0.,-60.)))); }
       float pool=1.-smoothstep(.72,2.3,ov(p.xz));
-      vec3 amb=mix(BOUNCE,SKY,n.y*.5+.5)*(${isFuturistic ? ".62" : ".43"}+.4*pool)*ao;
+      vec3 amb=mix(BOUNCE,SKY,n.y*.5+.5)*(${isFuturistic ? ".64" : ".43"}+.4*pool)*ao;
       float ndl=max(dot(n,L),0.), s=0.;
-      if(ndl>0.){ s=max(roofLight(p,L),glassLight(p)); if(s>.004){ s*=shadow(p+n*.05); if(v_m!=8) s*=caster(p,vec2(1.,-8.),1.28,5.4)*caster(p,vec2(3.6,-42.),1.15,2.2); } }
+      if(ndl>0.){ s=max(roofLight(p,L),glassLight(p)); if(s>.004){ s*=shadow(p+n*.05); if(v_m!=8) s*=caster(p,vec2(.5,-9.5),1.1,5.4)*caster(p,vec2(0.,-32.),1.15,3.4)*caster(p,vec2(0.,-60.),1.15,4.5); } }
       vec3 c=alb*(amb+SUN*ndl*s*.66);
-      if(n.x<-.5 && v_m!=4){ c+=alb*${shaftGlsl}*wideLight(p,L2)*max(dot(n,L2),0.)*1.9; }
-      c+=glow;
+      if(n.x<-.5 && v_m!=4){ c+=alb*epShaft*wideLight(p,L2)*max(dot(n,L2),0.)*1.9; }
       vec3 V=normalize(u_eye*vec3(1.,u_my,1.)-vec3(p.x,p.y*u_my,p.z));
+      if(v_m==15){ vec3 Hvec=normalize(L+V); c+=epStone*pow(max(dot(n,Hvec),0.),24.)*.38; }
+      c+=glow;
       if(gloss>.9 && u_my>0.){
         vec2 uv=gl_FragCoord.xy/u_res; float dist=length(u_eye-p);
         float wob=(fbm(p.xz*1.5)-.5)*.004, lod=clamp(.7+dist*.07,0.,3.2);
@@ -1155,7 +1501,7 @@ export function createWebGLMuseum(
       if(u_q>.62 && u_my>0.){ g_w=.04; vec3 ro=u_eye, rd=(p-ro)/dist; float span=min(dist,20.), st=span/7., a=0.;
         float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
         for(int i=0;i<7;i++){ vec3 q=ro+rd*(float(i)+j)*st; a+=roofLight(q,L); }
-        c+=${shaftGlsl}*a/7.*(span/20.)*${isFuturistic ? ".20" : ".13"}; }
+        c+=epShaft*a/7.*(span/20.)*${isFuturistic ? ".20" : ".13"}; }
       o=vec4(finish(c),1.);
     }`,
   );
@@ -1270,6 +1616,68 @@ export function createWebGLMuseum(
     "u_span",
   ]);
 
+  // Period-specific sliding portal doors (vintage -> bio -> futuristic robotic airlock)
+  const doorProg = compileProgram(
+    quadVs,
+    `#version 300 es
+    precision highp float;
+    in vec2 v; in float v_y;
+    uniform vec3 u_accent;
+    uniform float u_fade, u_my, u_side, u_open, u_doorIdx;
+    out vec4 o;
+    void main(){
+      if(u_my<0. && v_y<.002) discard;
+      float edgeX=min(v.x,1.-v.x);
+      float edgeY=min(v.y,1.-v.y);
+      float border=1.-smoothstep(.016,.040,min(edgeX,edgeY));
+      float seamEdge=u_side<0. ? 1.-v.x : v.x;
+      float seam=exp(-seamEdge*24.)*.95;
+      vec3 base=vec3(.07,.12,.22);
+      float detail=0.;
+      float alphaK=.78;
+      if(u_doorIdx<.5){
+        // Door 0 (2006-2016 -> 2016-2026): Classic architectural mullion grid door
+        float gx=smoothstep(.03,.05,abs(fract(v.x*2.+.5)-.5));
+        float gy=smoothstep(.02,.04,abs(fract(v.y*4.+.5)-.5));
+        float bars=1.-min(gx,gy);
+        base=mix(vec3(.18,.14,.10),u_accent,.18+bars*.22);
+        detail=bars*.55;
+        alphaK=.80;
+      }else if(u_doorIdx<1.5){
+        // Door 1 (2016-2026 -> 2026-2036): Bio-timber vertical louver curtain door
+        float slats=smoothstep(.86,.98,abs(sin(v.x*28.)));
+        float leafVein=smoothstep(.90,.98,1.-abs(fract(v.y*3.+v.x*.6)-.5));
+        base=mix(vec3(.08,.18,.14),u_accent,.24+slats*.18+leafVein*.2);
+        detail=slats*.35+leafVein*.4;
+        alphaK=.80;
+      }else{
+        // Door 2 (2026-2036 -> 2036-2046 Robotic Horizon): Heavy sci-fi airlock hatch
+        float chev=smoothstep(.90,.98,1.-abs(abs(v.y-.5)-.22*abs(seamEdge-.32))*4.2);
+        float rib=smoothstep(.82,.96,abs(sin(v.y*22.+seamEdge*6.)));
+        float core=exp(-length(vec2(seamEdge*1.4, (v.y-.5)*2.2))*7.);
+        base=mix(vec3(.05,.08,.16),vec3(.12,.16,.28),rib);
+        base=mix(base,u_accent,.28+chev*.45);
+        detail=chev*.9+core*1.4;
+        alphaK=.88;
+      }
+      vec3 col=base+u_accent*(border*1.15+seam*1.35+detail*.6);
+      float alpha=(alphaK+.14*border)*(1.-u_open*.12)*u_fade;
+      o=vec4(col*alpha,alpha);
+    }`,
+  );
+  const doorUni = getUniforms(doorProg, [
+    "u_vp",
+    "u_c",
+    "u_r",
+    "u_u",
+    "u_my",
+    "u_accent",
+    "u_fade",
+    "u_side",
+    "u_open",
+    "u_doorIdx",
+  ]);
+
   let destroyed = false;
   let dirty = true;
   const createdTextures: WebGLTexture[] = [];
@@ -1356,9 +1764,14 @@ export function createWebGLMuseum(
     image.src = w.src;
   });
 
-  const fontFamily = options.fontFamily || "Inter, Helvetica, Arial, sans-serif";
+    const fontFamily = options.fontFamily || "Inter, Helvetica, Arial, sans-serif";
   const inkColor = options.ink || "#141311";
   const wallInscriptions: WallInscription[] = [];
+  interface DoorSign {
+    tex: WebGLTexture | null;
+    z: number;
+  }
+  const doorSigns: DoorSign[] = [];
 
   const drawCanvas = (
     width: number,
@@ -1479,9 +1892,36 @@ export function createWebGLMuseum(
       addCurvedText(uploadTexture(c, false), side, zCenter, 1.75, 455 / 1600, 4.85);
     };
 
-    const rooms = options.rooms || ["", "", ""];
+    for (const ds of doorSigns) {
+      if (ds.tex) gl.deleteTexture(ds.tex);
+    }
+    doorSigns.length = 0;
+
+    const rooms = options.rooms || ["", "", "", ""];
     addRoomHeading(rooms[1], 1, -26.5);
-    addRoomHeading(rooms[2], 1, -53);
+    addRoomHeading(rooms[2], 1, -54.5);
+    addRoomHeading(rooms[3], -1, -83.0);
+
+    // Overhead portal lintel plaques above each sliding door
+    const doorPalette = ["#38BDF8", "#4ADE80", "#F4CA5E"];
+    doorZs.forEach((zd, idx) => {
+      const label = rooms[idx + 1] || `Époque ${idx + 2}`;
+      const badgeColor = options.epochs?.[idx + 1]?.accent || doorPalette[idx] || "#F4CA5E";
+      const plaque = drawCanvas(1400, 220, (ctx) => {
+        ctx.fillStyle = "rgba(8, 14, 30, 0.86)";
+        ctx.fillRect(0, 0, 1400, 220);
+        ctx.fillStyle = badgeColor;
+        ctx.fillRect(0, 0, 1400, 10);
+        ctx.fillRect(0, 210, 1400, 10);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#EEF4FF";
+        const size = fitFontSize(ctx, label, 1280, 92, 600);
+        ctx.font = `600 ${size}px ${fontFamily}`;
+        ctx.fillText(label, 700, 112);
+      });
+      doorSigns.push({ tex: uploadTexture(plaque, false), z: zd });
+    });
 
     if (options.closing) {
       const words = options.closing.split(" ");
@@ -1506,7 +1946,7 @@ export function createWebGLMuseum(
         lines.push(line);
         lines.slice(0, 5).forEach((ln, idx) => ctx.fillText(ln, 20, 30 + idx * 172));
       });
-      addCurvedText(uploadTexture(c, false), 1, -47, 2.7, 1.69, 2.75);
+      addCurvedText(uploadTexture(c, false), 1, -93, 2.5, 1.56, 2.75);
     }
 
     dirty = true;
@@ -1587,6 +2027,28 @@ export function createWebGLMuseum(
   let prevTime = 0;
   let visible = true;
   let activeWork = -2;
+  let activeRoom = -1;
+  const doorState = [0, 0, 0];
+  let forcedDoor = -1;
+  let forcedDoorUntil = 0;
+  const findSForZ = (targetZ: number) => {
+    let bestS = 0;
+    let bestD = 1e9;
+    for (const pt of route) {
+      const d = Math.abs(pt.z - targetZ);
+      if (d < bestD) {
+        bestD = d;
+        bestS = pt.s;
+      }
+    }
+    return bestS;
+  };
+  const roomEntryS = [0, findSForZ(-21.2), findSForZ(-49.2), findSForZ(-77.2)];
+  const doorAccents: Array<[number, number, number]> = [
+    toLinear(parseCssColor(options.epochs?.[1]?.accent || "#38BDF8")),
+    toLinear(parseCssColor(options.epochs?.[2]?.accent || "#4ADE80")),
+    toLinear(parseCssColor(options.epochs?.[3]?.accent || "#F4CA5E")),
+  ];
   let fadeK = reducedMotion ? 1 : 0;
   let flingVel = 0;
   let allowFastStep = true;
@@ -1604,7 +2066,7 @@ export function createWebGLMuseum(
   let releaseFrom: CameraPose | null = null;
   let pendingResolve: (() => void) | null = null;
 
-  const cam: CameraPose = { x: 0, y: EYE_Y, z: 9, yaw: 0, pitch: 0 };
+  const cam: CameraPose = { x: 0, y: EYE_Y, z: 11, yaw: 0, pitch: 0 };
   let vpMat = new Float32Array(16);
   let fov = 1.05;
   let aspect = 1;
@@ -1843,10 +2305,55 @@ export function createWebGLMuseum(
         }
       }
 
+      // Lintel epoch plaques above each doorway (front & back faces)
+      gl.uniform2f(textUni.u_span, 0, 1);
+      for (const ds of doorSigns) {
+        if (!ds.tex) continue;
+        gl.bindTexture(gl.TEXTURE_2D, ds.tex);
+        drawQuad(textUni, [0, 5.45, ds.z + 0.36], [1.9, 0, 0], [0, 0.30, 0]);
+        drawQuad(textUni, [0, 5.45, ds.z - 0.36], [-1.9, 0, 0], [0, 0.30, 0]);
+      }
+
       gl.disable(gl.POLYGON_OFFSET_FILL);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }
+
+    // Animated frosted portal double doors at epoch thresholds
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.useProgram(doorProg);
+    gl.uniformMatrix4fv(doorUni.u_vp, false, vpMat);
+    gl.uniform1f(doorUni.u_my, mirrorY);
+    gl.uniform1f(doorUni.u_fade, fadeK);
+    doorZs.forEach((zd, idx) => {
+      const open = doorState[idx] ?? 0;
+      const slide = open * (DOOR_HALF_W * 0.96);
+      const leafHalfW = DOOR_HALF_W * 0.5;
+      const leafHalfH = DOOR_H * 0.5;
+      gl.uniform3fv(doorUni.u_accent, doorAccents[idx] ?? doorAccents[0]);
+      gl.uniform1f(doorUni.u_open, open);
+      gl.uniform1f(doorUni.u_doorIdx, idx);
+      // Left sliding leaf
+      gl.uniform1f(doorUni.u_side, -1);
+      drawQuad(
+        doorUni,
+        [-leafHalfW - slide, leafHalfH, zd],
+        [leafHalfW, 0, 0],
+        [0, leafHalfH, 0],
+      );
+      // Right sliding leaf
+      gl.uniform1f(doorUni.u_side, 1);
+      drawQuad(
+        doorUni,
+        [leafHalfW + slide, leafHalfH, zd],
+        [leafHalfW, 0, 0],
+        [0, leafHalfH, 0],
+      );
+    });
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
   };
 
   const tick = (now: number) => {
@@ -1945,7 +2452,29 @@ export function createWebGLMuseum(
       }
     }
 
+    if (now > forcedDoorUntil) forcedDoor = -1;
+    const goalPoseZ = sampleRoute(clamp(targetS, 0, maxS)).z;
+    let doorsMoving = false;
+    doorZs.forEach((zd, idx) => {
+      const nearCam = Math.abs(cam.z - zd) < 8.0;
+      const nearGoal = Math.abs(goalPoseZ - zd) < 7.0;
+      const crossingDoor =
+        (cam.z > zd && goalPoseZ < zd) || (cam.z < zd && goalPoseZ > zd);
+      const targetOpen =
+        nearCam || nearGoal || crossingDoor || forcedDoor === idx ? 1 : 0;
+      if (reducedMotion) {
+        doorState[idx] = targetOpen;
+      } else if (Math.abs(targetOpen - doorState[idx]) > 0.004) {
+        doorState[idx] += (targetOpen - doorState[idx]) * (1 - Math.exp(-dt * 4.5));
+        doorsMoving = true;
+        dirty = true;
+      } else {
+        doorState[idx] = targetOpen;
+      }
+    });
+
     const settled =
+      !doorsMoving &&
       Math.abs(targetS - currS) < 8e-4 &&
       Math.abs(ptrX - smoothPtrX) < 0.001 &&
       Math.abs(ptrY - smoothPtrY) < 0.001 &&
@@ -2006,6 +2535,18 @@ export function createWebGLMuseum(
     if (nextActive !== activeWork) {
       activeWork = nextActive;
       options.onActive?.(nextActive);
+    }
+    const nextRoom =
+      cam.z > doorZs[0]
+        ? 0
+        : cam.z > doorZs[1]
+          ? 1
+          : cam.z > doorZs[2]
+            ? 2
+            : 3;
+    if (nextRoom !== activeRoom) {
+      activeRoom = nextRoom;
+      options.onRoomChange?.(nextRoom);
     }
     options.onMove?.(clamp(currS / maxS, 0, 1), sp.x, sp.z, cam.yaw);
 
@@ -2148,8 +2689,27 @@ export function createWebGLMuseum(
         return true;
       }
     }
-    const sculptT = rayCyl(o, d, [1, -8, 1.3]);
+    const sculptT = rayCyl(o, d, [0.5, -9.5, 1.2]);
     return sculptT < maxDist - 0.2 && o[1] + d[1] * sculptT < 5.4;
+  };
+
+  const pickDoor = (nx: number, ny: number): number => {
+    const { o, d } = screenRay(nx, ny);
+    if (Math.abs(d[2]) < 1e-4) return -1;
+    let bestDoor = -1;
+    let bestT = 1e9;
+    doorZs.forEach((zd, idx) => {
+      const t = (zd - o[2]) / d[2];
+      if (t <= 0.4 || t >= bestT) return;
+      const hx = o[0] + d[0] * t;
+      const hy = o[1] + d[1] * t;
+      if (Math.abs(hx) <= DOOR_HALF_W + 0.2 && hy >= 0 && hy <= 5.8) {
+        bestDoor = idx;
+        bestT = t;
+      }
+    });
+    if (bestDoor < 0 || rayOccluded(o, d, bestT)) return -1;
+    return bestDoor;
   };
 
   const pick = (nx: number, ny: number) => {
@@ -2191,7 +2751,7 @@ export function createWebGLMuseum(
   const plan = (): MuseumPlanData => {
     const wallLine = (side: number): Array<[number, number]> => {
       const pts: Array<[number, number]> = [];
-      for (let z = side > 0 ? -6 : 10; z >= -80; --z) {
+      for (let z = side > 0 ? -4 : 12; z >= -104; --z) {
         pts.push([side * wallX(side, z), z]);
       }
       if (side) {
@@ -2207,17 +2767,31 @@ export function createWebGLMuseum(
       }
       return pts;
     };
+    const partitionSolids: Array<[number, number, number, number]> = [];
+    for (const zd of doorZs) {
+      partitionSolids.push(
+        [-6.6, -DOOR_HALF_W, zd - 0.35, zd + 0.35],
+        [DOOR_HALF_W, 6.6, zd - 0.35, zd + 0.35],
+      );
+    }
     return {
       walls: [wallLine(1), wallLine(-1)],
       solids: [
-        [-11, 11, 10, 10.6],
-        [-4.3, 4.3, -80.4, -80],
+        [-11, 11, 12, 12.6],
+        [-4.3, 4.3, -104.4, -104],
+        ...partitionSolids,
       ],
       circles: [
         ...portalColumns,
         ...rockColumns.map((r): [number, number, number] => [r[0], r[1], r[2]]),
       ],
       plinths: plinths.map((p): [number, number, number] => [p[0], p[1], p[2]]),
+      doors: doorZs.map((zd, idx) => ({
+        z: zd,
+        width: DOOR_HALF_W * 2,
+        roomIndex: idx + 1,
+        label: options.rooms[idx + 1] || `Époque ${idx + 2}`,
+      })),
       route: route
         .filter((_, idx) => idx % 4 === 0)
         .map((pt): [number, number] => [pt.x, pt.z]),
@@ -2281,6 +2855,31 @@ export function createWebGLMuseum(
     goTo(index: number) {
       if (works[index]) walkToS(works[index].s);
     },
+    goToRoom(roomIndex: number) {
+      const clamped = clamp(roomIndex, 0, roomEntryS.length - 1);
+      if (clamped > 0) {
+        forcedDoor = clamped - 1;
+        forcedDoorUntil = performance.now() + 3600;
+      }
+      if (clamped === 0) {
+        walkToS(works[0]?.s ?? 0);
+      } else {
+        walkToS(roomEntryS[clamped] ?? 0);
+      }
+    },
+    openDoor(doorIndex: number) {
+      if (doorIndex < 0 || doorIndex >= doorZs.length) return;
+      forcedDoor = doorIndex;
+      forcedDoorUntil = performance.now() + 3600;
+      // Walk forward through the door, or back if standing just beyond it
+      const zd = doorZs[doorIndex];
+      const nextRoom = cam.z > zd ? doorIndex + 1 : doorIndex;
+      walkToS(
+        nextRoom > doorIndex
+          ? roomEntryS[nextRoom] ?? 0
+          : findSForZ(zd + 3.4),
+      );
+    },
     jumpWork(index: number) {
       if (works[index]) {
         flingVel = 0;
@@ -2340,6 +2939,7 @@ export function createWebGLMuseum(
       return true;
     },
     pick,
+    pickDoor,
     focus(index: number) {
       return new Promise<void>((resolve) => {
         if (!works[index]) {
@@ -2425,6 +3025,7 @@ export function createWebGLMuseum(
       gl.deleteProgram(workProg);
       gl.deleteProgram(haloProg);
       gl.deleteProgram(textProg);
+      gl.deleteProgram(doorProg);
     },
   };
 }

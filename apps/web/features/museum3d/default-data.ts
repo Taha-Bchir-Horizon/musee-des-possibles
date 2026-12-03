@@ -18,9 +18,44 @@ export const defaultMuseumConfig: Museum3DConfig = {
     "Projetés en 2046 le temps d'un prompt, nous en avons rapporté douze salles d'inventions, de hasards heureux et de futurs désirables.",
   enterLabel: "Entrer dans le musée",
   rooms: [
-    "2006 — 2020 · Repères",
-    "2021 — 2030 · Bascule",
-    "2031 — 2046 · Horizon",
+    "2006 — 2016 · Atelier Vintage Web",
+    "2016 — 2026 · Hub Cloud & IA",
+    "2026 — 2036 · Sanctuaire Bio-Numérique",
+    "2036 — 2046 · Horizon Robotique & Quantique",
+  ],
+  epochs: [
+    {
+      id: "2006-2016",
+      range: "2006 — 2016",
+      title: "Atelier Vintage Web",
+      subtitle: "Parquet bois, poste CRT 2006, archives papier & savoirs libres",
+      accent: "#F5A623",
+      surface: "#DDD6C8",
+    },
+    {
+      id: "2016-2026",
+      range: "2016 — 2026",
+      title: "Hub Cloud & IA",
+      subtitle: "Baies serveurs cyan, anneau orbital & recherche ouverte",
+      accent: "#38BDF8",
+      surface: "#4C6994",
+    },
+    {
+      id: "2026-2036",
+      range: "2026 — 2036",
+      title: "Sanctuaire Bio-Numérique",
+      subtitle: "Pierre naturelle, hélice végétale, bois & micro-réseaux solaires",
+      accent: "#4ADE80",
+      surface: "#5C8374",
+    },
+    {
+      id: "2036-2046",
+      range: "2036 — 2046",
+      title: "Horizon Robotique 2046",
+      subtitle: "Sentinelles robotiques, gyroscope quantique & futur collectif",
+      accent: "#F4CA5E",
+      surface: "#A9BCE0",
+    },
   ],
   closing: "L'avenir est une œuvre collective — 2006 · 2046",
   walkSpeed: 1,
@@ -45,8 +80,8 @@ export const defaultMuseumConfig: Museum3DConfig = {
     contact: "Contribuer",
     menu: "Menu",
     sheetClose: "Fermer",
-    plan: "Plan des trois halls",
-    viewWork: "Ouvrir la salle",
+    plan: "Plan des quatre époques",
+    viewWork: "Ouvrir l'archive",
     visitWork: "Explorer l'archive",
     previous: "Précédent",
     next: "Suivant",
@@ -62,7 +97,7 @@ export const defaultMuseumConfig: Museum3DConfig = {
     madeIn: "Origine",
     collectionHeading: "La collection 2006 — 2046",
     collectionIntro:
-      "Douze salles déployées dans trois halls nocturnes. Choisissez une étape pour vous téléporter devant son cadre.",
+      "Douze œuvres réparties dans quatre salles d'époque (une salle tous les dix ans), reliées par des portes coulissantes.",
     journalHeading: "Carnet du futur",
     journalIntro:
       "Quatre notes griffonnées à notre retour de 2046, avant que les souvenirs du voyage ne s'effacent.",
@@ -84,6 +119,11 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Place publique numérique",
       description:
         "Quand le monde entier tient dans une poche et que chacun peut apprendre, raconter et contribuer.",
+      simpleDescription:
+        "Grâce à Internet et aux téléphones, tout le monde a pu lire des encyclopédies gratuites, apprendre et partager ses idées avec la planète entière.",
+      glossary: [
+        { term: "Protocoles ouverts", explanation: "Règles publiques et gratuites qui permettent à tous les ordinateurs de communiquer ensemble." },
+      ],
       brief:
         "Au moment où naît la Nuit de l'Info en 2006, le web devient participatif : l'information cesse de circuler à sens unique.",
       idea: "Des millions d'anonymes documentent, traduisent et vérifient ensemble un savoir accessible gratuitement à tous.",
@@ -109,6 +149,11 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Ateliers & campus",
       description:
         "Des briques logicielles construites en commun deviennent le socle invisible de la recherche et du web.",
+      simpleDescription:
+        "Des informaticiens ont choisi de partager gratuitement leurs recettes de programmes pour que les écoles, les médecins et les petites équipes avancent plus vite ensemble.",
+      glossary: [
+        { term: "Open source", explanation: "Un programme dont le code est public pour que chacun puisse l'étudier, l'améliorer et le réutiliser." },
+      ],
       brief:
         "Plutôt que de réinventer chaque outil en secret, des développeurs choisissent de publier leurs découvertes sous licences libres.",
       idea: "Un étudiant, un laboratoire ou une petite équipe peut s'appuyer sur le travail collectif de milliers de pairs.",
@@ -134,6 +179,8 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Villes & territoires",
       description:
         "Voir le monde autrement, ensemble : cartes partagées, données ouvertes et réponses collectives aux urgences.",
+      simpleDescription:
+        "Des citoyens partout sur Terre ont dessiné des cartes communes sur leur téléphone pour aider plus vite les secours et protéger la nature.",
       brief:
         "Face aux crises climatiques et humanitaires, les données dispersées ne suffisent plus à agir rapidement.",
       idea: "Des collectifs relient leurs observations locales sur des cartes ouvertes utilisables par les secours et les chercheurs.",
@@ -159,6 +206,11 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Laboratoires coopératifs",
       description:
         "Des découvertes mises au service de toutes et tous grâce au partage immédiat des séquences et protocoles.",
+      simpleDescription:
+        "Des chercheurs de tous les pays ont partagé leurs découvertes médicales sans attendre pour soigner et protéger des millions de personnes.",
+      glossary: [
+        { term: "ARN messager", explanation: "Un message temporaire qui apprend à notre corps à se défendre contre un microbe." },
+      ],
       brief:
         "Une crise sanitaire mondiale met à l'épreuve la capacité des équipes scientifiques à collaborer sans frontières.",
       idea: "Publier les données fondamentales en temps réel permet à des laboratoires du monde entier de concevoir des thérapies en un temps record.",
@@ -184,6 +236,8 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Agences & observatoires",
       description:
         "Mesurer la santé des océans, des forêts et de l'atmosphère en continu pour éclairer chaque décision publique.",
+      simpleDescription:
+        "Des satellites dans l'espace et des bouées en mer surveillent la température de la Terre chaque jour pour aider à protéger les forêts et les océans.",
       brief:
         "On ne peut protéger durablement que ce que l'on comprend avec finesse et transparence.",
       idea: "Croiser imagerie orbitale gratuite et relevés de terrain pour rendre visibles les évolutions du vivant.",
@@ -209,6 +263,8 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Studios & universités",
       description:
         "De nouveaux outils, de nouvelles questions : amplifier l'imagination humaine tout en gardant le discernement.",
+      simpleDescription:
+        "Des assistants informatiques aident à traduire, dessiner et chercher des idées, tout en laissant toujours les humains décider.",
       brief:
         "L'intelligence artificielle entre dans le quotidien des équipes, des chercheurs et des étudiants.",
       idea: "Faire de l'IA un compagnon d'exploration frugal et vérifiable plutôt qu'une boîte noire opaque.",
@@ -234,6 +290,11 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Quartiers pilotes",
       description:
         "Un quartier qui produit, stocke et partage son énergie propre, pilotée au plus près des habitants.",
+      simpleDescription:
+        "En 2046, les toits solaires d'un quartier sont reliés entre eux pour partager l'électricité propre entre voisins, même les jours sans soleil.",
+      glossary: [
+        { term: "Micro-réseau", explanation: "Un petit réseau électrique de quartier capable de produire et partager sa propre énergie." },
+      ],
       brief:
         "En 2046, l'énergie n'est plus seulement un flux lointain : chaque toiture et chaque îlot devient producteur solidaire.",
       idea: "Des micro-réseaux intelligents équilibrent en temps réel surplus solaires, mobilité douce et besoins essentiels.",
@@ -259,6 +320,8 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Cités résilientes",
       description:
         "Faire de la place au vivant : les rues deviennent des corridors de fraîcheur et des jardins partagés.",
+      simpleDescription:
+        "Le bitume brûlant est remplacé par des arbres, de l'ombre, de l'eau et des jardins où les enfants et les grands-parents peuvent se promener au frais.",
       brief:
         "Face aux étés extrêmes des années 2030, le bitume minéral cède la place à des sols qui respirent.",
       idea: "Chaque quartier réouvre ses rivières enfouies, végétalise les façades et conçoit des îlots accessibles à tous les âges.",
@@ -284,6 +347,11 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Ateliers régionaux",
       description:
         "Des bâtiments sobres inspirés du biomimétisme qui captent la lumière d'hiver et s'ombragent d'eux-mêmes l'été.",
+      simpleDescription:
+        "Des maisons construites en terre et en bois qui gardent la chaleur en hiver et restent fraîches en été presque sans chauffage ni climatisation.",
+      glossary: [
+        { term: "Biomimétisme", explanation: "S'inspirer des solutions intelligentes de la nature pour concevoir nos objets et nos maisons." },
+      ],
       brief:
         "Construire sans épuiser les carrières ni climatiser à outrance devient la norme architecturale des années 2035.",
       idea: "Allier matériaux biosourcés locaux, géométries solaires passives et capteurs basse consommation.",
@@ -309,6 +377,8 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Territoires ruraux",
       description:
         "Réparer les liens entre les écosystèmes : les technologies servent à écouter le vivant, puis à le protéger.",
+      simpleDescription:
+        "Des capteurs écoutent le chant des oiseaux et le bourdonnement des abeilles pour aider les agriculteurs à redonner vie aux champs et aux rivières.",
       brief:
         "Des sols fatigués et des rivières appauvries retrouvent leur fertilité grâce à l'alliance du terrain et du numérique sobre.",
       idea: "Des capteurs acoustiques suivent le retour des pollinisateurs et guident la réimplantation de haies et de zones humides.",
@@ -334,6 +404,8 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Campus ouverts",
       description:
         "Une éducation accessible nativement dans chaque langue et adaptée à chaque handicap sensoriel ou cognitif.",
+      simpleDescription:
+        "En 2046, chaque école et chaque musée fonctionne dans votre langue, lit les textes à voix haute, affiche des sous-titres et s'adapte à chacun.",
       brief:
         "En 2046, personne n'est tenu à l'écart d'un outil ou d'un savoir par une barrière de langue, de vue ou de matériel.",
       idea: "Chaque cours et chaque musée s'adapte automatiquement au clavier, à la voix, au contraste et au rythme de chacun.",
@@ -359,6 +431,8 @@ export const defaultMuseumConfig: Museum3DConfig = {
       madeIn: "Demain, à partir d'aujourd'hui",
       description:
         "Le progrès ne se mesure plus à l'accumulation d'objets, mais à ce qu'il rend possible pour le plus grand nombre.",
+      simpleDescription:
+        "La plus belle réussite de 2046 est simple : s'entraider pour que chacun vive bien et prenne soin de notre planète commune.",
       brief:
         "Malgré des épreuves parfois terribles entre 2026 et 2046, l'Humanité a trouvé comment vivre et se développer intelligemment.",
       idea: "Relier la fougue des Nuitudiants de 2026 aux découvertes de 2046 : tout ce que nous avons vu commence par nos choix d'aujourd'hui.",
@@ -424,58 +498,58 @@ export const defaultMuseumConfig: Museum3DConfig = {
     ],
     facts: [
       { label: "Événement", value: "La Nuit de l'Info 2026 (20e édition)" },
-      { label: "Fenêtre temporelle", value: "2006 — 2046 (40 ans d'idées)" },
-      { label: "Exposition", value: "12 salles · 3 halls thématiques" },
-      { label: "Accessibilité", value: "Clavier, lecteur, mode réduit & repli 2D" },
+      { label: "Fenêtre temporelle", value: "2006 — 2046 (4 époques de 10 ans)" },
+      { label: "Architecture", value: "4 salles thématiques reliées par portes" },
+      { label: "Accessibilité", value: "Clavier, audio, sous-titres & repli 2D" },
     ],
     approachHeading: "Comment explorer le musée",
     approach: [
       {
-        title: "Défiler ou marcher",
-        text: "Molette, pavé tactile, flèches Haut/Bas ou touches W/S pour avancer dans les trois halls.",
+        title: "Traverser les portes",
+        text: "Approchez d'une porte pour l'ouvrir, cliquez dessus en 3D ou utilisez la barre des époques en bas.",
       },
       {
         title: "Observer librement",
         text: "Cliquer-glisser pour tourner le regard, ou cliquer au sol pour rejoindre un endroit précis.",
       },
       {
-        title: "Ouvrir une salle",
+        title: "Ouvrir une œuvre",
         text: "Cliquer sur un cadre lumineux ou sur la carte en bas à gauche pour lire son récit.",
       },
       {
         title: "Utiliser le plan",
-        text: "Le plan en haut à droite situe votre position et permet de sauter d'une salle à l'autre.",
+        text: "Le plan en haut à droite situe votre époque et permet de sauter d'une salle à l'autre.",
       },
     ],
   },
   services: {
-    heading: "Parcours de visite",
+    heading: "Parcours par époque",
     intro:
-      "Quatre manières de traverser l'exposition selon votre curiosité et le temps dont vous disposez.",
+      "Quatre salles séparées par des portes temporelles, une pour chaque décennie de 2006 à 2046.",
     items: [
       {
-        title: "Parcours chronologique complet",
-        price: "12 salles · ~10 min",
+        title: "Salle I · 2006 — 2016 · Origines du Web",
+        price: "Œuvres 01 à 03",
         description:
-          "De 2006 à 2046 : suivez le fil continu du savoir partagé jusqu'à l'horizon collectif.",
+          "Architecture claire et grille Web 2.0 : savoir partagé, logiciel libre et cartographie citoyenne.",
       },
       {
-        title: "Hall I · Repères 2006–2020",
-        price: "Salles 01 à 05",
+        title: "Salle II · 2016 — 2026 · Science & IA",
+        price: "Œuvres 04 à 06",
         description:
-          "Les fondations historiques : communs numériques, science ouverte et observation de la planète.",
+          "Design bleu cobalt et néon cyan : science ouverte, satellites climatiques et création avec l'IA.",
       },
       {
-        title: "Hall II · Bascule 2021–2030",
-        price: "Salles 06 à 08",
+        title: "Salle III · 2026 — 2036 · Transition Bio",
+        price: "Œuvres 07 à 09",
         description:
-          "L'arrivée de l'IA dans la création, les micro-réseaux d'énergie citoyenne et les premiers quartiers vivants.",
+          "Pierre sauge et lumière végétale : micro-réseaux citoyens, villes rafraîchies et habitats bioclimatiques.",
       },
       {
-        title: "Hall III · Horizon 2031–2046",
-        price: "Salles 09 à 12",
+        title: "Salle IV · 2036 — 2046 · Horizon Lumineux",
+        price: "Œuvres 10 à 12",
         description:
-          "Architectures bioclimatiques, régénération des écosystèmes, savoirs sans frontières et futur partagé.",
+          "Nacre iridescente et aurore dorée : régénération des paysages, savoirs universels et futur partagé.",
       },
     ],
     ctaLabel: "Proposer une réussite",

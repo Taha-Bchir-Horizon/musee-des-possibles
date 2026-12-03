@@ -1,6 +1,24 @@
 import type { ReactNode } from "react";
 
 export type MuseumThemeMode = "futuristic" | "sunlit";
+export type MuseumLanguage = "fr" | "en" | "ar";
+export type MuseumFontScale = 1 | 1.2 | 1.4;
+
+export interface AccessibilityPreferences {
+  language: MuseumLanguage;
+  fontScale: MuseumFontScale;
+  highContrast: boolean;
+  simpleLanguage: boolean;
+  dyslexiaSpacing: boolean;
+  reducedMotion: boolean;
+  liteMode: boolean;
+  captionsEnabled: boolean;
+}
+
+export interface MuseumGlossaryItem {
+  term: string;
+  explanation: string;
+}
 
 export interface MuseumImage {
   src: string;
@@ -17,6 +35,8 @@ export interface MuseumWork {
   year: string;
   badge?: string;
   description: string;
+  simpleDescription?: string;
+  glossary?: MuseumGlossaryItem[];
   role?: string;
   materials?: string;
   size?: string;
@@ -148,6 +168,15 @@ export interface MuseumExtraNavLink {
   external?: boolean;
 }
 
+export interface MuseumEpochMeta {
+  id: string;
+  range: string;
+  title: string;
+  subtitle: string;
+  accent: string;
+  surface: string;
+}
+
 export interface Museum3DConfig {
   theme: MuseumThemeMode;
   eyebrow?: string;
@@ -155,7 +184,8 @@ export interface Museum3DConfig {
   heading: string;
   intro: string;
   enterLabel: string;
-  rooms: [string, string, string];
+  rooms: string[];
+  epochs?: MuseumEpochMeta[];
   closing: string;
   walkSpeed: number;
   colors: MuseumThemeColors;
@@ -175,7 +205,8 @@ export interface Museum3DConfigOverrides {
   heading?: string;
   intro?: string;
   enterLabel?: string;
-  rooms?: [string, string, string];
+  rooms?: string[];
+  epochs?: MuseumEpochMeta[];
   closing?: string;
   walkSpeed?: number;
   colors?: Partial<MuseumThemeColors>;
@@ -195,6 +226,7 @@ export type MuseumDrawerSection =
   | "services"
   | "journal"
   | "contact"
+  | "accessibility"
   | null;
 
 export interface MuseumContactSubmission {
@@ -229,11 +261,19 @@ export interface MuseumPlanWork {
   s: number;
 }
 
+export interface MuseumPlanDoor {
+  z: number;
+  width: number;
+  roomIndex: number;
+  label: string;
+}
+
 export interface MuseumPlanData {
   walls: Array<Array<[number, number]>>;
   solids: Array<[number, number, number, number]>;
   circles: Array<[number, number, number]>;
   plinths: Array<[number, number, number]>;
+  doors: MuseumPlanDoor[];
   route: Array<[number, number]>;
   works: MuseumPlanWork[];
 }
@@ -246,12 +286,15 @@ export interface MuseumStageController {
   look: (dyaw: number, dpitch: number) => void;
   jump: (s: number) => void;
   goTo: (index: number) => void;
+  goToRoom: (roomIndex: number) => void;
+  openDoor: (doorIndex: number) => void;
   jumpWork: (index: number) => void;
   goToStart: () => void;
   goToEnd: () => void;
   stepWork: (dir: -1 | 1) => number;
   walkTo: (nx: number, ny: number) => boolean;
   pick: (nx: number, ny: number) => number;
+  pickDoor: (nx: number, ny: number) => number;
   focus: (index: number) => Promise<void>;
   setInset: (ratio: number) => void;
   release: () => Promise<void>;
