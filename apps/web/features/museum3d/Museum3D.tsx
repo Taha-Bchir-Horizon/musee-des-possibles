@@ -34,6 +34,8 @@ import {
 } from "lucide-react";
 import styles from "./Museum3D.module.css";
 import { AccessibilityPanel } from "./AccessibilityPanel";
+import { MuseumCopilot } from "./MuseumCopilot";
+import type { AgentAction } from "./static-agent";
 import { mergeMuseumConfig } from "./default-data";
 import { a11yStrings, localizeMuseumConfig } from "./translations";
 import type {
@@ -108,6 +110,7 @@ export function Museum3D({
   const [roomToast, setRoomToast] = useState<number | null>(null);
   const [contributions, setContributions] = useState<MuseumContributionEntry[]>([]);
   const [vaultEntering, setVaultEntering] = useState(false);
+  const [copilotOpen, setCopilotOpen] = useState(false);
   const vaultNavTimerRef = useRef<number | null>(null);
 
   const speech = useSpeechGuide();
@@ -546,6 +549,54 @@ export function Museum3D({
   closeSheetRef.current = closeSheet;
   const stepOpenWorkRef = useRef(stepOpenWork);
   stepOpenWorkRef.current = stepOpenWork;
+
+  const handleAgentAction = useCallback(
+    (action: AgentAction) => {
+      ambientRef.current.playSelectCue();
+      if (action.type === "start-tour") {
+        if (prefs.liteMode && !fallbackMode) {
+          updatePrefs({ liteMode: false });
+        }
+        if (activeWork < 0 && worksRef.current.length) {
+          controllerRef.current?.goTo(0);
+        }
+        setAutoTour(true);
+        return;
+      }
+
+      setAutoTour(false);
+
+      if (action.type === "open-section") {
+        openSection(action.section);
+        return;
+      }
+      if (action.type === "toggle-lite") {
+        if (!fallbackMode) updatePrefs({ liteMode: action.lite });
+        return;
+      }
+      if (action.type === "toggle-audio") {
+        ambientRef.current.toggle();
+        return;
+      }
+      if (action.type === "go-work") {
+        if (fallbackMode || prefs.liteMode) {
+          if (worksRef.current[action.workIndex]) openWorkDetail(action.workIndex);
+        } else {
+          controllerRef.current?.goTo(action.workIndex);
+        }
+        return;
+      }
+      if (action.type === "go-room") {
+        if (fallbackMode || prefs.liteMode) {
+          const idx = action.roomIndex * 3;
+          if (worksRef.current[idx]) openWorkDetail(idx);
+        } else {
+          controllerRef.current?.goToRoom(action.roomIndex);
+        }
+      }
+    },
+    [activeWork, fallbackMode, prefs.liteMode, openSection, openWorkDetail, updatePrefs],
+  );
 
   const drawerOpen = Boolean(section) || openWork >= 0;
 
@@ -2074,16 +2125,29 @@ export function Museum3D({
           </p>
           <div className={styles.liteBanner}>
             <span>{a11y.liteModeBanner}</span>
-            {!fallbackMode && (
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
               <button
                 type="button"
                 className={styles.dockBtn}
-                onClick={() => updatePrefs({ liteMode: false })}
+                onClick={() => {
+                  ambient.playSelectCue();
+                  setCopilotOpen(true);
+                }}
               >
-                <Box size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>{a11y.switchTo3D}</span>
+                <Bot size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>{a11y.copilotButton}</span>
               </button>
-            )}
+              {!fallbackMode && (
+                <button
+                  type="button"
+                  className={styles.dockBtn}
+                  onClick={() => updatePrefs({ liteMode: false })}
+                >
+                  <Box size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{a11y.switchTo3D}</span>
+                </button>
+              )}
+            </div>
           </div>
           {(epochs.length >= 4 ? epochs : [{ id: "all", range: "2006 — 2046", title: config.heading, subtitle: "", accent: colors.accent, surface: colors.wall }]).map((ep, epIdx) => {
             const roomWorks =
@@ -2176,6 +2240,21 @@ export function Museum3D({
         </main>
         {captionLayer}
         {drawerLayer}
+        <MuseumCopilot
+          open={copilotOpen}
+          onClose={() => setCopilotOpen(false)}
+          language={prefs.language}
+          highContrast={prefs.highContrast}
+          surfaceBg={drawerBg}
+          inkColor={prefs.highContrast ? "#FFFFFF" : colors.ink}
+          accentColor={dynamicAccent}
+          works={works}
+          epochs={epochs}
+          activeWork={activeWork}
+          activeRoom={activeRoom}
+          isLiteView={isLiteView}
+          onExecuteAction={handleAgentAction}
+        />
       </section>
     );
   }
@@ -2703,6 +2782,19 @@ export function Museum3D({
               <Keyboard size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>{a11y.shortcutsButton}</span>
             </button>
+            <button
+              type="button"
+              className={styles.dockBtn}
+              aria-haspopup="dialog"
+              onClick={() => {
+                setAutoTour(false);
+                ambient.playSelectCue();
+                setCopilotOpen(true);
+              }}
+            >
+              <Bot size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>{a11y.copilotButton}</span>
+            </button>
           </div>
         )}
 
@@ -2784,6 +2876,21 @@ export function Museum3D({
 
         {captionLayer}
         {drawerLayer}
+        <MuseumCopilot
+          open={copilotOpen}
+          onClose={() => setCopilotOpen(false)}
+          language={prefs.language}
+          highContrast={prefs.highContrast}
+          surfaceBg={drawerBg}
+          inkColor={prefs.highContrast ? "#FFFFFF" : colors.ink}
+          accentColor={dynamicAccent}
+          works={works}
+          epochs={epochs}
+          activeWork={activeWork}
+          activeRoom={activeRoom}
+          isLiteView={isLiteView}
+          onExecuteAction={handleAgentAction}
+        />
         {vaultEntering && (
           <div className={styles.vaultPortalOverlay} role="status" aria-live="polite">
             <div>

@@ -73,6 +73,7 @@ export interface A11yUiStrings {
   secretWingStageLabels: [string, string, string, string];
   secretWingStatusLabel: string;
   secretWingEnteredToast: string;
+  copilotButton: string;
 }
 
 export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
@@ -174,6 +175,7 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     secretWingStageLabels: ["2046?", "◇ I/3", "◇ II/3", "◆ III/3"],
     secretWingStatusLabel: "2046?",
     secretWingEnteredToast: "Ouverture du Salon Noir · Réserve 2046-B…",
+    copilotButton: "Guide IA",
   },
   en: {
     skipToContent: "Skip to museum content",
@@ -273,6 +275,7 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     secretWingStageLabels: ["2046?", "◇ I/3", "◇ II/3", "◆ III/3"],
     secretWingStatusLabel: "2046?",
     secretWingEnteredToast: "Decrypting Salon Noir Airlock · Archive 2046-B…",
+    copilotButton: "AI Guide",
   },
   ar: {
     skipToContent: "الانتقال مباشرة إلى محتوى المتحف",
@@ -372,6 +375,7 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     secretWingStageLabels: ["2046؟", "◇ 1/3", "◇ 2/3", "◆ 3/3"],
     secretWingStatusLabel: "2046؟",
     secretWingEnteredToast: "جارٍ فتح بوابة الرواق الأسود · الأرشيف 2046-B…",
+    copilotButton: "الدليل الذكي",
   },
 };
 
