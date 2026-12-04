@@ -307,6 +307,13 @@ export interface MuseumStageController {
   focus: (index: number) => Promise<void>;
   setInset: (ratio: number) => void;
   setReducedMotion: (enabled: boolean) => void;
+  setFreeWalk: (enabled: boolean) => void;
+  setFreeInput: (input: {
+    forward?: number;
+    strafe?: number;
+    turn?: number;
+    sprint?: boolean;
+  }) => void;
   release: () => Promise<void>;
   plan: () => MuseumPlanData;
   position: () => number;

@@ -3283,6 +3283,51 @@ export function createWebGLMuseum(
   let pendingResolve: (() => void) | null = null;
 
   const cam: CameraPose = { x: 0, y: EYE_Y, z: 11, yaw: 0, pitch: 0 };
+  let freeWalk = false;
+  let freeX = 0;
+  let freeZ = 11;
+  let freeYaw = 0;
+  let freePitch = 0.035;
+  let freeVx = 0;
+  let freeVz = 0;
+  let freeBob = 0;
+  let freeFwd = 0;
+  let freeStrafe = 0;
+  let freeTurn = 0;
+  let freeSprint = false;
+
+  const sampleSdf = (px: number, pz: number): number => {
+    const fx = ((px + 14) / 28) * 168 - 0.5;
+    const fz = ((pz + 108) / 124) * 744 - 0.5;
+    const ix = clamp(Math.round(fx), 0, 167);
+    const iz = clamp(Math.round(fz), 0, 743);
+    return sdfData[iz * 168 + ix] ?? 0;
+  };
+
+  const nearestRouteS = (px: number, pz: number): number => {
+    let bestD2 = 1e9;
+    let bestS = currS;
+    for (let i = 0; i < route.length; i += 2) {
+      const pt = route[i];
+      const d2 = (pt.x - px) ** 2 + (pt.z - pz) ** 2;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        bestS = pt.s;
+      }
+    }
+    return clamp(bestS, 0, maxS);
+  };
+
+  const syncFreeToS = (s: number) => {
+    const targetPt = sampleRoute(clamp(s, 0, maxS));
+    freeX = targetPt.x;
+    freeZ = targetPt.z;
+    freeYaw = targetPt.yaw;
+    freePitch = 0.035;
+    freeVx = 0;
+    freeVz = 0;
+    currS = midS = targetS = clamp(s, 0, maxS);
+  };
   let vpMat = new Float32Array(16);
   let fov = 1.05;
   let aspect = 1;
@@ -3685,7 +3730,56 @@ export function createWebGLMuseum(
     }
 
     if (now > forcedDoorUntil) forcedDoor = -1;
-    const goalPoseZ = sampleRoute(clamp(targetS, 0, maxS)).z;
+    let bobOffset = 0;
+    if (freeWalk && focusedIdx < 0) {
+      if (fadeK < 1) {
+        fadeK = 1;
+        dirty = true;
+      }
+      if (freeTurn !== 0) {
+        freeYaw += freeTurn * 2.1 * dt;
+        dirty = true;
+      }
+      const mag = Math.hypot(freeFwd, freeStrafe);
+      const nf = mag > 1 ? freeFwd / mag : freeFwd;
+      const ns = mag > 1 ? freeStrafe / mag : freeStrafe;
+      const speed = freeSprint ? 7.6 : 4.8;
+      const fx = Math.sin(freeYaw);
+      const fz = -Math.cos(freeYaw);
+      const rx = Math.cos(freeYaw);
+      const rz = Math.sin(freeYaw);
+      const targetVx = (fx * nf + rx * ns) * speed;
+      const targetVz = (fz * nf + rz * ns) * speed;
+      const damp = reducedMotion ? 1 : 1 - Math.exp(-dt * 11);
+      freeVx += (targetVx - freeVx) * damp;
+      freeVz += (targetVz - freeVz) * damp;
+
+      if (Math.hypot(freeVx, freeVz) > 0.015) {
+        const minClear = 0.56;
+        const candX = clamp(freeX + freeVx * dt, -12.6, 12.6);
+        const candZ = clamp(freeZ + freeVz * dt, -103.4, 11.2);
+        if (sampleSdf(candX, candZ) >= minClear) {
+          freeX = candX;
+          freeZ = candZ;
+        } else {
+          if (sampleSdf(candX, freeZ) >= minClear) freeX = candX;
+          else freeVx = 0;
+          if (sampleSdf(freeX, candZ) >= minClear) freeZ = candZ;
+          else freeVz = 0;
+        }
+        currS = midS = targetS = nearestRouteS(freeX, freeZ);
+        if (!reducedMotion) {
+          freeBob += Math.hypot(freeVx, freeVz) * dt * 2.1;
+          bobOffset = Math.sin(freeBob) * 0.022;
+        }
+        dirty = true;
+      } else {
+        freeVx = 0;
+        freeVz = 0;
+      }
+    }
+
+    const goalPoseZ = freeWalk ? freeZ : sampleRoute(clamp(targetS, 0, maxS)).z;
     let doorsMoving = false;
     doorZs.forEach((zd, idx) => {
       const nearCam = Math.abs(cam.z - zd) < 8.0;
@@ -3705,13 +3799,19 @@ export function createWebGLMuseum(
       }
     });
 
-    const settled =
-      !doorsMoving &&
-      Math.abs(targetS - currS) < 8e-4 &&
-      Math.abs(ptrX - smoothPtrX) < 0.001 &&
-      Math.abs(ptrY - smoothPtrY) < 0.001 &&
-      Math.abs(goalYaw - lookYaw) < 0.001 &&
-      Math.abs(goalPitch - lookPitch) < 0.001;
+    const settled = freeWalk
+      ? !doorsMoving &&
+        Math.abs(freeVx) < 0.01 &&
+        Math.abs(freeVz) < 0.01 &&
+        freeTurn === 0 &&
+        freeFwd === 0 &&
+        freeStrafe === 0
+      : !doorsMoving &&
+        Math.abs(targetS - currS) < 8e-4 &&
+        Math.abs(ptrX - smoothPtrX) < 0.001 &&
+        Math.abs(ptrY - smoothPtrY) < 0.001 &&
+        Math.abs(goalYaw - lookYaw) < 0.001 &&
+        Math.abs(goalPitch - lookPitch) < 0.001;
 
     const ambientDue =
       !reducedMotion && resScale > 0.55 && now - lastAmbientDraw > 85;
@@ -3726,13 +3826,21 @@ export function createWebGLMuseum(
     fov = aspect < 0.6 ? 1.44 : aspect < 0.8 ? 1.32 : aspect < 1.2 ? 1.16 : 1.04;
 
     const sp = sampleRoute(clamp(currS, 0, maxS));
-    const walkPose: CameraPose = {
-      x: sp.x,
-      y: EYE_Y,
-      z: sp.z,
-      yaw: sp.yaw - smoothPtrX * 0.13 + lookYaw,
-      pitch: 0.035 + smoothPtrY * 0.05 + lookPitch,
-    };
+    const walkPose: CameraPose = freeWalk
+      ? {
+          x: freeX,
+          y: EYE_Y + bobOffset,
+          z: freeZ,
+          yaw: freeYaw,
+          pitch: freePitch,
+        }
+      : {
+          x: sp.x,
+          y: EYE_Y,
+          z: sp.z,
+          yaw: sp.yaw - smoothPtrX * 0.13 + lookYaw,
+          pitch: 0.035 + smoothPtrY * 0.05 + lookPitch,
+        };
 
     if (focusedIdx >= 0 && releaseFrom) {
       const w = 1 - blendK;
@@ -3758,15 +3866,26 @@ export function createWebGLMuseum(
     vpMat = buildVP();
 
     let nextActive = -2;
-    let bestDist = 2.4;
-    if (currS < 1.1) {
-      nextActive = -1;
-    } else {
+    if (freeWalk) {
+      let bestDist = 4.6;
       for (const w of works) {
-        const d = Math.abs(currS - w.s);
+        const d = Math.hypot(freeX - w.obj[0], freeZ - w.obj[2]);
         if (d < bestDist) {
           bestDist = d;
           nextActive = w.i;
+        }
+      }
+    } else {
+      let bestDist = 2.4;
+      if (currS < 1.1) {
+        nextActive = -1;
+      } else {
+        for (const w of works) {
+          const d = Math.abs(currS - w.s);
+          if (d < bestDist) {
+            bestDist = d;
+            nextActive = w.i;
+          }
         }
       }
     }
@@ -3786,7 +3905,12 @@ export function createWebGLMuseum(
       activeRoom = nextRoom;
       options.onRoomChange?.(nextRoom);
     }
-    options.onMove?.(clamp(currS / maxS, 0, 1), sp.x, sp.z, cam.yaw);
+    options.onMove?.(
+      clamp(currS / maxS, 0, 1),
+      freeWalk ? freeX : sp.x,
+      freeWalk ? freeZ : sp.z,
+      cam.yaw,
+    );
 
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -3996,6 +4120,11 @@ export function createWebGLMuseum(
   const walkToS = (s: number) => {
     flingVel = 0;
     allowFastStep = false;
+    if (freeWalk) {
+      syncFreeToS(s);
+      dirty = true;
+      return;
+    }
     targetS = clamp(s, 0, maxS);
     goalYaw = 0;
     goalPitch = 0;
@@ -4096,14 +4225,23 @@ export function createWebGLMuseum(
     },
     look(dyaw: number, dpitch: number) {
       if (focusedIdx < 0) {
-        goalYaw = clamp(goalYaw + dyaw, -1.25, 1.25);
-        goalPitch = clamp(goalPitch + dpitch, -0.32, 0.32);
+        if (freeWalk) {
+          freeYaw += dyaw;
+          freePitch = clamp(freePitch + dpitch, -0.52, 0.52);
+        } else {
+          goalYaw = clamp(goalYaw + dyaw, -1.25, 1.25);
+          goalPitch = clamp(goalPitch + dpitch, -0.32, 0.32);
+        }
         dirty = true;
       }
     },
     jump(s: number) {
       flingVel = 0;
-      targetS = midS = currS = clamp(s, 0, maxS);
+      if (freeWalk) {
+        syncFreeToS(s);
+      } else {
+        targetS = midS = currS = clamp(s, 0, maxS);
+      }
       fadeK = 1;
       dirty = true;
     },
@@ -4138,11 +4276,15 @@ export function createWebGLMuseum(
     jumpWork(index: number) {
       if (works[index]) {
         flingVel = 0;
-        targetS = midS = currS = works[index].s;
-        goalYaw = 0;
-        goalPitch = 0;
-        lookYaw = 0;
-        lookPitch = 0;
+        if (freeWalk) {
+          syncFreeToS(works[index].s);
+        } else {
+          targetS = midS = currS = works[index].s;
+          goalYaw = 0;
+          goalPitch = 0;
+          lookYaw = 0;
+          lookPitch = 0;
+        }
         dirty = true;
       }
     },
@@ -4245,6 +4387,51 @@ export function createWebGLMuseum(
         ptrX = ptrY = smoothPtrX = smoothPtrY = 0;
       }
       dirty = true;
+    },
+    setFreeWalk(enabled: boolean) {
+      if (freeWalk === enabled) return;
+      freeWalk = enabled;
+      freeVx = 0;
+      freeVz = 0;
+      freeFwd = 0;
+      freeStrafe = 0;
+      freeTurn = 0;
+      freeSprint = false;
+      flingVel = 0;
+      if (enabled) {
+        const startS = Math.max(currS, 1.8);
+        if (currS < 1.8) {
+          syncFreeToS(startS);
+        } else {
+          freeX = cam.x;
+          freeZ = cam.z;
+          freeYaw = cam.yaw;
+          freePitch = cam.pitch;
+        }
+        fadeK = 1;
+      } else {
+        const s = nearestRouteS(freeX, freeZ);
+        const sp = sampleRoute(s);
+        currS = midS = targetS = s;
+        let dYaw = freeYaw - sp.yaw;
+        while (dYaw > Math.PI) dYaw -= TAU;
+        while (dYaw < -Math.PI) dYaw += TAU;
+        lookYaw = goalYaw = clamp(dYaw, -1.25, 1.25);
+        lookPitch = goalPitch = clamp(freePitch - 0.035, -0.32, 0.32);
+      }
+      dirty = true;
+    },
+    setFreeInput(input: {
+      forward?: number;
+      strafe?: number;
+      turn?: number;
+      sprint?: boolean;
+    }) {
+      if (input.forward !== undefined) freeFwd = clamp(input.forward, -1, 1);
+      if (input.strafe !== undefined) freeStrafe = clamp(input.strafe, -1, 1);
+      if (input.turn !== undefined) freeTurn = clamp(input.turn, -1, 1);
+      if (input.sprint !== undefined) freeSprint = Boolean(input.sprint);
+      if (freeFwd || freeStrafe || freeTurn) dirty = true;
     },
     release() {
       return new Promise<void>((resolve) => {

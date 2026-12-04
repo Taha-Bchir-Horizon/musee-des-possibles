@@ -13,7 +13,8 @@ export type AgentAction =
       label: string;
     }
   | { type: "toggle-lite"; lite: boolean; label: string }
-  | { type: "toggle-audio"; label: string };
+  | { type: "toggle-audio"; label: string }
+  | { type: "toggle-freewalk"; enabled: boolean; label: string };
 
 export interface AgentSource {
   id: string;
@@ -316,7 +317,36 @@ export function askStaticMuseumAgent({
     };
   }
 
-  // 2. App Controls & Features (Tour, Accessibility, 2D/3D, Audio, Contribute, About)
+  // 2. App Controls & Features (Free-Walk Game Mode, Tour, Accessibility, 2D/3D, Audio, Contribute, About)
+  if (
+    /\b(free[- ]?walk|free[- ]?roam|game mode|mode jeu|marcher librement|arrow keys|fleches|wasd|zqsd|walk around)\b/i.test(
+      norm,
+    ) ||
+    /تجول حر|وضع اللعب|مشي حر|أسهم/.test(clean)
+  ) {
+    return {
+      answer:
+        language === "fr"
+          ? "En Mode Jeu (Exploration libre), déplacez-vous librement partout dans les 4 salles avec ↑↓←→ ou ZQSD/WASD (Shift pour courir) et glissez la souris pour regarder à 360° !"
+          : language === "ar"
+            ? "في وضع التجول الحر (اللعب)، تحرك بحرية في جميع القاعات الأربع باستخدام الأسهم أو WASD (مع Shift للجري) واسحب الشاشة للالتفات بزاوية 360°!"
+            : "In Free-Walk / Game Mode you roam anywhere inside all 4 halls with full wall-sliding physics using Arrow Keys or WASD/ZQSD (Shift to sprint) and drag to look 360°!",
+      actions: [
+        {
+          type: "toggle-freewalk",
+          enabled: true,
+          label:
+            language === "fr"
+              ? "Activer Mode Jeu"
+              : language === "ar"
+                ? "بدء التجول الحر"
+                : "Enter Free-Walk Mode",
+        },
+      ],
+      sources: [],
+    };
+  }
+
   if (
     /\b(guided tour|auto[- ]?tour|visite guidee|demarrer la visite|start tour|automatic tour|parcours auto)\b/i.test(
       norm,

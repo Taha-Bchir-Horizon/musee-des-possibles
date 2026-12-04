@@ -19,6 +19,7 @@ import {
   DoorOpen,
   Eye,
   EyeOff,
+  Gamepad2,
   Headphones,
   History,
   KeyRound,
@@ -111,6 +112,10 @@ export function Museum3D({
   const [contributions, setContributions] = useState<MuseumContributionEntry[]>([]);
   const [vaultEntering, setVaultEntering] = useState(false);
   const [copilotOpen, setCopilotOpen] = useState(false);
+  const [freeWalk, setFreeWalk] = useState(false);
+  const freeWalkRef = useRef(false);
+  freeWalkRef.current = freeWalk;
+  const heldCodesRef = useRef<Set<string>>(new Set());
   const vaultNavTimerRef = useRef<number | null>(null);
 
   const speech = useSpeechGuide();
@@ -578,6 +583,14 @@ export function Museum3D({
         ambientRef.current.toggle();
         return;
       }
+      if (action.type === "toggle-freewalk") {
+        if (prefs.liteMode && !fallbackMode) {
+          updatePrefs({ liteMode: false });
+        }
+        setAutoTour(false);
+        setFreeWalk(action.enabled);
+        return;
+      }
       if (action.type === "go-work") {
         if (fallbackMode || prefs.liteMode) {
           if (worksRef.current[action.workIndex]) openWorkDetail(action.workIndex);
@@ -1016,6 +1029,26 @@ export function Museum3D({
       }
     };
 
+    const syncFreeAxis = () => {
+      if (!freeWalkRef.current) return;
+      const keys = heldCodesRef.current;
+      const forward =
+        (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) -
+        (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0);
+      const strafe =
+        (keys.has("KeyD") ? 1 : 0) - (keys.has("KeyA") ? 1 : 0);
+      const turn =
+        (keys.has("ArrowRight") || keys.has("KeyE") ? 1 : 0) -
+        (keys.has("ArrowLeft") || keys.has("KeyQ") ? 1 : 0);
+      const sprint = keys.has("ShiftLeft") || keys.has("ShiftRight");
+      ctrl.setFreeInput({ forward, strafe, turn, sprint });
+    };
+
+    const clearHeldMovement = () => {
+      heldCodesRef.current.clear();
+      ctrl.setFreeInput({ forward: 0, strafe: 0, turn: 0, sprint: false });
+    };
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && e.key.toLowerCase() === "a") {
         e.preventDefault();
@@ -1048,6 +1081,42 @@ export function Museum3D({
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+
+      if (key === "g" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        setAutoTour(false);
+        setFreeWalk((prev) => !prev);
+        return;
+      }
+
+      if (freeWalkRef.current) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          clearHeldMovement();
+          setFreeWalk(false);
+          return;
+        }
+        if (
+          e.code === "KeyW" ||
+          e.code === "KeyS" ||
+          e.code === "KeyA" ||
+          e.code === "KeyD" ||
+          e.code === "KeyQ" ||
+          e.code === "KeyE" ||
+          e.code === "ArrowUp" ||
+          e.code === "ArrowDown" ||
+          e.code === "ArrowLeft" ||
+          e.code === "ArrowRight" ||
+          e.code === "ShiftLeft" ||
+          e.code === "ShiftRight"
+        ) {
+          e.preventDefault();
+          heldCodesRef.current.add(e.code);
+          syncFreeAxis();
+          return;
+        }
+      }
+
       const walkSteps: Record<string, number> = {
         ArrowDown: -1.6,
         ArrowUp: 1.6,
@@ -1100,6 +1169,13 @@ export function Museum3D({
       }
     };
 
+    const onKeyUp = (e: KeyboardEvent) => {
+      if (heldCodesRef.current.has(e.code)) {
+        heldCodesRef.current.delete(e.code);
+        syncFreeAxis();
+      }
+    };
+
     stage.addEventListener("wheel", onWheel, { passive: false });
     stage.addEventListener("touchstart", onTouchStart, { passive: true });
     stage.addEventListener("touchmove", onTouchMove, { passive: false });
@@ -1110,6 +1186,8 @@ export function Museum3D({
     stage.addEventListener("click", onCanvasClick);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", clearHeldMovement);
 
     return () => {
       stage.removeEventListener("wheel", onWheel);
@@ -1122,6 +1200,8 @@ export function Museum3D({
       stage.removeEventListener("click", onCanvasClick);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", clearHeldMovement);
       ctrl.destroy();
       controllerRef.current = null;
     };
@@ -1262,7 +1342,30 @@ export function Museum3D({
   const currentWork = works[cardWork];
   const openWorkItem = openWork >= 0 ? works[openWork] : null;
   const showCard = Boolean(currentWork) && activeWork >= 0 && !drawerOpen;
-  const showIntro = activeWork === -1 && !drawerOpen;
+  const showIntro = activeWork === -1 && !drawerOpen && !freeWalk;
+
+  useEffect(() => {
+    const ctrl = controllerRef.current;
+    if (!ctrl) return;
+    const active = freeWalk && !prefs.liteMode;
+    ctrl.setFreeWalk(active);
+    if (!active) {
+      heldCodesRef.current.clear();
+      ctrl.setFreeInput({ forward: 0, strafe: 0, turn: 0, sprint: false });
+    }
+  }, [freeWalk, prefs.liteMode]);
+
+  useEffect(() => {
+    if (drawerOpen || copilotOpen) {
+      heldCodesRef.current.clear();
+      controllerRef.current?.setFreeInput({
+        forward: 0,
+        strafe: 0,
+        turn: 0,
+        sprint: false,
+      });
+    }
+  }, [drawerOpen, copilotOpen]);
 
   const buildWorkSpeechText = useCallback(
     (w: (typeof works)[number]) => {
@@ -2238,6 +2341,85 @@ export function Museum3D({
             );
           })}
         </main>
+        {freeWalk && !drawerOpen && !copilotOpen && (
+          <>
+            <div
+              className={styles.gameHud}
+              role="status"
+              style={{
+                background: surfaceBg,
+                color: prefs.highContrast ? "#FFFFFF" : colors.ink,
+              }}
+            >
+              <Gamepad2 size={15} strokeWidth={1.9} aria-hidden="true" />
+              <span className={styles.gameHintText}>{a11y.freeWalkHint}</span>
+              <button
+                type="button"
+                className={styles.gameExitBtn}
+                onClick={() => setFreeWalk(false)}
+              >
+                {a11y.freeWalkStop}
+              </button>
+            </div>
+
+            <div
+              className={styles.touchPad}
+              style={{
+                background: surfaceBg,
+                color: prefs.highContrast ? "#FFFFFF" : colors.ink,
+              }}
+              aria-label={a11y.freeWalkStart}
+            >
+              <span aria-hidden="true" />
+              <button
+                type="button"
+                className={styles.padBtn}
+                aria-label="Walk forward"
+                onPointerDown={() => controllerRef.current?.setFreeInput({ forward: 1 })}
+                onPointerUp={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+                onPointerCancel={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+                onPointerLeave={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+              >
+                ▲
+              </button>
+              <span aria-hidden="true" />
+              <button
+                type="button"
+                className={styles.padBtn}
+                aria-label="Turn left"
+                onPointerDown={() => controllerRef.current?.setFreeInput({ turn: -1 })}
+                onPointerUp={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+                onPointerCancel={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+                onPointerLeave={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+              >
+                ◄
+              </button>
+              <button
+                type="button"
+                className={styles.padBtn}
+                aria-label="Walk backward"
+                onPointerDown={() => controllerRef.current?.setFreeInput({ forward: -1 })}
+                onPointerUp={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+                onPointerCancel={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+                onPointerLeave={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+              >
+                ▼
+              </button>
+              <button
+                type="button"
+                className={styles.padBtn}
+                aria-label="Turn right"
+                onPointerDown={() => controllerRef.current?.setFreeInput({ turn: 1 })}
+                onPointerUp={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+                onPointerCancel={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+                onPointerLeave={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+              >
+                ►
+              </button>
+            </div>
+          </>
+        )}
+
         {captionLayer}
         {drawerLayer}
         <MuseumCopilot
@@ -2688,21 +2870,22 @@ export function Museum3D({
           >
             <button
               type="button"
-              className={styles.dockBtn}
+              className={`${styles.dockBtn} ${styles.dockIconBtn}`}
               aria-label={a11y.prevRoom}
+              title={labels.previous}
               onClick={() => {
                 setAutoTour(false);
                 controllerRef.current?.stepWork(-1);
               }}
             >
-              <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>{labels.previous}</span>
+              <ChevronLeft size={16} strokeWidth={1.85} aria-hidden="true" />
             </button>
             <button
               type="button"
               className={styles.dockBtn}
               aria-pressed={autoTour}
               onClick={() => {
+                setFreeWalk(false);
                 setAutoTour((prev) => {
                   const next = !prev;
                   if (next && activeWork < 0 && works.length) {
@@ -2715,11 +2898,25 @@ export function Museum3D({
               }}
             >
               {autoTour ? (
-                <Pause size={15} strokeWidth={1.75} aria-hidden="true" />
+                <Pause size={14} strokeWidth={1.85} aria-hidden="true" />
               ) : (
-                <Play size={15} strokeWidth={1.75} aria-hidden="true" />
+                <Play size={14} strokeWidth={1.85} aria-hidden="true" />
               )}
               <span>{autoTour ? a11y.autoTourStop : a11y.autoTourStart}</span>
+            </button>
+            <button
+              type="button"
+              className={styles.dockBtn}
+              aria-pressed={freeWalk}
+              title={a11y.freeWalkHint}
+              onClick={() => {
+                ambient.playSelectCue();
+                setAutoTour(false);
+                setFreeWalk((prev) => !prev);
+              }}
+            >
+              <Gamepad2 size={14} strokeWidth={1.85} aria-hidden="true" />
+              <span>{freeWalk ? a11y.freeWalkStop : a11y.freeWalkStart}</span>
             </button>
             <button
               type="button"
@@ -2734,53 +2931,57 @@ export function Museum3D({
               }}
             >
               {dockSpeaking ? (
-                <VolumeX size={16} strokeWidth={1.75} aria-hidden="true" />
+                <VolumeX size={15} strokeWidth={1.85} aria-hidden="true" />
               ) : (
-                <Volume2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                <Volume2 size={15} strokeWidth={1.85} aria-hidden="true" />
               )}
               <span>{dockSpeaking ? a11y.stopListening : a11y.listen}</span>
             </button>
             <button
               type="button"
-              className={styles.dockBtn}
+              className={`${styles.dockBtn} ${styles.dockIconBtn}`}
               aria-label={a11y.nextRoom}
+              title={labels.next}
               onClick={() => {
                 setAutoTour(false);
                 controllerRef.current?.stepWork(1);
               }}
             >
-              <span>{labels.next}</span>
-              <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
+              <ChevronRight size={16} strokeWidth={1.85} aria-hidden="true" />
             </button>
+
+            <span className={styles.dockDivider} aria-hidden="true" />
+
             <button
               type="button"
-              className={styles.dockBtn}
+              className={`${styles.dockBtn} ${styles.dockIconBtn}`}
+              aria-label={a11y.switchTo2D}
+              title={a11y.switchTo2D}
               onClick={() => updatePrefs({ liteMode: true })}
             >
-              <Monitor size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>{a11y.switchTo2D}</span>
+              <Monitor size={15} strokeWidth={1.85} aria-hidden="true" />
             </button>
             {ambient.supported && (
               <button
                 type="button"
-                className={styles.dockBtn}
+                className={`${styles.dockBtn} ${styles.dockIconBtn}`}
                 aria-pressed={ambient.enabled}
                 aria-label={ambient.enabled ? a11y.ambientSoundOn : a11y.ambientSoundOff}
-                title={`${ambient.currentTrack.title} · ${ambient.currentTrack.artist} (${ambient.currentTrack.license})`}
+                title={`${ambient.enabled ? a11y.ambientSoundOn : a11y.ambientSoundOff} · ${ambient.currentTrack.title}`}
                 onClick={() => ambient.toggle()}
               >
-                <Headphones size={15} strokeWidth={1.75} aria-hidden="true" />
-                <span>{ambient.enabled ? a11y.ambientSoundOn : a11y.ambientSoundOff}</span>
+                <Headphones size={15} strokeWidth={1.85} aria-hidden="true" />
               </button>
             )}
             <button
               type="button"
-              className={`${styles.dockBtn} ${styles.shortcutsBtn}`}
+              className={`${styles.dockBtn} ${styles.dockIconBtn} ${styles.shortcutsBtn}`}
               aria-expanded={showShortcuts}
+              aria-label={a11y.shortcutsButton}
+              title={a11y.shortcutsButton}
               onClick={() => setShowShortcuts((prev) => !prev)}
             >
-              <Keyboard size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>{a11y.shortcutsButton}</span>
+              <Keyboard size={15} strokeWidth={1.85} aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -2792,7 +2993,7 @@ export function Museum3D({
                 setCopilotOpen(true);
               }}
             >
-              <Bot size={15} strokeWidth={1.75} aria-hidden="true" />
+              <Bot size={15} strokeWidth={1.85} aria-hidden="true" />
               <span>{a11y.copilotButton}</span>
             </button>
           </div>
@@ -2872,6 +3073,85 @@ export function Museum3D({
               </dl>
             </div>
           </div>
+        )}
+
+        {freeWalk && !drawerOpen && !copilotOpen && (
+          <>
+            <div
+              className={styles.gameHud}
+              role="status"
+              style={{
+                background: surfaceBg,
+                color: prefs.highContrast ? "#FFFFFF" : colors.ink,
+              }}
+            >
+              <Gamepad2 size={15} strokeWidth={1.9} aria-hidden="true" />
+              <span className={styles.gameHintText}>{a11y.freeWalkHint}</span>
+              <button
+                type="button"
+                className={styles.gameExitBtn}
+                onClick={() => setFreeWalk(false)}
+              >
+                {a11y.freeWalkStop}
+              </button>
+            </div>
+
+            <div
+              className={styles.touchPad}
+              style={{
+                background: surfaceBg,
+                color: prefs.highContrast ? "#FFFFFF" : colors.ink,
+              }}
+              aria-label={a11y.freeWalkStart}
+            >
+              <span aria-hidden="true" />
+              <button
+                type="button"
+                className={styles.padBtn}
+                aria-label="Walk forward"
+                onPointerDown={() => controllerRef.current?.setFreeInput({ forward: 1 })}
+                onPointerUp={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+                onPointerCancel={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+                onPointerLeave={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+              >
+                ▲
+              </button>
+              <span aria-hidden="true" />
+              <button
+                type="button"
+                className={styles.padBtn}
+                aria-label="Turn left"
+                onPointerDown={() => controllerRef.current?.setFreeInput({ turn: -1 })}
+                onPointerUp={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+                onPointerCancel={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+                onPointerLeave={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+              >
+                ◄
+              </button>
+              <button
+                type="button"
+                className={styles.padBtn}
+                aria-label="Walk backward"
+                onPointerDown={() => controllerRef.current?.setFreeInput({ forward: -1 })}
+                onPointerUp={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+                onPointerCancel={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+                onPointerLeave={() => controllerRef.current?.setFreeInput({ forward: 0 })}
+              >
+                ▼
+              </button>
+              <button
+                type="button"
+                className={styles.padBtn}
+                aria-label="Turn right"
+                onPointerDown={() => controllerRef.current?.setFreeInput({ turn: 1 })}
+                onPointerUp={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+                onPointerCancel={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+                onPointerLeave={() => controllerRef.current?.setFreeInput({ turn: 0 })}
+              >
+                ►
+              </button>
+            </div>
+          </>
         )}
 
         {captionLayer}

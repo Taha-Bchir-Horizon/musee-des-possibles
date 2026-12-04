@@ -74,6 +74,9 @@ export interface A11yUiStrings {
   secretWingStatusLabel: string;
   secretWingEnteredToast: string;
   copilotButton: string;
+  freeWalkStart: string;
+  freeWalkStop: string;
+  freeWalkHint: string;
 }
 
 export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
@@ -176,6 +179,9 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     secretWingStatusLabel: "2046?",
     secretWingEnteredToast: "Ouverture du Salon Noir · Réserve 2046-B…",
     copilotButton: "Guide IA",
+    freeWalkStart: "Mode Jeu",
+    freeWalkStop: "Quitter Jeu",
+    freeWalkHint: "↑↓←→ / ZQSD · Shift courir · Glisser pour pivoter",
   },
   en: {
     skipToContent: "Skip to museum content",
@@ -276,6 +282,9 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     secretWingStatusLabel: "2046?",
     secretWingEnteredToast: "Decrypting Salon Noir Airlock · Archive 2046-B…",
     copilotButton: "AI Guide",
+    freeWalkStart: "Free Walk",
+    freeWalkStop: "Exit Game",
+    freeWalkHint: "↑↓←→ / WASD · Shift sprint · Drag to look",
   },
   ar: {
     skipToContent: "الانتقال مباشرة إلى محتوى المتحف",
@@ -376,6 +385,9 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     secretWingStatusLabel: "2046؟",
     secretWingEnteredToast: "جارٍ فتح بوابة الرواق الأسود · الأرشيف 2046-B…",
     copilotButton: "الدليل الذكي",
+    freeWalkStart: "تجول حر",
+    freeWalkStop: "إنهاء اللعب",
+    freeWalkHint: "↑↓←→ / WASD · Shift للجري · اسحب للنظر",
   },
 };
 
