@@ -160,7 +160,7 @@ export function createWebGLMuseum(
   options: WebGLMuseumOptions,
 ): MuseumStageController | null {
   const gl = canvas.getContext("webgl2", {
-    antialias: true,
+    antialias: !matchMedia?.("(pointer: coarse)").matches,
     alpha: false,
     powerPreference: "high-performance",
   });
@@ -379,11 +379,7 @@ export function createWebGLMuseum(
     // Vintage mechanical keyboard tray
     [-5.98, -5.66, 0.76, 1.48, 0.86, 0.92, MAT.PLINTH],
   );
-  // Central Vintage Brass/Wooden Monument on Epoch I plinth (0.5, -9.5)
-  allBoxes.push(
-    [-0.1, 1.1, -10.1, -8.9, 0.52, 0.92, MAT.WOOD],
-    [0.2, 0.8, -9.8, -9.2, 0.92, 1.36, MAT.BRONZE],
-  );
+  // Epoch I central bronze/marble monument is sculpted parametrically on plinths[0] (0.5, -9.5)
 
   // =========================================================================
   // EPOCH II (2016 — 2026) EXCLUSIVE ASSETS: Cloud Data Racks & Telemetry Hub
@@ -398,7 +394,7 @@ export function createWebGLMuseum(
   // Twin Cloud Server Cabinets with LED telemetry blades
   for (const [rx, rz] of [
     [6.15, -23.2],
-    [-6.15, -41.0],
+    [-6.2, -43.2],
   ] as const) {
     allBoxes.push(
       [rx - 0.65, rx + 0.65, rz - 0.55, rz + 0.55, 0, 2.75, MAT.TECH],
@@ -417,13 +413,7 @@ export function createWebGLMuseum(
       ]);
     }
   }
-  // Central Cloud Core Tower on Epoch II plinth (0, -32)
-  allBoxes.push(
-    [-0.75, 0.75, -32.75, -31.25, 0.46, 2.55, MAT.TECH],
-    [-0.82, 0.82, -32.82, -31.18, 1.15, 1.24, MAT.EMIT],
-    [-0.82, 0.82, -32.82, -31.18, 1.92, 2.01, MAT.EMIT],
-    [-0.45, 0.45, -32.45, -31.55, 2.55, 3.35, MAT.PORTAL],
-  );
+  // Epoch II central Neural Cloud Spire is sculpted parametrically on plinths[1] (0, -32)
 
   // =========================================================================
   // EPOCH III (2026 — 2036) EXCLUSIVE ASSETS: Bio-Timber Louvers & Solar Totems
@@ -432,31 +422,23 @@ export function createWebGLMuseum(
   for (const zb of [-51.0, -54.5, -58.0, -62.0, -65.5, -69.0]) {
     allBoxes.push([-6.5, 6.5, zb - 0.11, zb + 0.11, 6.76, 7.12, MAT.WOOD]);
   }
-  // Tiered Living Botanical Canopy Rings & Terraces at (0, -60)
-  allBoxes.push(
-    [-1.4, 1.4, -61.4, -58.6, 0.48, 0.72, MAT.WOOD],
-    [-1.05, 1.05, -61.05, -58.95, 0.72, 0.94, MAT.EMIT],
-    [-0.7, 0.7, -60.7, -59.3, 2.35, 2.58, MAT.WOOD],
-    [-1.15, 1.15, -61.15, -58.85, 3.25, 3.45, MAT.SCULPT],
-  );
-  // Solar Micro-Grid Totem & Organic Bench
+  // Epoch III Tiered Lotus Basin & Living Canopy is sculpted parametrically on plinths[2] (0, -60)
+  // Solar Micro-Grid Totem (left spacious bay away from Exhibit 07 sightline) & Organic Bench
   allBoxes.push(
     [-5.8, -4.4, -65.4, -64.4, 0, 0.44, MAT.WOOD],
-    [5.85, 6.15, -53.2, -52.8, 0, 2.4, MAT.WOOD],
-    [5.25, 6.75, -53.55, -52.45, 2.38, 2.52, MAT.TECH],
-    [5.35, 6.65, -53.45, -52.55, 2.52, 2.58, MAT.EMIT],
+    [-7.65, -7.25, -51.65, -51.25, 0, 2.4, MAT.WOOD],
+    [-8.15, -6.75, -52.0, -50.9, 2.38, 2.52, MAT.TECH],
+    [-8.05, -6.85, -51.9, -51.0, 2.52, 2.58, MAT.EMIT],
   );
 
   // =========================================================================
   // EPOCH IV (2036 — 2046) EXCLUSIVE ASSETS: Robotic Sentinels, Telemetry Rails & Aerospace Ribs
   // =========================================================================
-  // Futuristic aerospace hull ribs + overhead energy trims
+  // Overhead futuristic aerospace hull ribs + glowing energy strips (unobstructed side aisles)
   for (const zf of [-79.5, -85.5, -91.5, -97.5]) {
     allBoxes.push(
-      [-7.8, -5.2, zf - 0.16, zf + 0.16, 0, 6.8, MAT.TECH],
-      [5.2, 7.8, zf - 0.16, zf + 0.16, 0, 6.8, MAT.TECH],
-      [-7.8, 7.8, zf - 0.14, zf + 0.14, 6.75, 7.18, MAT.TECH],
-      [-5.6, 5.6, zf - 0.05, zf + 0.05, 6.71, 6.77, MAT.EMIT],
+      [-8.6, 8.6, zf - 0.14, zf + 0.14, 6.75, 7.18, MAT.TECH],
+      [-6.2, 6.2, zf - 0.05, zf + 0.05, 6.71, 6.77, MAT.EMIT],
     );
   }
   // Glowing floor quantum waveguide conduits leading toward the 2046 finale mural
@@ -467,35 +449,7 @@ export function createWebGLMuseum(
     [-1.9, 1.9, -96.5, -95.7, 0.34, 0.48, MAT.TECH],
     [-1.75, 1.75, -96.42, -95.78, 0.28, 0.34, MAT.EMIT],
   );
-  // 4 Articulated Robotic Sentinel Sculptures framing entry & 2046 mural
-  for (const [sx, sz] of [
-    [-4.9, -78.5],
-    [4.9, -78.5],
-    [-5.3, -96.5],
-    [5.3, -96.5],
-  ] as const) {
-    allBoxes.push(
-      // Chamfered titanium pedestal
-      [sx - 0.68, sx + 0.68, sz - 0.68, sz + 0.68, 0, 0.36, MAT.TECH],
-      [sx - 0.72, sx + 0.72, sz - 0.72, sz + 0.72, 0.36, 0.42, MAT.EMIT],
-      // Twin robotic leg struts
-      [sx - 0.34, sx - 0.12, sz - 0.14, sz + 0.14, 0.42, 1.55, MAT.TECH],
-      [sx + 0.12, sx + 0.34, sz - 0.14, sz + 0.14, 0.42, 1.55, MAT.TECH],
-      // Articulated hip & waist core
-      [sx - 0.38, sx + 0.38, sz - 0.22, sz + 0.22, 1.55, 1.85, MAT.PORTAL],
-      // Sculpted torso armor + glowing chest reactor core
-      [sx - 0.56, sx + 0.56, sz - 0.28, sz + 0.28, 1.85, 2.75, MAT.TECH],
-      [sx - 0.16, sx + 0.16, sz - 0.31, sz + 0.31, 2.20, 2.48, MAT.EMIT],
-      // Shoulder pauldrons & articulated arms
-      [sx - 0.82, sx - 0.54, sz - 0.22, sz + 0.22, 2.38, 2.82, MAT.SCULPT],
-      [sx + 0.54, sx + 0.82, sz - 0.22, sz + 0.22, 2.38, 2.82, MAT.SCULPT],
-      [sx - 0.76, sx - 0.58, sz - 0.12, sz + 0.12, 1.48, 2.38, MAT.PORTAL],
-      [sx + 0.58, sx + 0.76, sz - 0.12, sz + 0.12, 1.48, 2.38, MAT.PORTAL],
-      // Robotic sensor head + glowing optical visor strip
-      [sx - 0.24, sx + 0.24, sz - 0.22, sz + 0.22, 2.82, 3.28, MAT.SCULPT],
-      [sx - 0.26, sx + 0.26, sz - 0.24, sz + 0.24, 3.04, 3.13, MAT.EMIT],
-    );
-  }
+  // Epoch IV Articulated Humanoid Sentinel Sculptures are sculpted parametrically at [-4.9,-78.5], [4.9,-78.5], [-5.3,-96.5], [5.3,-96.5]
 
   const placeOnWall = (
     side: number,
@@ -869,8 +823,10 @@ export function createWebGLMuseum(
   }
 
   // =========================================================================
-  // PARAMETRIC SCULPTURES EXCLUSIVE TO EACH ÉPOQUE
+  // PARAMETRIC SCULPTING HELPERS & HERO STATUES EXCLUSIVE TO EACH ÉPOQUE
   // =========================================================================
+  type Vec3 = [number, number, number];
+
   const pushTorusRing = (
     cx: number,
     cy: number,
@@ -885,7 +841,7 @@ export function createWebGLMuseum(
     const cxR = Math.cos(rx);
     const sz = Math.sin(rz);
     const czR = Math.cos(rz);
-    const rotPt = (px: number, py: number, pz: number): [number, number, number] => {
+    const rotPt = (px: number, py: number, pz: number): Vec3 => {
       const y1 = py * cxR - pz * sx;
       const z1 = py * sx + pz * cxR;
       const x2 = px * czR - y1 * sz;
@@ -899,8 +855,8 @@ export function createWebGLMuseum(
         const r = majR + minR * Math.cos(b);
         return rotPt(r * Math.cos(a), minR * Math.sin(b), r * Math.sin(a));
       },
-      56,
-      14,
+      36,
+      10,
       mat,
       (u) => {
         const a = u * TAU;
@@ -910,41 +866,245 @@ export function createWebGLMuseum(
     );
   };
 
-  // Epoch I (2006-2016): Vintage Brass Astrolabe / Archival Globe Rings on (0.5, -9.5)
-  pushTorusRing(0.5, 2.35, -9.5, 1.08, 0.08, 0.42, 0.25, MAT.FIN);
-  pushTorusRing(0.5, 2.35, -9.5, 0.78, 0.065, -0.58, 0.75, MAT.WOOD);
-  // Vintage inner brass sphere
-  pushParametric(
-    (u, v) => {
-      const th = v * Math.PI;
-      const ph = u * TAU;
-      const r = 0.34;
+  const pushEllipsoid = (
+    cx: number,
+    cy: number,
+    cz: number,
+    rx: number,
+    ry: number,
+    rz: number,
+    mat: number,
+    rxTilt = 0,
+    rzTilt = 0,
+    ryYaw = 0,
+    nu = 24,
+    nv = 16,
+  ) => {
+    const sx = Math.sin(rxTilt);
+    const cxR = Math.cos(rxTilt);
+    const sz = Math.sin(rzTilt);
+    const czR = Math.cos(rzTilt);
+    const sy = Math.sin(ryYaw);
+    const cyR = Math.cos(ryYaw);
+    const rot = (px: number, py: number, pz: number): Vec3 => {
+      const y1 = py * cxR - pz * sx;
+      const z1 = py * sx + pz * cxR;
+      const x2 = px * czR - y1 * sz;
+      const y2 = px * sz + y1 * czR;
+      return [cx + x2 * cyR + z1 * sy, cy + y2, cz - x2 * sy + z1 * cyR];
+    };
+    pushParametric(
+      (u, v) => {
+        const th = v * Math.PI;
+        const ph = u * TAU;
+        return rot(
+          rx * Math.sin(th) * Math.cos(ph),
+          ry * Math.cos(th),
+          rz * Math.sin(th) * Math.sin(ph),
+        );
+      },
+      nu,
+      nv,
+      mat,
+      () => [cx, cy, cz],
+    );
+  };
+
+  const pushLathe = (
+    cx: number,
+    cz: number,
+    profile: Array<[number, number]>,
+    nu: number,
+    mat: number,
+    sx = 1,
+    sz = 1,
+    fluteAmp = 0,
+    fluteCount = 0,
+    yaw = 0,
+  ) => {
+    const minY = Math.min(...profile.map((p) => p[1]));
+    const maxY = Math.max(...profile.map((p) => p[1]));
+    const spanY = Math.max(0.01, maxY - minY);
+    const cyR = Math.cos(yaw);
+    const syR = Math.sin(yaw);
+    const sampleP = (v: number): [number, number] => {
+      const scaled = v * (profile.length - 1);
+      const idx = Math.min(profile.length - 2, Math.floor(scaled));
+      const f = scaled - idx;
       return [
-        0.5 + r * Math.sin(th) * Math.cos(ph),
-        2.35 + r * Math.cos(th),
-        -9.5 + r * Math.sin(th) * Math.sin(ph),
+        profile[idx][0] + (profile[idx + 1][0] - profile[idx][0]) * f,
+        profile[idx][1] + (profile[idx + 1][1] - profile[idx][1]) * f,
       ];
-    },
-    28,
-    18,
-    MAT.FIN,
-    () => [0.5, 2.35, -9.5],
+    };
+    pushParametric(
+      (u, v) => {
+        const [pr, py] = sampleP(v);
+        const a = u * TAU;
+        const flute = fluteAmp > 0 ? 1 + fluteAmp * Math.cos(a * fluteCount) : 1;
+        const lx = pr * flute * sx * Math.cos(a);
+        const lz = pr * flute * sz * Math.sin(a);
+        return [cx + lx * cyR + lz * syR, py, cz - lx * syR + lz * cyR];
+      },
+      nu,
+      Math.max(8, profile.length * 2),
+      mat,
+      (_u, v) => [cx, minY + (0.1 + 0.8 * v) * spanY, cz],
+      0.002,
+    );
+  };
+
+  const pushCapsuleLimb = (
+    p0: Vec3,
+    p1: Vec3,
+    r0: number,
+    r1: number,
+    mat: number,
+    nu = 16,
+    nv = 8,
+    capEnds = false,
+  ) => {
+    const dx = p1[0] - p0[0];
+    const dy = p1[1] - p0[1];
+    const dz = p1[2] - p0[2];
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const T: Vec3 = [dx / len, dy / len, dz / len];
+    const ref: Vec3 = Math.abs(T[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const b1x = T[1] * ref[2] - T[2] * ref[1];
+    const b1y = T[2] * ref[0] - T[0] * ref[2];
+    const b1z = T[0] * ref[1] - T[1] * ref[0];
+    const b1Len = Math.hypot(b1x, b1y, b1z) || 1;
+    const B1: Vec3 = [b1x / b1Len, b1y / b1Len, b1z / b1Len];
+    const B2: Vec3 = [
+      T[1] * B1[2] - T[2] * B1[1],
+      T[2] * B1[0] - T[0] * B1[2],
+      T[0] * B1[1] - T[1] * B1[0],
+    ];
+    pushParametric(
+      (u, v) => {
+        const a = u * TAU;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        const rad = r0 + (r1 - r0) * v;
+        return [
+          p0[0] + dx * v + rad * (B1[0] * ca + B2[0] * sa),
+          p0[1] + dy * v + rad * (B1[1] * ca + B2[1] * sa),
+          p0[2] + dz * v + rad * (B1[2] * ca + B2[2] * sa),
+        ];
+      },
+      nu,
+      nv,
+      mat,
+      (_u, v) => [p0[0] + dx * v, p0[1] + dy * v, p0[2] + dz * v],
+      0.002,
+    );
+    if (capEnds) {
+      pushEllipsoid(p0[0], p0[1], p0[2], r0, r0, r0, mat, 0, 0, 0, 14, 10);
+      pushEllipsoid(p1[0], p1[1], p1[2], r1, r1, r1, mat, 0, 0, 0, 14, 10);
+    }
+  };
+
+  // Epoch I (2006-2016): Neoclassical Fluted Marble Pedestal + Brass Armillary Astrolabe Statue at (0.5, -9.5)
+  pushLathe(
+    0.5,
+    -9.5,
+    [
+      [0.82, 0.52],
+      [0.82, 0.60],
+      [0.64, 0.68],
+      [0.44, 0.74],
+      [0.42, 1.38],
+      [0.52, 1.46],
+      [0.62, 1.54],
+      [0.34, 1.56],
+      [0.01, 1.56],
+    ],
+    44,
+    MAT.SCULPT,
+    1,
+    1,
+    0.055,
+    16,
   );
+  pushTorusRing(0.5, 0.68, -9.5, 0.64, 0.045, 0, 0, MAT.FIN);
+  pushTorusRing(0.5, 1.48, -9.5, 0.56, 0.042, 0, 0, MAT.FIN);
+  pushCapsuleLimb([0.5, 1.56, -9.5], [0.5, 1.72, -9.5], 0.22, 0.14, MAT.BRONZE, 20, 6);
+  // Armillary globe rings + diagonal polar brass spear + luminous knowledge sphere
+  pushTorusRing(0.5, 2.75, -9.5, 1.10, 0.068, 0.42, 0.22, MAT.FIN);
+  pushTorusRing(0.5, 2.75, -9.5, 0.86, 0.055, -0.58, 0.72, MAT.WOOD);
+  pushTorusRing(0.5, 2.75, -9.5, 0.62, 0.042, 1.05, -0.35, MAT.FIN);
+  pushTorusRing(0.5, 2.75, -9.5, 1.06, 0.052, Math.PI * 0.5, 0, MAT.BRONZE);
+  pushCapsuleLimb([0.10, 1.72, -9.90], [0.92, 3.82, -9.08], 0.036, 0.022, MAT.FIN, 14, 6, true);
+  pushEllipsoid(0.5, 2.75, -9.5, 0.28, 0.28, 0.28, MAT.EMIT, 0, 0, 0, 26, 18);
 
-  // Epoch II (2016-2026): Orbital Telemetry Ring around the Cloud Server Core at (0, -32)
-  pushTorusRing(0, 2.25, -32, 1.55, 0.075, 0.36, -0.28, MAT.EMIT);
-  pushTorusRing(0, 2.25, -32, 1.25, 0.055, -0.44, 0.52, MAT.PORTAL);
+  // Epoch II (2016-2026): Sculpted Hyperbolic Neural Totem & Orbiting Synapses at (0, -32)
+  pushLathe(
+    0,
+    -32,
+    [
+      [0.88, 0.46],
+      [0.84, 0.58],
+      [0.54, 0.78],
+      [0.32, 1.35],
+      [0.24, 1.78],
+      [0.34, 2.28],
+      [0.58, 2.72],
+      [0.28, 2.86],
+      [0.01, 2.88],
+    ],
+    44,
+    MAT.TECH,
+    1,
+    1,
+    0.04,
+    12,
+  );
+  pushTorusRing(0, 1.20, -32, 0.40, 0.038, 0, 0, MAT.EMIT);
+  pushTorusRing(0, 2.38, -32, 0.44, 0.038, 0, 0, MAT.EMIT);
+  pushTorusRing(0, 2.45, -32, 1.56, 0.065, 0.36, -0.28, MAT.EMIT);
+  pushTorusRing(0, 2.45, -32, 1.24, 0.050, -0.44, 0.52, MAT.PORTAL);
+  // Sculpted floating neural crystal crown & 6 tethered synaptic spheres
+  pushEllipsoid(0, 3.45, -32, 0.34, 0.62, 0.34, MAT.PORTAL, 0.14, 0.08, 0, 12, 10);
+  for (let s = 0; s < 6; s++) {
+    const a = (s / 6) * TAU;
+    const rad = 0.92;
+    const ny = 1.65 + (s % 2) * 0.85;
+    const nx = Math.cos(a) * rad;
+    const nz = -32 + Math.sin(a) * rad;
+    pushCapsuleLimb([Math.cos(a) * 0.28, ny - 0.18, -32 + Math.sin(a) * 0.28], [nx, ny, nz], 0.032, 0.022, MAT.PORTAL, 12, 4);
+    pushEllipsoid(nx, ny, nz, 0.13, 0.13, 0.13, MAT.EMIT, 0, 0, 0, 18, 12);
+  }
 
-  // Epoch III (2026-2036): Twin Helical Biomimetic Living Columns at (0, -60)
+  // Epoch III (2026-2036): Sculpted Lotus Basin, Helical Bio-Tree & Leaf Canopy at (0, -60)
+  pushLathe(
+    0,
+    -60,
+    [
+      [1.56, 0.48],
+      [1.58, 0.68],
+      [1.46, 0.72],
+      [1.22, 0.62],
+      [1.06, 0.88],
+      [0.86, 0.94],
+      [0.54, 1.04],
+      [0.01, 1.04],
+    ],
+    48,
+    MAT.WOOD,
+    1,
+    1,
+    0.03,
+    10,
+  );
+  pushTorusRing(0, 0.72, -60, 1.50, 0.042, 0, 0, MAT.EMIT);
   for (const phase of [0, Math.PI]) {
     pushParametric(
       (u, v) => {
-        const y = 0.75 + v * 4.2;
+        const y = 0.82 + v * 3.85;
         const twist = phase + v * TAU * 1.15;
-        const spiralR = 0.55 * (1 - 0.45 * v);
+        const spiralR = 0.56 * (1 - 0.50 * v);
         const cx = spiralR * Math.cos(twist);
         const cz = -60 + spiralR * Math.sin(twist);
-        const tubeR = 0.16 * (1 - 0.35 * v);
+        const tubeR = 0.17 * (1 - 0.36 * v);
         const a = u * TAU;
         return [cx + tubeR * Math.cos(a), y, cz + tubeR * Math.sin(a)];
       },
@@ -952,36 +1112,149 @@ export function createWebGLMuseum(
       36,
       MAT.WOOD,
       (_u, v) => {
-        const y = 0.75 + v * 4.2;
+        const y = 0.82 + v * 3.85;
         const twist = phase + v * TAU * 1.15;
-        const spiralR = 0.55 * (1 - 0.45 * v);
+        const spiralR = 0.56 * (1 - 0.50 * v);
         return [spiralR * Math.cos(twist), y, -60 + spiralR * Math.sin(twist)];
       },
     );
   }
-  pushTorusRing(0, 4.35, -60, 1.45, 0.14, 0.08, -0.05, MAT.SCULPT);
+  // 8 sweeping organic canopy limbs with sculpted botanical pods & dew spheres
+  for (let b = 0; b < 8; b++) {
+    const a = (b / 8) * TAU;
+    const pStart: Vec3 = [Math.cos(a) * 0.24, 3.25 + (b % 2) * 0.35, -60 + Math.sin(a) * 0.24];
+    const pMid: Vec3 = [Math.cos(a) * 0.92, 4.02 + (b % 2) * 0.22, -60 + Math.sin(a) * 0.92];
+    const pTip: Vec3 = [Math.cos(a) * 1.48, 4.34 + (b % 2) * 0.14, -60 + Math.sin(a) * 1.48];
+    pushCapsuleLimb(pStart, pMid, 0.095, 0.062, MAT.WOOD, 14, 6);
+    pushCapsuleLimb(pMid, pTip, 0.062, 0.028, MAT.WOOD, 14, 6);
+    pushEllipsoid(pTip[0], pTip[1] + 0.06, pTip[2], 0.34, 0.08, 0.18, MAT.SCULPT, 0.22, 0, a, 18, 12);
+    pushEllipsoid(pTip[0] * 0.94, pTip[1] - 0.14, pTip[2] - 0.06 * Math.sin(a), 0.065, 0.085, 0.065, MAT.EMIT, 0, 0, 0, 14, 10);
+  }
+  pushTorusRing(0, 4.45, -60, 1.48, 0.12, 0.08, -0.05, MAT.SCULPT);
+
+  // Epoch IV (2036-2046): 4 Sculpted Articulated Humanoid Android Sentinels
+  const pushRobotSentinelStatue = (sx: number, sz: number, faceYaw: number) => {
+    const cy = Math.cos(faceYaw);
+    const sy = Math.sin(faceYaw);
+    const pt = (lx: number, ly: number, lz: number): Vec3 => [
+      sx + lx * cy + lz * sy,
+      ly,
+      sz - lx * sy + lz * cy,
+    ];
+    // Stepped circular titanium pedestal + illuminated perimeter ring
+    pushLathe(
+      sx,
+      sz,
+      [
+        [0.92, 0.0],
+        [0.92, 0.14],
+        [0.82, 0.24],
+        [0.80, 0.40],
+        [0.74, 0.44],
+        [0.01, 0.44],
+      ],
+      40,
+      MAT.TECH,
+    );
+    pushTorusRing(sx, 0.41, sz, 0.81, 0.028, 0, 0, MAT.EMIT);
+
+    // Sculpted boots, calves, spherical knee joints & athletic thighs in graceful contrapposto stance
+    for (const sideSign of [-1, 1]) {
+      const zShift = sideSign > 0 ? 0.06 : -0.06;
+      const foot: Vec3 = pt(sideSign * 0.24, 0.50, zShift);
+      const knee: Vec3 = pt(sideSign * 0.23, 1.06, zShift + 0.06);
+      const hip: Vec3 = pt(sideSign * 0.20, 1.62, 0);
+      pushEllipsoid(foot[0], 0.49, foot[2], 0.12, 0.075, 0.20, MAT.TECH, 0, 0, faceYaw, 18, 12);
+      pushCapsuleLimb(foot, knee, 0.082, 0.118, MAT.SCULPT, 18, 6);
+      pushEllipsoid(knee[0], knee[1], knee[2], 0.115, 0.11, 0.12, MAT.PORTAL, 0, 0, faceYaw, 18, 12);
+      pushCapsuleLimb(knee, hip, 0.115, 0.145, MAT.TECH, 18, 6);
+    }
+
+    // Articulated pelvis + contoured armored chest torso
+    pushLathe(
+      sx,
+      sz,
+      [
+        [0.36, 1.54],
+        [0.39, 1.68],
+        [0.29, 1.84],
+        [0.27, 2.02],
+        [0.42, 2.38],
+        [0.47, 2.66],
+        [0.32, 2.78],
+        [0.14, 2.82],
+        [0.01, 2.82],
+      ],
+      36,
+      MAT.TECH,
+      1.18,
+      0.70,
+      0.02,
+      10,
+      faceYaw,
+    );
+    // Illuminated sternum arc-reactor chest core & clavicle bridge plates
+    const chestCore = pt(0, 2.40, 0.31);
+    pushEllipsoid(chestCore[0], chestCore[1], chestCore[2], 0.15, 0.18, 0.075, MAT.EMIT, 0, 0, faceYaw, 20, 14);
+    for (const sideSign of [-1, 1]) {
+      pushCapsuleLimb(pt(sideSign * 0.14, 2.54, 0.22), pt(sideSign * 0.50, 2.66, 0.06), 0.048, 0.068, MAT.FIN, 12, 4);
+    }
+    const beltCore = pt(0, 1.72, 0.25);
+    pushEllipsoid(beltCore[0], beltCore[1], beltCore[2], 0.12, 0.055, 0.06, MAT.PORTAL, 0, 0, faceYaw, 16, 10);
+
+    // Sculpted neck, tilted aerodynamic helmet head, luminous visor & posterior crown halo
+    pushCapsuleLimb(pt(0, 2.78, 0), pt(0, 2.98, 0.02), 0.13, 0.105, MAT.PORTAL, 16, 5);
+    const headPos = pt(0, 3.16, 0.03);
+    pushEllipsoid(headPos[0], headPos[1], headPos[2], 0.19, 0.24, 0.23, MAT.SCULPT, -0.08, 0, faceYaw, 24, 16);
+    const visorPos = pt(0, 3.17, 0.17);
+    pushEllipsoid(visorPos[0], visorPos[1], visorPos[2], 0.165, 0.055, 0.11, MAT.EMIT, -0.06, 0, faceYaw, 20, 12);
+    pushCapsuleLimb(pt(0, 3.35, 0.08), pt(0, 3.42, -0.18), 0.028, 0.042, MAT.PORTAL, 12, 5, true);
+    const haloPt = pt(0, 3.22, -0.18);
+    pushTorusRing(haloPt[0], haloPt[1], haloPt[2], 0.42, 0.024, Math.PI * 0.5 - 0.12, faceYaw, MAT.FIN);
+
+    // Sculpted shoulder pauldrons, articulated arms & fanned sculptural hands
+    for (const sideSign of [-1, 1]) {
+      const shoulder = pt(sideSign * 0.56, 2.60, 0);
+      const elbow = pt(sideSign * 0.72, 2.08, sideSign > 0 ? 0.08 : -0.02);
+      const wrist = pt(
+        sideSign * (sideSign > 0 ? 0.62 : 0.74),
+        sideSign > 0 ? 2.18 : 1.66,
+        sideSign > 0 ? 0.42 : 0.14,
+      );
+      pushEllipsoid(shoulder[0], shoulder[1] + 0.05, shoulder[2], 0.20, 0.15, 0.19, MAT.SCULPT, 0, sideSign * -0.35, faceYaw, 20, 14);
+      pushCapsuleLimb(shoulder, elbow, 0.115, 0.088, MAT.PORTAL, 16, 6);
+      pushEllipsoid(elbow[0], elbow[1], elbow[2], 0.095, 0.095, 0.095, MAT.TECH, 0, 0, faceYaw, 16, 12);
+      pushCapsuleLimb(elbow, wrist, 0.088, 0.068, MAT.SCULPT, 16, 6);
+      pushEllipsoid(wrist[0], wrist[1], wrist[2], 0.072, 0.082, 0.062, MAT.PORTAL, 0, 0, faceYaw, 14, 10);
+      // Articulated finger tips extending subtly from wrist palm
+      for (const fOff of [-0.036, 0, 0.036]) {
+        const fTip = pt(
+          sideSign * (sideSign > 0 ? 0.62 + fOff * 0.8 : 0.74 + fOff * 0.8),
+          sideSign > 0 ? 2.26 : 1.54,
+          sideSign > 0 ? 0.52 : 0.18,
+        );
+        pushCapsuleLimb(wrist, fTip, 0.020, 0.011, MAT.SCULPT, 8, 4, true);
+      }
+
+      // Sweeping dorsal aero-wing blades rising behind shoulders
+      const wingRoot = pt(sideSign * 0.26, 2.48, -0.22);
+      const wingMid = pt(sideSign * 0.64, 2.88, -0.36);
+      const wingTip = pt(sideSign * 0.96, 3.46, -0.44);
+      pushCapsuleLimb(wingRoot, wingMid, 0.055, 0.036, MAT.PORTAL, 12, 5);
+      pushCapsuleLimb(wingMid, wingTip, 0.036, 0.012, MAT.EMIT, 12, 5, true);
+    }
+  };
+
+  pushRobotSentinelStatue(-4.9, -78.5, 0.28);
+  pushRobotSentinelStatue(4.9, -78.5, -0.28);
+  pushRobotSentinelStatue(-5.3, -96.5, 0.24);
+  pushRobotSentinelStatue(5.3, -96.5, -0.24);
 
   // Epoch IV (2036-2046): Overhead Levitating Quantum Gyroscope & Energy Core at (0, 5.15, -90)
   pushTorusRing(0, 5.15, -90, 1.85, 0.09, 0.38, 0.24, MAT.TECH);
   pushTorusRing(0, 5.15, -90, 1.42, 0.065, -0.52, -0.45, MAT.EMIT);
   pushTorusRing(0, 5.15, -90, 0.96, 0.055, 0.85, -0.30, MAT.FIN);
-  // Levitating luminous quantum core sphere
-  pushParametric(
-    (u, v) => {
-      const th = v * Math.PI;
-      const ph = u * TAU;
-      const r = 0.38;
-      return [
-        r * Math.sin(th) * Math.cos(ph),
-        5.15 + r * Math.cos(th),
-        -90 + r * Math.sin(th) * Math.sin(ph),
-      ];
-    },
-    32,
-    20,
-    MAT.EMIT,
-    () => [0, 5.15, -90],
-  );
+  pushEllipsoid(0, 5.15, -90, 0.38, 0.38, 0.38, MAT.EMIT, 0, 0, 0, 32, 20);
 
   // Stepped skylight oculi rings
   const oculusProfile: Array<[number, number]> = [
@@ -1113,8 +1386,8 @@ export function createWebGLMuseum(
             cd + r * Math.sin(th) * Math.sin(ph),
           );
         },
-        28,
-        16,
+        18,
+        10,
         mat,
         () => toLocal(cu, cy, cd),
       );
@@ -1140,8 +1413,8 @@ export function createWebGLMuseum(
           const ld = r * Math.sin(a);
           return toLocal(cu + lu, cy + ly * cr - ld * sr, cd + ly * sr + ld * cr);
         },
-        40,
-        12,
+        28,
+        9,
         mat,
         (u) => {
           const a = u * TAU;
@@ -1152,171 +1425,411 @@ export function createWebGLMuseum(
       );
     };
 
-    // Illuminated museum display pedestal
-    pushOrientedBox(origin, tan, w.n, -pw, pw, 0, 0.94, -pd, pd, MAT.PLINTH);
+    const pushHexMirror = (cu: number, cy: number, cd: number, rad: number, depth: number, mat: number) => {
+      pushParametric(
+        (u, v) => {
+          const hexIdx = Math.floor(u * 6);
+          const hexFrac = u * 6 - hexIdx;
+          const a0 = (hexIdx / 6) * TAU + Math.PI / 6;
+          const a1 = ((hexIdx + 1) / 6) * TAU + Math.PI / 6;
+          const lu = rad * (Math.cos(a0) * (1 - hexFrac) + Math.cos(a1) * hexFrac);
+          const ly = rad * (Math.sin(a0) * (1 - hexFrac) + Math.sin(a1) * hexFrac);
+          const scale = v < 0.05 ? v / 0.05 : v > 0.95 ? (1 - v) / 0.05 : 1;
+          return toLocal(cu + lu * scale, cy + ly * scale, cd + (v - 0.5) * depth);
+        },
+        18,
+        8,
+        mat,
+        () => toLocal(cu, cy, cd),
+        0.002,
+      );
+    };
+
+    // Stepped chamfered museum display pedestal with brass plinth reveal
+    pushOrientedBox(origin, tan, w.n, -pw * 1.04, pw * 1.04, 0, 0.08, -pd * 1.04, pd * 1.04, MAT.TECH);
+    pushOrientedBox(origin, tan, w.n, -pw, pw, 0.08, 0.94, -pd, pd, MAT.PLINTH);
     pushOrientedBox(origin, tan, w.n, -pw * 0.96, pw * 0.96, 0.94, 0.98, -pd * 0.96, pd * 0.96, MAT.EMIT);
     pushOrientedBox(origin, tan, w.n, -pw * 1.03, pw * 1.03, 0.98, 1.05, -pd * 1.03, pd * 1.03, MAT.TECH);
 
     if (idx === 0) {
-      // 2006-2008 · Le basculement tactile: Retired keypad phone + Iconic 2007 touchscreen smartphone
-      // Legacy physical-keypad block on left
-      pushOrientedBox(origin, tan, w.n, -0.74, -0.34, 1.05, 1.15, -0.22, 0.24, MAT.TECH);
-      pushOrientedBox(origin, tan, w.n, -0.68, -0.40, 1.15, 1.18, 0.0, 0.20, MAT.BRONZE);
+      // 2006-2008 · Le basculement tactile: Nokia-era Keypad Handset vs 2007 Multi-Touch Smartphone + Sculpted Touch Hand
+      // Left: tilted classic physical-keypad handset with stub antenna & D-pad wheel
+      pushCapsuleLimb(toLocal(-0.62, 1.05, -0.10), toLocal(-0.62, 1.24, 0.02), 0.05, 0.04, MAT.BRONZE, 12, 4);
+      pushCapsuleLimb(toLocal(-0.62, 1.20, 0.14), toLocal(-0.62, 1.62, -0.06), 0.145, 0.135, MAT.TECH, 18, 6, true);
+      pushCapsuleLimb(toLocal(-0.54, 1.64, -0.06), toLocal(-0.54, 1.76, -0.08), 0.022, 0.015, MAT.BRONZE, 10, 4, true);
+      pushOrientedBox(origin, tan, w.n, -0.70, -0.54, 1.38, 1.56, 0.02, 0.08, MAT.EMIT);
+      pushObjTorus(-0.62, 1.32, 0.14, 0.045, 0.014, 0.42, MAT.FIN);
       for (let r = 0; r < 3; r++) {
-        for (let c = 0; c < 3; c++) {
-          pushOrientedBox(origin, tan, w.n, -0.68 + c * 0.1, -0.61 + c * 0.1, 1.15, 1.19, -0.18 + r * 0.06, -0.14 + r * 0.06, MAT.PLINTH);
+        for (let col = 0; col < 3; col++) {
+          pushObjSphere(-0.67 + col * 0.05, 1.18 + r * 0.045, 0.16 - r * 0.02, 0.016, MAT.SCULPT);
         }
       }
-      // Iconic tall 2007 multi-touch smartphone monolith
-      pushOrientedBox(origin, tan, w.n, -0.12, 0.68, 1.05, 2.52, -0.11, 0.11, MAT.TECH);
-      pushOrientedBox(origin, tan, w.n, -0.06, 0.62, 1.24, 2.40, -0.12, 0.13, MAT.PORTAL);
-      // App grid icons on touchscreen face
+      // Right: iconic 2007 multi-touch monolith on museum chrome stand with sculpted touching fingertip
+      pushCapsuleLimb(toLocal(0.24, 1.05, -0.18), toLocal(0.24, 1.44, -0.14), 0.055, 0.04, MAT.FIN, 14, 4);
+      pushOrientedBox(origin, tan, w.n, -0.16, 0.64, 1.16, 2.48, -0.09, 0.08, MAT.TECH);
+      pushCapsuleLimb(toLocal(-0.16, 1.16, 0), toLocal(-0.16, 2.48, 0), 0.085, 0.085, MAT.FIN, 16, 5, true);
+      pushCapsuleLimb(toLocal(0.64, 1.16, 0), toLocal(0.64, 2.48, 0), 0.085, 0.085, MAT.FIN, 16, 5, true);
+      pushOrientedBox(origin, tan, w.n, -0.10, 0.58, 1.30, 2.34, -0.08, 0.10, MAT.PORTAL);
       for (let row = 0; row < 4; row++) {
         for (let col = 0; col < 3; col++) {
-          const ux = 0.02 + col * 0.2;
-          const yy = 1.44 + row * 0.23;
-          pushOrientedBox(origin, tan, w.n, ux, ux + 0.12, yy, yy + 0.13, 0.12, 0.15, MAT.EMIT);
+          pushObjSphere(0.02 + col * 0.21, 1.46 + row * 0.22, 0.11, 0.062, MAT.EMIT);
         }
       }
-      // Classic circular home button
-      pushObjCylinder(0.28, 1.10, 1.19, 0.12, 0.045, MAT.FIN);
+      pushObjTorus(0.24, 1.23, 0.10, 0.048, 0.012, 0, MAT.FIN);
+      // Sculpted alabaster museum hand gracefully touching the multi-touch display
+      const handBase = toLocal(0.68, 1.48, 0.56);
+      const knuckle = toLocal(0.42, 1.72, 0.36);
+      const fingerTip = toLocal(0.24, 1.88, 0.14);
+      pushCapsuleLimb(handBase, knuckle, 0.065, 0.052, MAT.SCULPT, 14, 5, true);
+      pushCapsuleLimb(knuckle, fingerTip, 0.036, 0.018, MAT.SCULPT, 12, 5, true);
     } else if (idx === 1) {
-      // 2010-2013 · Point de bascule grand public: Ascending 50% adoption bar columns + dual flagships
-      [0.35, 0.68, 1.08, 1.48].forEach((h, bi) => {
-        const u = -0.68 + bi * 0.26;
-        pushOrientedBox(origin, tan, w.n, u, u + 0.18, 1.05, 1.05 + h, -0.18, 0.18, bi >= 2 ? MAT.EMIT : MAT.PORTAL);
-      });
-      // Slim glass-back dual flagship smartphones
-      pushOrientedBox(origin, tan, w.n, 0.34, 0.72, 1.05, 2.26, -0.06, 0.06, MAT.SCULPT);
-      pushOrientedBox(origin, tan, w.n, 0.38, 0.68, 1.16, 2.16, 0.05, 0.08, MAT.EMIT);
+      // 2010-2014 · Concours Lépine & Inventeurs Frugaux:
+      // Oak workbench + Interlocking brass clockwork gears + Olfactory alarm bell dome + 3D-printed articulated prosthetic hand
+      pushOrientedBox(origin, tan, w.n, -0.76, 0.76, 1.05, 1.13, -0.32, 0.32, MAT.WOOD);
+      // Center-back interlocking Lépine brass gears on twin bronze uprights
+      pushCapsuleLimb(toLocal(-0.34, 1.13, -0.10), toLocal(-0.34, 1.84, -0.10), 0.036, 0.030, MAT.BRONZE, 12, 4);
+      pushCapsuleLimb(toLocal(0.10, 1.13, -0.08), toLocal(0.10, 1.50, -0.08), 0.030, 0.024, MAT.BRONZE, 12, 4);
+      // Main large brass cog wheel
+      pushObjTorus(-0.34, 1.84, -0.06, 0.34, 0.038, 0, MAT.FIN);
+      pushObjTorus(-0.34, 1.84, -0.06, 0.14, 0.022, 0, MAT.BRONZE);
+      pushObjSphere(-0.34, 1.84, -0.06, 0.065, MAT.EMIT);
+      for (let t = 0; t < 10; t++) {
+        const a = (t / 10) * TAU;
+        pushCapsuleLimb(
+          toLocal(-0.34 + Math.cos(a) * 0.14, 1.84 + Math.sin(a) * 0.14, -0.06),
+          toLocal(-0.34 + Math.cos(a) * 0.42, 1.84 + Math.sin(a) * 0.42, -0.06),
+          0.022,
+          0.026,
+          MAT.FIN,
+          8,
+          3,
+          true,
+        );
+      }
+      // Secondary meshing cog wheel
+      pushObjTorus(0.10, 1.50, -0.05, 0.21, 0.030, 0, MAT.BRONZE);
+      pushObjSphere(0.10, 1.50, -0.05, 0.048, MAT.FIN);
+      for (let t = 0; t < 8; t++) {
+        const a = (t / 8) * TAU + Math.PI / 8;
+        pushCapsuleLimb(
+          toLocal(0.10 + Math.cos(a) * 0.05, 1.50 + Math.sin(a) * 0.05, -0.05),
+          toLocal(0.10 + Math.cos(a) * 0.27, 1.50 + Math.sin(a) * 0.27, -0.05),
+          0.018,
+          0.022,
+          MAT.BRONZE,
+          8,
+          3,
+          true,
+        );
+      }
+      // Left-front: Olfactory Aroma Diffuser Bell Dome + Concours Lépine Medallion
+      const bellLoc = toLocal(-0.34, 0, 0.16);
+      pushLathe(
+        bellLoc[0],
+        bellLoc[2],
+        [
+          [0.20, 1.13],
+          [0.21, 1.17],
+          [0.19, 1.24],
+          [0.18, 1.38],
+          [0.12, 1.48],
+          [0.03, 1.52],
+          [0.0, 1.525],
+        ],
+        22,
+        MAT.PORTAL,
+      );
+      pushObjTorus(-0.34, 1.16, 0.16, 0.20, 0.024, Math.PI * 0.5, MAT.FIN);
+      pushObjSphere(-0.34, 1.29, 0.16, 0.095, MAT.EMIT);
+      pushObjSphere(-0.34, 1.54, 0.16, 0.036, MAT.FIN);
+      // Right: Open-source 3D-Printed Articulated Prosthetic Hand ("Main Solidaire")
+      pushCapsuleLimb(toLocal(0.48, 1.13, 0.12), toLocal(0.48, 1.42, 0.12), 0.088, 0.078, MAT.BRONZE, 16, 5);
+      pushOrientedBox(origin, tan, w.n, 0.36, 0.60, 1.40, 1.72, 0.06, 0.18, MAT.SCULPT);
+      // Glowing articulated joint axle across knuckles
+      pushCapsuleLimb(toLocal(0.37, 1.72, 0.12), toLocal(0.59, 1.70, 0.12), 0.024, 0.024, MAT.EMIT, 10, 4, true);
+      // Thumb + 4 multi-segment mechanical fingers in open wave
+      const fingerSpecs: Array<[number, number, number, number]> = [
+        [0.34, 1.48, -0.09, 0.18],
+        [0.39, 1.73, -0.02, 0.28],
+        [0.45, 1.74, 0.0, 0.32],
+        [0.52, 1.73, 0.02, 0.29],
+        [0.58, 1.70, 0.04, 0.23],
+      ];
+      for (const [fx, fy, tiltU, len] of fingerSpecs) {
+        const midU = fx + tiltU * 0.55;
+        const midY = fy + len * 0.55;
+        const tipU = fx + tiltU;
+        const tipY = fy + len;
+        pushCapsuleLimb(toLocal(fx, fy, 0.12), toLocal(midU, midY, 0.12), 0.022, 0.019, MAT.TECH, 10, 4, true);
+        pushObjSphere(midU, midY, 0.12, 0.023, MAT.FIN);
+        pushCapsuleLimb(toLocal(midU, midY, 0.12), toLocal(tipU, tipY, 0.10), 0.018, 0.014, MAT.SCULPT, 10, 4, true);
+      }
     } else if (idx === 2) {
-      // 2014-2016 · Ubiquite mondiale: Connected 3D Earth Globe + pocket mobile orbitals
-      pushObjCylinder(0, 1.05, 1.50, 0, 0.08, MAT.BRONZE);
-      pushObjSphere(0, 2.02, 0, 0.56, MAT.SCULPT);
-      pushObjTorus(0, 2.02, 0, 0.76, 0.035, 0.45, MAT.EMIT);
-      pushObjTorus(0, 2.02, 0, 0.76, 0.035, -0.52, MAT.PORTAL);
-      for (const u of [-0.62, 0.62]) {
-        pushOrientedBox(origin, tan, w.n, u - 0.1, u + 0.1, 1.05, 1.46, 0.18, 0.26, MAT.TECH);
-        pushOrientedBox(origin, tan, w.n, u - 0.08, u + 0.08, 1.11, 1.41, 0.25, 0.27, MAT.EMIT);
+      // 2012-2016 · Hasards Heureux & Sérendipité:
+      // Lab stand + Lathe crystal catalyst flask + Ascending plastic-to-life enzyme helix + Graphene hexagonal ribbon
+      pushOrientedBox(origin, tan, w.n, -0.74, 0.74, 1.05, 1.12, -0.32, 0.32, MAT.TECH);
+      // Lab retort vertical support rod + clamp ring on left
+      pushCapsuleLimb(toLocal(-0.56, 1.12, -0.14), toLocal(-0.56, 2.28, -0.14), 0.028, 0.024, MAT.FIN, 12, 4);
+      pushCapsuleLimb(toLocal(-0.56, 1.76, -0.14), toLocal(-0.28, 1.76, 0.02), 0.022, 0.020, MAT.BRONZE, 10, 4);
+      pushObjTorus(-0.28, 1.76, 0.02, 0.11, 0.020, Math.PI * 0.5, MAT.FIN);
+      // Central translucent Erlenmeyer catalyst flask sculpted via lathe
+      const flaskLoc = toLocal(-0.28, 0, 0.02);
+      pushLathe(
+        flaskLoc[0],
+        flaskLoc[2],
+        [
+          [0.32, 1.12],
+          [0.34, 1.18],
+          [0.29, 1.38],
+          [0.14, 1.66],
+          [0.085, 1.88],
+          [0.12, 1.94],
+          [0.095, 1.96],
+        ],
+        28,
+        MAT.PORTAL,
+      );
+      // Luminous bio-enzyme catalyst bath glowing inside the flask
+      pushObjSphere(-0.28, 1.30, 0.02, 0.21, MAT.EMIT);
+      // Serendipity spiral: ascending gold & cyan beads rising from the flask mouth to transform a polymer ring
+      let prevBead = toLocal(-0.28, 1.92, 0.02);
+      for (let step = 0; step < 12; step++) {
+        const f = step / 11;
+        const su = -0.28 + f * 0.62 + Math.sin(f * Math.PI * 2.5) * 0.11;
+        const sy = 1.96 + f * 0.56;
+        const sd = 0.02 + Math.cos(f * Math.PI * 2.5) * 0.11;
+        const pt = toLocal(su, sy, sd);
+        pushCapsuleLimb(prevBead, pt, 0.016, 0.016, step % 2 === 0 ? MAT.FIN : MAT.EMIT, 8, 3);
+        pushObjSphere(su, sy, sd, 0.036 + (1 - f) * 0.014, step % 3 === 0 ? MAT.FIN : MAT.EMIT);
+        prevBead = pt;
       }
+      // Tilted polymer ring undergoing enzymatic transformation + clean crystal orb above right
+      pushObjTorus(0.36, 2.22, 0.02, 0.24, 0.036, 0.52, MAT.SCULPT);
+      pushObjSphere(0.36, 2.48, 0.02, 0.11, MAT.EMIT);
+      pushObjTorus(0.36, 2.48, 0.02, 0.22, 0.018, -0.38, MAT.FIN);
+      // Right pedestal detail: Tape-peeled single-atom Graphene honeycomb ribbon
+      pushCapsuleLimb(toLocal(0.36, 1.12, -0.06), toLocal(0.36, 1.46, 0.06), 0.026, 0.022, MAT.BRONZE, 10, 4);
+      pushHexMirror(0.24, 1.48, 0.10, 0.13, 0.024, MAT.TECH);
+      pushHexMirror(0.42, 1.56, 0.12, 0.13, 0.024, MAT.FIN);
+      pushHexMirror(0.33, 1.70, 0.10, 0.13, 0.024, MAT.EMIT);
     } else if (idx === 3) {
-      // 2016-2019 · Cloud mondial & Transformers: Stacked parallel attention layers & server blades
-      for (let layer = 0; layer < 3; layer++) {
-        const ly = 1.24 + layer * 0.46;
-        pushOrientedBox(origin, tan, w.n, -0.68, 0.68, ly, ly + 0.09, -0.34, 0.34, MAT.PORTAL);
-      }
-      for (const uu of [-0.46, 0, 0.46]) {
-        for (const dd of [-0.2, 0.2]) {
-          pushObjCylinder(uu, 1.05, 2.52, dd, 0.05, MAT.EMIT);
+      // 2016-2019 · Cloud mondial & Transformers: Twin Glass Server Rack Pillars + Parallel Self-Attention Arch
+      pushOrientedBox(origin, tan, w.n, -0.78, 0.78, 1.05, 1.16, -0.34, 0.34, MAT.TECH);
+      // Left & Right translucent blue glass cloud server rack towers (echoing datacenter corridor image)
+      for (const sideU of [-0.52, 0.52]) {
+        pushOrientedBox(origin, tan, w.n, sideU - 0.17, sideU + 0.17, 1.16, 2.38, -0.22, 0.22, MAT.PORTAL);
+        pushOrientedBox(origin, tan, w.n, sideU - 0.19, sideU + 0.19, 1.16, 2.40, -0.24, -0.18, MAT.TECH);
+        for (let b = 0; b < 5; b++) {
+          const by = 1.32 + b * 0.22;
+          pushCapsuleLimb(toLocal(sideU - 0.14, by, 0.22), toLocal(sideU + 0.14, by, 0.22), 0.016, 0.016, b % 2 === 0 ? MAT.EMIT : MAT.FIN, 8, 3);
         }
       }
-      pushOrientedBox(origin, tan, w.n, -0.36, 0.36, 2.48, 2.74, -0.18, 0.18, MAT.TECH);
-    } else if (idx === 4) {
-      // 2020-2022 · ARN messager, AlphaFold & James-Webb: Gold JWST Honeycomb Mirror + Helix
-      // Sunshield layers
-      for (let k = 0; k < 3; k++) {
-        const sy = 1.26 + k * 0.11;
-        pushOrientedBox(origin, tan, w.n, -0.25, 0.75, sy, sy + 0.04, -0.34 + k * 0.04, 0.34 - k * 0.04, MAT.TECH);
+      // Central parallel Multi-Head Self-Attention matrix bridging both server racks
+      const headsY = [1.46, 1.84, 2.22];
+      for (let r = 0; r < headsY.length; r++) {
+        for (const tu of [-0.18, 0, 0.18]) {
+          pushObjSphere(tu, headsY[r], 0, 0.048, r === 1 ? MAT.FIN : MAT.EMIT);
+          if (r < 2) {
+            for (const nu of [-0.18, 0, 0.18]) {
+              pushCapsuleLimb(toLocal(tu, headsY[r], 0), toLocal(nu, headsY[r + 1], 0), 0.011, 0.011, MAT.EMIT, 6, 3);
+            }
+          }
+        }
       }
-      // Tripod optical strut
-      pushObjCylinder(0.25, 1.55, 2.25, -0.15, 0.055, MAT.TECH);
-      // 7 Golden hexagonal mirror panels facing viewer
+      pushObjTorus(0, 2.58, 0, 0.30, 0.028, 0.38, MAT.FIN);
+      pushObjSphere(0, 2.58, 0, 0.11, MAT.EMIT);
+    } else if (idx === 4) {
+      // 2020-2022 · ARN messager, AlphaFold & James-Webb: Gold JWST Hex Mirror + Tripod + mRNA Nanoparticle
+      for (let k = 0; k < 4; k++) {
+        const sy = 1.18 + k * 0.085;
+        pushOrientedBox(origin, tan, w.n, -0.18 + k * 0.05, 0.72 - k * 0.05, sy, sy + 0.028, -0.34 + k * 0.045, 0.34 - k * 0.045, MAT.TECH);
+      }
+      pushCapsuleLimb(toLocal(0.26, 1.48, -0.16), toLocal(0.26, 2.22, -0.02), 0.055, 0.042, MAT.TECH, 14, 5);
       const hexOffsets: Array<[number, number]> = [
         [0, 0],
-        [-0.24, 0],
-        [0.24, 0],
-        [-0.12, 0.21],
-        [0.12, 0.21],
-        [-0.12, -0.21],
-        [0.12, -0.21],
+        [-0.21, 0],
+        [0.21, 0],
+        [-0.105, 0.185],
+        [0.105, 0.185],
+        [-0.105, -0.185],
+        [0.105, -0.185],
       ];
       for (const [hu, hy] of hexOffsets) {
-        pushOrientedBox(origin, tan, w.n, 0.16 + hu, 0.36 + hu, 2.08 + hy, 2.26 + hy, 0.02, 0.11, MAT.FIN);
+        pushHexMirror(0.26 + hu, 2.22 + hy, 0.05, 0.108, 0.065, MAT.FIN);
       }
-      // Companion mRNA / AlphaFold mini spiral on left
-      for (let step = 0; step < 6; step++) {
+      const secPt = toLocal(0.26, 2.24, 0.56);
+      for (const [bu, by] of [[0.26, 2.52], [0.02, 1.98], [0.50, 1.98]] as const) {
+        pushCapsuleLimb(toLocal(bu, by, 0.08), secPt, 0.018, 0.014, MAT.TECH, 10, 4);
+      }
+      pushObjCylinder(0.26, 2.20, 2.28, 0.56, 0.055, MAT.FIN);
+      pushObjSphere(0.26, 2.24, 0.60, 0.032, MAT.EMIT);
+      for (let step = 0; step < 7; step++) {
         const ang = step * 0.9;
-        pushObjSphere(-0.56 + Math.cos(ang) * 0.12, 1.22 + step * 0.22, Math.sin(ang) * 0.12, 0.075, MAT.EMIT);
+        const yS = 1.18 + step * 0.21;
+        const aPt = toLocal(-0.56 + Math.cos(ang) * 0.13, yS, Math.sin(ang) * 0.13);
+        const bPt = toLocal(-0.56 - Math.cos(ang) * 0.13, yS, -Math.sin(ang) * 0.13);
+        pushCapsuleLimb(aPt, bPt, 0.018, 0.018, MAT.PORTAL, 10, 4);
+        pushObjSphere(-0.56 + Math.cos(ang) * 0.13, yS, Math.sin(ang) * 0.13, 0.058, MAT.EMIT);
+        pushObjSphere(-0.56 - Math.cos(ang) * 0.13, yS, -Math.sin(ang) * 0.13, 0.048, MAT.SCULPT);
+      }
+      // Sculpted spiked mRNA lipid nanoparticle sphere on foreground left
+      pushObjSphere(-0.56, 1.22, 0.28, 0.12, MAT.PORTAL);
+      for (let sp = 0; sp < 6; sp++) {
+        const a = (sp / 6) * TAU;
+        pushCapsuleLimb(toLocal(-0.56, 1.22, 0.28), toLocal(-0.56 + Math.cos(a) * 0.19, 1.22 + Math.sin(a) * 0.19, 0.28), 0.014, 0.022, MAT.FIN, 8, 3, true);
       }
     } else if (idx === 5) {
-      // 2023-2026 · IA generative & Web inclusif: AI Luminous Prism Cube + Sound-wave accessibility bars
-      // Open titanium cube frame
-      for (const su of [-0.36, 0.36]) {
-        for (const sd of [-0.32, 0.32]) {
-          pushOrientedBox(origin, tan, w.n, su - 0.03, su + 0.03, 1.26, 2.52, sd - 0.03, sd + 0.03, MAT.TECH);
-        }
-      }
-      pushOrientedBox(origin, tan, w.n, -0.39, 0.39, 2.46, 2.54, -0.35, 0.35, MAT.TECH);
-      pushOrientedBox(origin, tan, w.n, -0.39, 0.39, 1.22, 1.30, -0.35, 0.35, MAT.TECH);
-      // Floating glowing inner AI crystal
-      pushObjSphere(0, 1.9, 0, 0.28, MAT.EMIT);
-      pushObjTorus(0, 1.9, 0, 0.44, 0.04, 0.55, MAT.PORTAL);
-      // Equalizer / voice accessibility pillars
-      [0.42, 0.72, 0.56].forEach((h, i) => {
-        pushOrientedBox(origin, tan, w.n, -0.78 + i * 0.11, -0.71 + i * 0.11, 1.05, 1.05 + h, -0.08, 0.08, MAT.EMIT);
-        pushOrientedBox(origin, tan, w.n, 0.52 + i * 0.11, 0.59 + i * 0.11, 1.05, 1.05 + h, -0.08, 0.08, MAT.EMIT);
+      // 2023-2026 · IA generative & Web inclusif: 3-Ring Geodesic AI Prism + Tactile Waveform & Condenser Mic
+      pushCapsuleLimb(toLocal(0, 1.05, 0), toLocal(0, 1.56, 0), 0.16, 0.06, MAT.TECH, 18, 5);
+      pushObjSphere(0, 1.98, 0, 0.26, MAT.EMIT);
+      pushObjTorus(0, 1.98, 0, 0.44, 0.036, 0.45, MAT.PORTAL);
+      pushObjTorus(0, 1.98, 0, 0.54, 0.030, -0.58, MAT.FIN);
+      pushObjTorus(0, 1.98, 0, 0.62, 0.026, 1.15, MAT.TECH);
+      // Left: Tactile Braille / acoustic soundwave bronze reed sculpture
+      [0.34, 0.56, 0.78, 0.62, 0.40].forEach((h, i) => {
+        const bu = -0.76 + i * 0.085;
+        pushCapsuleLimb(toLocal(bu, 1.05, 0.10), toLocal(bu, 1.05 + h, 0.10), 0.028, 0.022, i === 2 ? MAT.FIN : MAT.EMIT, 10, 4, true);
       });
+      // Right: Sculpted Inclusive Voice Studio Microphone
+      pushCapsuleLimb(toLocal(0.64, 1.05, 0.12), toLocal(0.64, 1.52, 0.12), 0.08, 0.03, MAT.BRONZE, 14, 4);
+      pushObjSphere(0.64, 1.66, 0.12, 0.13, MAT.SCULPT);
+      pushObjTorus(0.64, 1.66, 0.12, 0.17, 0.018, 0.35, MAT.FIN);
     } else if (idx === 6) {
-      // 2026-2029 · Solaire massif, sodium-ion & reseaux: Sodium-ion Battery Cylinders + Solar Canopy
-      for (const bu of [-0.50, 0, 0.50]) {
-        pushObjCylinder(bu, 1.06, 1.88, 0, 0.18, MAT.TECH);
-        pushObjCylinder(bu, 1.40, 1.54, 0, 0.195, MAT.EMIT);
-        pushObjCylinder(bu, 1.88, 1.96, 0, 0.07, MAT.FIN);
+      // 2026-2029 · Solaire massif, sodium-ion & reseaux: Ribbed Sodium-Ion Cells, Tracked PV Array & Helical Wind
+      for (const [bi, bu] of [[-0.54, -0.52], [1, -0.08], [2, 0.36]] as const) {
+        const cellU = bi < 0 ? bu : bu;
+        pushObjCylinder(cellU, 1.06, 1.84, -0.10, 0.16, MAT.TECH);
+        pushObjTorus(cellU, 1.32, -0.10, 0.175, 0.022, Math.PI * 0.5, MAT.EMIT);
+        pushObjTorus(cellU, 1.58, -0.10, 0.175, 0.022, Math.PI * 0.5, MAT.EMIT);
+        pushObjCylinder(cellU, 1.84, 1.94, -0.10, 0.065, MAT.FIN);
       }
-      // Elevated solar PV canopy array
-      pushOrientedBox(origin, tan, w.n, -0.78, 0.78, 2.15, 2.25, -0.45, 0.45, MAT.TECH);
-      pushOrientedBox(origin, tan, w.n, -0.72, 0.72, 2.25, 2.30, -0.40, 0.40, MAT.PORTAL);
-      pushObjCylinder(-0.52, 1.88, 2.18, -0.25, 0.04, MAT.BRONZE);
-      pushObjCylinder(0.52, 1.88, 2.18, -0.25, 0.04, MAT.BRONZE);
+      // Curved bronze power busbar conduits linking the 3 sodium-ion battery towers
+      pushCapsuleLimb(toLocal(-0.52, 1.92, -0.10), toLocal(-0.08, 1.96, -0.10), 0.024, 0.024, MAT.FIN, 10, 4);
+      pushCapsuleLimb(toLocal(-0.08, 1.96, -0.10), toLocal(0.36, 1.92, -0.10), 0.024, 0.024, MAT.FIN, 10, 4);
+      // Articulated gimbal solar PV array braced on twin space-frame struts
+      pushCapsuleLimb(toLocal(-0.44, 1.84, -0.18), toLocal(-0.34, 2.24, -0.02), 0.036, 0.028, MAT.BRONZE, 12, 4);
+      pushCapsuleLimb(toLocal(0.28, 1.84, -0.18), toLocal(0.18, 2.24, -0.02), 0.036, 0.028, MAT.BRONZE, 12, 4);
+      pushOrientedBox(origin, tan, w.n, -0.78, 0.44, 2.20, 2.27, -0.34, 0.36, MAT.TECH);
+      pushOrientedBox(origin, tan, w.n, -0.72, 0.38, 2.27, 2.31, -0.29, 0.31, MAT.PORTAL);
+      // Helical vertical-axis Darrieus micro wind turbine on right flank
+      pushCapsuleLimb(toLocal(0.68, 1.05, 0.18), toLocal(0.68, 2.26, 0.18), 0.030, 0.018, MAT.TECH, 12, 4);
+      for (let hb = 0; hb < 3; hb++) {
+        const a0 = (hb / 3) * TAU;
+        const a1 = a0 + 1.8;
+        pushCapsuleLimb(
+          toLocal(0.68 + Math.cos(a0) * 0.16, 1.48, 0.18 + Math.sin(a0) * 0.16),
+          toLocal(0.68 + Math.cos(a1) * 0.16, 2.18, 0.18 + Math.sin(a1) * 0.16),
+          0.018,
+          0.014,
+          MAT.FIN,
+          10,
+          4,
+          true,
+        );
+      }
     } else if (idx === 7) {
-      // 2030-2033 · Jumeaux climatiques & villes-eponges: Architectural City + Sponge Canal + Twin Grid
-      // River sponge canal right through the middle
-      pushOrientedBox(origin, tan, w.n, -0.82, 0.82, 1.05, 1.14, -0.12, 0.14, MAT.EMIT);
-      const buildings: Array<[number, number, number, number, number]> = [
-        [-0.64, -0.34, -0.38, -0.18, 0.78],
-        [-0.22, 0.14, -0.42, -0.18, 1.15],
-        [0.24, 0.64, -0.38, -0.18, 0.88],
-        [-0.56, -0.16, 0.18, 0.42, 0.96],
-        [0.08, 0.62, 0.18, 0.42, 0.68],
-      ];
-      for (const [u0, u1, d0, d1, h] of buildings) {
-        pushOrientedBox(origin, tan, w.n, u0, u1, 1.05, 1.05 + h, d0, d1, MAT.SCULPT);
-        // Living green roof canopy pad
-        pushOrientedBox(origin, tan, w.n, u0 - 0.02, u1 + 0.02, 1.05 + h, 1.12 + h, d0 - 0.02, d1 + 0.02, MAT.EMIT);
+      // 2030-2033 · Jumeaux climatiques & villes-eponges: Cylindrical Bio-Towers, Arched Canal Bridge, Turbine & Lidar Twin
+      pushOrientedBox(origin, tan, w.n, -0.84, 0.84, 1.05, 1.11, -0.12, 0.14, MAT.EMIT);
+      for (let b = 0; b < 4; b++) {
+        const dA = -0.22 + b * 0.11;
+        const dB = dA + 0.11;
+        const yA = 1.14 + Math.sin((b / 4) * Math.PI) * 0.18;
+        const yB = 1.14 + Math.sin(((b + 1) / 4) * Math.PI) * 0.18;
+        pushCapsuleLimb(toLocal(0, yA, dA), toLocal(0, yB, dB), 0.055, 0.055, MAT.WOOD, 12, 4, true);
       }
-      // Digital twin wireframe ring hovering above city
-      pushOrientedBox(origin, tan, w.n, -0.80, 0.80, 2.48, 2.54, -0.46, 0.46, MAT.PORTAL);
+      const bioTowers: Array<[number, number, number, number]> = [
+        [-0.54, -0.28, 0.14, 0.86],
+        [-0.08, -0.32, 0.17, 1.24],
+        [0.44, -0.28, 0.15, 0.96],
+        [-0.42, 0.28, 0.16, 1.02],
+        [0.34, 0.28, 0.14, 0.74],
+      ];
+      for (const [bu, bd, rad, bh] of bioTowers) {
+        pushObjCylinder(bu, 1.05, 1.05 + bh * 0.65, bd, rad, MAT.SCULPT);
+        pushObjCylinder(bu, 1.05 + bh * 0.65, 1.05 + bh, bd, rad * 0.78, MAT.PORTAL);
+        pushObjTorus(bu, 1.05 + bh * 0.66, bd, rad * 1.15, 0.028, Math.PI * 0.5, MAT.WOOD);
+        pushObjSphere(bu, 1.05 + bh + 0.06, bd, rad * 0.72, MAT.EMIT, true);
+      }
+      pushCapsuleLimb(toLocal(0.72, 1.05, 0.05), toLocal(0.72, 2.18, 0.05), 0.032, 0.018, MAT.TECH, 12, 4);
+      const hub = toLocal(0.72, 2.18, 0.09);
+      for (let bl = 0; bl < 3; bl++) {
+        const a = (bl / 3) * TAU + 0.2;
+        pushCapsuleLimb(hub, toLocal(0.72 + Math.cos(a) * 0.28, 2.18 + Math.sin(a) * 0.28, 0.11), 0.022, 0.008, MAT.SCULPT, 10, 4, true);
+      }
+      pushObjTorus(0, 2.52, 0, 0.76, 0.025, Math.PI * 0.5, MAT.PORTAL);
+      pushObjTorus(0, 2.52, 0, 0.64, 0.018, 0.22, MAT.EMIT);
+      for (const lu of [-0.52, 0.52]) {
+        pushCapsuleLimb(toLocal(lu, 2.50, 0), toLocal(lu * 0.7, 1.85, 0), 0.012, 0.008, MAT.EMIT, 8, 3);
+      }
     } else if (idx === 8) {
-      // 2034-2036 · Acier vert & fusion pilote: Magnetic Confinement Tokamak Fusion Torus
-      pushObjCylinder(0, 1.05, 1.48, 0, 0.34, MAT.TECH);
-      pushObjTorus(0, 2.02, 0, 0.56, 0.16, Math.PI * 0.5, MAT.EMIT);
-      // Magnetic D-field coil frames around torus
-      for (let c = 0; c < 6; c++) {
-        const a = (c / 6) * TAU;
-        const cu = Math.cos(a) * 0.56;
-        const cd = Math.sin(a) * 0.56;
-        pushObjTorus(cu, 2.02, cd, 0.25, 0.045, 0.15, MAT.TECH);
+      // 2034-2036 · Acier vert & fusion pilote: Magnetic Confinement Tokamak + 10 D-Coils + Green H2 Tanks
+      // Central cryostat support base & vertical solenoid stack
+      pushCapsuleLimb(toLocal(0.14, 1.05, 0), toLocal(0.14, 1.48, 0), 0.46, 0.34, MAT.TECH, 24, 5);
+      pushCapsuleLimb(toLocal(0.14, 1.48, 0), toLocal(0.14, 2.38, 0), 0.18, 0.16, MAT.FIN, 18, 5, true);
+      // Glowing plasma torus
+      pushObjTorus(0.14, 1.94, 0, 0.52, 0.14, Math.PI * 0.5, MAT.EMIT);
+      // 10 radially oriented D-shaped superconducting field coils around the torus
+      for (let c = 0; c < 10; c++) {
+        const a = (c / 10) * TAU;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        const cr = 0.52;
+        const pBot = toLocal(0.14 + ca * (cr - 0.19), 1.66, sa * (cr - 0.19));
+        const pOutB = toLocal(0.14 + ca * (cr + 0.21), 1.72, sa * (cr + 0.21));
+        const pOutT = toLocal(0.14 + ca * (cr + 0.21), 2.16, sa * (cr + 0.21));
+        const pTop = toLocal(0.14 + ca * (cr - 0.19), 2.22, sa * (cr - 0.19));
+        pushCapsuleLimb(pBot, pOutB, 0.028, 0.028, MAT.TECH, 10, 3, true);
+        pushCapsuleLimb(pOutB, pOutT, 0.028, 0.028, MAT.TECH, 10, 3, true);
+        pushCapsuleLimb(pOutT, pTop, 0.028, 0.028, MAT.TECH, 10, 3, true);
+        pushCapsuleLimb(pTop, pBot, 0.028, 0.028, MAT.PORTAL, 10, 3, true);
+      }
+      // Twin Green Hydrogen (H2) electrolyzer tanks flanking left side
+      for (const hd of [-0.18, 0.18]) {
+        pushObjCylinder(-0.62, 1.05, 1.88, hd, 0.11, MAT.SCULPT);
+        pushObjSphere(-0.62, 1.88, hd, 0.11, MAT.FIN, true);
+      }
+      pushCapsuleLimb(toLocal(-0.62, 1.72, -0.18), toLocal(-0.62, 1.72, 0.18), 0.024, 0.024, MAT.EMIT, 10, 4);
+      pushCapsuleLimb(toLocal(-0.56, 1.56, 0), toLocal(-0.24, 1.68, 0), 0.022, 0.022, MAT.EMIT, 10, 4);
+      // Bioclimatic glulam timber dome arch ribs spanning over the tokamak (matching painting 09)
+      for (const rz of [-0.30, 0, 0.30]) {
+        let prevArch = toLocal(-0.78, 1.05, rz);
+        for (let seg = 1; seg <= 6; seg++) {
+          const ang = (seg / 6) * Math.PI;
+          const pt = toLocal(-Math.cos(ang) * 0.78, 1.05 + Math.sin(ang) * 1.52, rz);
+          pushCapsuleLimb(prevArch, pt, 0.026, 0.026, MAT.WOOD, 10, 4);
+          prevArch = pt;
+        }
       }
     } else if (idx === 9) {
-      // 2036-2039 · Robotique frugale & regeneration: Autonomous Solar Agro-Robot Rover
-      // 4 articulated wheels
-      for (const wu of [-0.46, 0.46]) {
-        for (const wd of [-0.32, 0.32]) {
-          pushObjCylinder(wu, 1.05, 1.24, wd, 0.12, MAT.TECH);
+      // 2036-2039 · Robotique frugale & regeneration: Sculpted Solar Agro-Robot Rover + Stereo Sensor Head
+      for (const wu of [-0.42, 0.42]) {
+        pushCapsuleLimb(toLocal(wu, 1.19, -0.34), toLocal(wu, 1.19, 0.34), 0.035, 0.035, MAT.TECH, 12, 4);
+        for (const wd of [-0.30, 0.30]) {
+          const wDir = wd > 0 ? 0.08 : -0.08;
+          pushCapsuleLimb(toLocal(wu, 1.19, wd), toLocal(wu, 1.19, wd + wDir), 0.135, 0.135, MAT.TECH, 20, 4, true);
+          pushObjSphere(wu, 1.19, wd + wDir * 0.6, 0.06, MAT.FIN);
         }
       }
-      // Rover chassis + acoustic sensor dome + top solar wing
-      pushOrientedBox(origin, tan, w.n, -0.52, 0.52, 1.22, 1.46, -0.28, 0.28, MAT.PORTAL);
-      pushObjCylinder(-0.22, 1.46, 1.88, 0, 0.045, MAT.TECH);
-      pushOrientedBox(origin, tan, w.n, -0.34, -0.10, 1.88, 2.04, -0.12, 0.14, MAT.EMIT);
-      pushOrientedBox(origin, tan, w.n, -0.62, 0.62, 2.15, 2.22, -0.38, 0.38, MAT.FIN);
-      pushObjCylinder(0.28, 1.46, 2.15, 0, 0.04, MAT.TECH);
-      // Glowing restored bio-sprouts beneath chassis
-      for (const fu of [-0.18, 0.08, 0.34]) {
-        pushObjSphere(fu, 1.12, 0.34, 0.07, MAT.EMIT);
+      pushCapsuleLimb(toLocal(-0.46, 1.38, 0), toLocal(0.46, 1.38, 0), 0.18, 0.21, MAT.PORTAL, 20, 6, true);
+      const shPt = toLocal(0.18, 1.54, 0.06);
+      const elPt = toLocal(0.32, 1.98, 0.18);
+      const hdPt = toLocal(0.06, 1.66, 0.38);
+      pushCapsuleLimb(shPt, elPt, 0.048, 0.036, MAT.TECH, 14, 5, true);
+      pushCapsuleLimb(elPt, hdPt, 0.036, 0.028, MAT.SCULPT, 14, 5, true);
+      pushObjSphere(0.06, 1.66, 0.38, 0.085, MAT.EMIT);
+      // Stereo optical/acoustic sensor eye lenses
+      pushCapsuleLimb(toLocal(0.01, 1.68, 0.44), toLocal(-0.01, 1.64, 0.51), 0.024, 0.024, MAT.FIN, 10, 4, true);
+      pushCapsuleLimb(toLocal(0.11, 1.68, 0.44), toLocal(0.13, 1.64, 0.51), 0.024, 0.024, MAT.FIN, 10, 4, true);
+      pushCapsuleLimb(toLocal(-0.28, 1.50, -0.10), toLocal(-0.28, 2.22, -0.04), 0.038, 0.028, MAT.TECH, 12, 4);
+      pushCapsuleLimb(toLocal(0.08, 1.50, -0.10), toLocal(0.08, 2.22, -0.04), 0.038, 0.028, MAT.TECH, 12, 4);
+      pushOrientedBox(origin, tan, w.n, -0.70, 0.56, 2.20, 2.26, -0.42, 0.30, MAT.TECH);
+      pushOrientedBox(origin, tan, w.n, -0.64, 0.50, 2.26, 2.30, -0.37, 0.25, MAT.FIN);
+      for (const [fu, fh] of [[-0.14, 0.22], [0.06, 0.28], [0.24, 0.20]] as const) {
+        pushCapsuleLimb(toLocal(fu, 1.05, 0.38), toLocal(fu, 1.05 + fh, 0.39), 0.022, 0.012, MAT.WOOD, 10, 4);
+        pushObjSphere(fu, 1.07 + fh, 0.39, 0.062, MAT.EMIT);
       }
     } else if (idx === 10) {
-      // 2040-2043 · Medecine CRISPR & interfaces sans barrieres: Monumental 3D DNA Double Helix
+      // 2040-2043 · Medecine CRISPR & interfaces sans barrieres: Sculpted 3D DNA Helix + Cas9 Molecular Scissor Clamp
       for (const phase of [0, Math.PI]) {
         pushParametric(
           (u, v) => {
@@ -1337,29 +1850,70 @@ export function createWebGLMuseum(
           },
         );
       }
-      // Horizontal CRISPR glowing base-pair rungs
+      // Sculpted cylindrical CRISPR nucleotide base-pair rungs with center bond spheres
       for (let r = 0; r < 8; r++) {
         const y = 1.2 + r * 0.22;
         const ang = (r / 8) * TAU * 1.4;
         const cu = Math.cos(ang) * 0.34;
-        pushOrientedBox(origin, tan, w.n, -Math.abs(cu), Math.abs(cu), y - 0.025, y + 0.025, -0.04, 0.04, MAT.EMIT);
+        const cd = Math.sin(ang) * 0.34;
+        pushCapsuleLimb(toLocal(-cu, y, -cd), toLocal(cu, y, cd), 0.024, 0.024, r === 4 ? MAT.FIN : MAT.EMIT, 10, 4, true);
+        pushObjSphere(0, y, 0, r === 4 ? 0.085 : 0.048, r === 4 ? MAT.FIN : MAT.EMIT);
+      }
+      // Molecular Cas9 Precision Editing Clamp Ring surrounding active site (y = 2.08)
+      pushObjTorus(0, 2.08, 0, 0.52, 0.045, 0.35, MAT.FIN);
+      // Barrier-free spiral museum ramp wrapping gently around base (matching inclusive rotunda image 11)
+      let prevRamp = toLocal(-0.64, 1.06, 0);
+      for (let rs = 1; rs <= 12; rs++) {
+        const rf = rs / 12;
+        const rAng = Math.PI + rf * Math.PI * 1.35;
+        const pt = toLocal(Math.cos(rAng) * 0.64, 1.06 + rf * 0.42, Math.sin(rAng) * 0.64);
+        pushCapsuleLimb(prevRamp, pt, 0.036, 0.036, MAT.WOOD, 10, 4);
+        prevRamp = pt;
       }
     } else {
-      // 2044-2046 · Grand Finale Diorama: Lunar South-Pole Outpost & Closed-Loop Habitats
-      // Twin pressurized geodesic habitat domes
-      pushObjSphere(-0.95, 1.05, -0.15, 0.68, MAT.SCULPT, true);
-      pushObjSphere(0.95, 1.05, 0.15, 0.56, MAT.SCULPT, true);
-      // Connecting pressurized airlock bridge
-      pushOrientedBox(origin, tan, w.n, -0.55, 0.55, 1.05, 1.44, -0.18, 0.18, MAT.TECH);
-      pushOrientedBox(origin, tan, w.n, -0.45, 0.45, 1.22, 1.30, -0.20, 0.20, MAT.EMIT);
-      // Central optical lunar relay spire & orbital communications rings
-      pushObjCylinder(0, 1.44, 3.15, -0.45, 0.10, MAT.TECH);
-      pushObjTorus(0, 2.95, -0.45, 0.52, 0.04, 0.35, MAT.EMIT);
-      pushObjSphere(0, 3.32, -0.45, 0.18, MAT.EMIT);
-      // Solar & closed-loop radiator wings
-      pushOrientedBox(origin, tan, w.n, -2.05, -1.55, 1.35, 1.44, -0.45, 0.45, MAT.PORTAL);
-      pushOrientedBox(origin, tan, w.n, 1.55, 2.05, 1.35, 1.44, -0.45, 0.45, MAT.PORTAL);
+      // 2044-2046 · Grand Finale Diorama: Lunar South-Pole Outpost, Bioreactor, Rover & Parabolic Relay
+      pushObjTorus(0, 1.07, 0, 1.98, 0.12, Math.PI * 0.5, MAT.PLINTH);
+      pushObjSphere(-0.98, 1.05, -0.12, 0.68, MAT.SCULPT, true);
+      pushObjTorus(-0.98, 1.08, -0.12, 0.69, 0.032, 0, MAT.TECH);
+      pushObjTorus(-0.98, 1.08, -0.12, 0.69, 0.032, Math.PI * 0.5, MAT.FIN);
+      pushObjSphere(0.98, 1.05, 0.14, 0.56, MAT.SCULPT, true);
+      pushObjTorus(0.98, 1.08, 0.14, 0.57, 0.028, 0, MAT.TECH);
+      // Closed-loop algae photobioreactor tower next to left dome
+      pushObjCylinder(-1.62, 1.05, 1.92, 0.18, 0.16, MAT.PORTAL);
+      pushObjTorus(-1.62, 1.48, 0.18, 0.175, 0.025, Math.PI * 0.5, MAT.EMIT);
+      pushObjSphere(-1.62, 1.94, 0.18, 0.14, MAT.EMIT, true);
+      // Cylindrical pressurized airlock tunnel connecting both domes
+      pushCapsuleLimb(toLocal(-0.56, 1.28, -0.02), toLocal(0.56, 1.28, 0.02), 0.22, 0.22, MAT.TECH, 20, 6);
+      pushObjTorus(-0.18, 1.28, 0, 0.235, 0.022, 0, MAT.EMIT);
+      pushObjTorus(0.18, 1.28, 0, 0.235, 0.022, 0, MAT.EMIT);
+      // Miniature 6-wheel lunar regolith exploration rover beside front airlock
+      pushCapsuleLimb(toLocal(0.16, 1.20, 0.55), toLocal(0.56, 1.20, 0.55), 0.075, 0.085, MAT.SCULPT, 12, 4, true);
+      for (const rwu of [0.18, 0.36, 0.54]) {
+        for (const rwd of [0.46, 0.64]) {
+          pushObjSphere(rwu, 1.11, rwd, 0.048, MAT.FIN);
+        }
+      }
+      // Sculpted Parabolic Deep-Space Dish Antenna above right plateau
+      pushCapsuleLimb(toLocal(0.98, 1.60, 0.14), toLocal(0.98, 1.96, 0.14), 0.06, 0.045, MAT.TECH, 12, 4);
+      pushCapsuleLimb(toLocal(0.98, 1.96, 0.14), toLocal(1.18, 2.26, 0.28), 0.08, 0.34, MAT.PORTAL, 24, 6, true);
+      pushCapsuleLimb(toLocal(1.06, 2.08, 0.20), toLocal(1.30, 2.42, 0.36), 0.018, 0.014, MAT.FIN, 10, 4, true);
+      // Central optical lunar relay spire & dual orbital communications halos
+      pushCapsuleLimb(toLocal(0, 1.32, -0.45), toLocal(0, 3.25, -0.45), 0.14, 0.055, MAT.TECH, 18, 6);
+      pushObjTorus(0, 2.86, -0.45, 0.60, 0.036, 0.38, MAT.EMIT);
+      pushObjTorus(0, 2.86, -0.45, 0.44, 0.028, -0.52, MAT.FIN);
+      pushObjSphere(0, 3.38, -0.45, 0.17, MAT.EMIT);
+      // Sleek closed-loop solar radiator wings
+      pushOrientedBox(origin, tan, w.n, -2.02, -1.58, 1.38, 1.44, -0.42, 0.42, MAT.PORTAL);
+      pushOrientedBox(origin, tan, w.n, 1.58, 2.02, 1.38, 1.44, -0.42, 0.42, MAT.PORTAL);
     }
+
+    // Architectural overhead museum track-spotlight housing aimed at each exhibit
+    const spotBase: Vec3 = [w.obj[0] + w.n[0] * 0.65, H - 0.14, w.obj[2] + w.n[2] * 0.65];
+    const spotStemEnd: Vec3 = [w.obj[0] + w.n[0] * 0.65, H - 0.58, w.obj[2] + w.n[2] * 0.65];
+    const spotLensEnd: Vec3 = [w.obj[0] + w.n[0] * 0.46, H - 0.90, w.obj[2] + w.n[2] * 0.46];
+    pushCapsuleLimb(spotBase, spotStemEnd, 0.028, 0.024, MAT.TECH, 10, 4);
+    pushCapsuleLimb(spotStemEnd, spotLensEnd, 0.085, 0.105, MAT.TECH, 14, 4, true);
+    pushEllipsoid(spotLensEnd[0], spotLensEnd[1], spotLensEnd[2], 0.082, 0.06, 0.082, MAT.EMIT, 0, 0, 0, 12, 8);
   });
 
   // Floor, ceiling, sky dome, garden backdrop
@@ -1583,19 +2137,21 @@ export function createWebGLMuseum(
     const vec3 SUN=${sunGlsl}, SKY=${skyGlsl}, BOUNCE=${bounceGlsl};
     float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
     float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
-    float fbm(vec2 p){ float a=.5,v=0.; for(int i=0;i<4;i++){ v+=a*vn(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return v; }
+    float fbm(vec2 p){ float a=.5,v=0.; for(int i=0;i<3;i++){ v+=a*vn(p); p=mat2(1.6,1.2,-1.2,1.6)*p+3.1; a*=.5; } return v; }
     float sdf(vec2 q){ return texture(u_sdf,vec2((q.x+14.)/28.,(q.y+108.)/124.)).r; }
     float ov(vec2 q){ float m=9.; for(int i=0;i<4;i++) m=min(m,length((q-OC[i].xy)/OC[i].zw)); return m; }
     float g_w=0.;
     float mull(vec2 q){ vec2 a=vec2(.82,.57); float u=abs(fract(dot(q,a)/1.75)-.5)*1.75, v=abs(fract(dot(q,vec2(-a.y,a.x))/5.2)-.5)*5.2, w=.022+g_w; return mix(smoothstep(.047-w,.047+w,min(u,v)),.92,smoothstep(.1,.42,g_w)); }
     float roofLight(vec3 p,vec3 d){ vec2 r=p.xz+d.xz/d.y*(H+.6-p.y); float e=ov(r), b=.025+(H-p.y)*.008; float a=1.-smoothstep(1.-b,1.+b,e); if(a<.002) return 0.;
       return a*(.62+.38*smoothstep(.34,.58,fbm(r*.85+4.)))*mull(r); }
+    float roofBeamFast(vec3 p,vec3 d){ vec2 r=p.xz+d.xz/d.y*(H+.6-p.y); float e=ov(r), b=.04+(H-p.y)*.01; float a=1.-smoothstep(1.-b,1.+b,e); if(a<.004) return 0.;
+      return a*mull(r); }
     float wideLight(vec3 p,vec3 d){ vec2 r=p.xz+d.xz/d.y*(H+.6-p.y); float e=ov(r), b=.05+(H-p.y)*.012; float a=1.-smoothstep(1.-b,1.+b,e); if(a<.002) return 0.;
       float bars=smoothstep(.18,.5,abs(sin(dot(r,vec2(.82,.57))*1.05))); return a*bars*(.6+.4*smoothstep(.34,.6,fbm(r*.7+4.))); }
     float glassLight(vec3 p){ float t=(11.-p.x)/L.x; if(t<0.) return 0.; vec3 q=p+L*t; if(q.z>12.||q.z<-4.||q.y>H) return 0.;
       float f=abs(fract((q.z+3.7)/.7+.5)-.5)*.7, b=abs(fract((q.z+4.)/3.2+.5)-.5)*3.2, y=abs(q.y-2.9);
       return smoothstep(.1-g_w,.17+g_w,f)*smoothstep(.06-g_w,.1+g_w,b)*smoothstep(.04-g_w,.08+g_w,y); }
-    float shadow(vec3 p){ float r=1.,t=.05; for(int i=0;i<12;i++){ vec3 q=p+L*t; if(q.y>H||q.x>11.) break; float d=sdf(q.xz); r=min(r,8.*d/t); if(r<.01) return 0.; t+=clamp(d,.07,.8); } return clamp(r,0.,1.); }
+    float shadow(vec3 p){ float r=1.,t=.06; for(int i=0;i<8;i++){ vec3 q=p+L*t; if(q.y>H||q.x>11.) break; float d=sdf(q.xz); r=min(r,8.*d/t); if(r<.01) return 0.; t+=clamp(d,.12,.95); } return clamp(r,0.,1.); }
     float caster(vec3 p,vec2 c,float rad,float top){ vec2 l=L.xz; float t=dot(c-p.xz,l)/dot(l,l); if(t<0.) return 1.; vec3 q=p+L*t; if(q.y>top) return 1.; float soft=.12+t*.06; return smoothstep(rad-soft,rad+soft,length(q.xz-c)); }
     vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
     vec3 finish(vec3 c){ c=aces(c*.9); c=mix(c,c*c*(3.-2.*c),.34); c=pow(c,vec3(1./2.2));
@@ -1686,80 +2242,248 @@ export function createWebGLMuseum(
           : ""
       }
       vec3 alb=epWall; float gloss=0.; vec3 glow=vec3(0.);
-      if(v_m==0||v_m==3){ vec2 w=vec2(abs(v_u)>.5?v_u:p.x+p.z,p.y); float row=floor(w.y/.92); vec2 c=vec2(w.x/1.84+.5*mod(row,2.),w.y/.92); vec2 id=floor(c), f=fract(c);
+      float specMat=0.; float roughMod=1.;
+      vec3 tb=normalize(abs(n.y)<.9?cross(vec3(0.,1.,0.),n):vec3(1.,0.,0.));
+      vec3 bb=cross(n,tb);
+      if(v_m==0||v_m==3){
+        vec2 w=vec2(abs(v_u)>.5?v_u:p.x+p.z,p.y);
+        float row=floor(w.y/.92); vec2 c=vec2(w.x/1.84+.5*mod(row,2.),w.y/.92); vec2 id=floor(c), f=fract(c);
         float tone=h21(id*.137+1.3); float jt=min(min(f.x,1.-f.x)*1.84,min(f.y,1.-f.y)*.92);
-        alb*=(.95+.09*tone)*(.94+.14*fbm(w*vec2(1.2,6.)+tone*9.)); alb*=mix(1.,.975+.05*smoothstep(.42,.68,fbm(w*vec2(9.,17.)+tone*5.)),fineK); alb*=mix(1.,mix(.74,1.,smoothstep(0.,.012+g_w*.8,jt)),mix(.35,1.,fineK));
+        float pore=fbm(w*vec2(5.5,9.5)+tone*7.);
+        float stoneG=fbm(w*vec2(1.4,6.)+tone*9.);
+        alb*=(.94+.10*tone)*(.90+.18*stoneG);
+        alb*=mix(1.,.96+.07*smoothstep(.38,.72,pore),fineK);
+        alb*=mix(1.,mix(.72,1.,smoothstep(0.,.014+g_w*.8,jt)),mix(.35,1.,fineK));
+        // Subtle physical travertine relief bump (main pass & nearby surfaces only)
+        if(fineK > 0.05 && u_my > 0.){
+          float poreX=fbm((w+vec2(.025,0.))*vec2(5.5,9.5)+tone*7.);
+          float poreY=fbm((w+vec2(0.,.025))*vec2(5.5,9.5)+tone*7.);
+          n=normalize(n-(tb*(poreX-pore)+bb*(poreY-pore))*1.6*fineK);
+        }
+        // Architectural museum skirting baseboard (y < 0.20) & upper crown cornice cove (y > 6.86)
+        if(v_m==0 && p.x<11.1){
+          float sk=1.-smoothstep(.16,.21,p.y);
+          float skLip=exp(-abs(p.y-.20)*52.);
+          alb=mix(alb,epFloor*.75,sk*.72);
+          alb=mix(alb,epAccent*.7,skLip*.45);
+          float cov=smoothstep(6.82,6.96,p.y);
+          alb=mix(alb,alb*.80,cov*.55);
+          glow+=epShaft*smoothstep(6.92,7.18,p.y)*.08;
+        }
         ${
           isFuturistic
             ? `if(v_m==0){
           if(epIdx==0){
-            // Vintage oak wainscoting lower dado + brass dado rail
+            // Vintage framed oak wainscoting dado + brushed brass rail + linen plaster above
             float dado=1.-smoothstep(1.06,1.12,p.y);
-            float rail=exp(-abs(p.y-1.12)*38.);
+            float rail=exp(-abs(p.y-1.12)*36.);
             float slat=abs(fract(w.x*3.2)-.5);
-            vec3 woodDado=vec3(.30,.19,.10)*(.88+.22*fbm(vec2(w.x*2.5,p.y*12.)))*mix(.78,1.,smoothstep(0.,.04,slat));
+            float panelU=abs(fract(w.x*.85)-.5);
+            float panelV=abs((p.y-.62)/.36);
+            float mldg=exp(-abs(max(panelU/.40,panelV)-.86)*28.)*dado;
+            float wGrain=fbm(vec2(w.x*3.2,p.y*16.));
+            vec3 woodDado=vec3(.28,.17,.09)*(.84+.30*wGrain)*mix(.76,1.,smoothstep(0.,.04,slat));
+            woodDado*=1.-mldg*.35;
             alb=mix(alb,woodDado,dado);
-            alb=mix(alb,epAccent*.9,rail*.85);
+            alb=mix(alb,epAccent*.95,rail*.9);
+            specMat=max(specMat,max(rail*.9,dado*.35));
+            // Fine woven museum linen weave on upper plaster
+            float weave=(sin(w.x*38.)*sin(w.y*38.))*.03*fineK*(1.-dado);
+            alb*=1.+weave;
           }else if(epIdx==1){
-            // Vertical fluted architectural concrete & acoustic ribs
-            float rib=smoothstep(.15,.85,abs(sin(w.x*11.)));
-            alb*=mix(.86,1.06,rib);
+            // Board-formed fluted acoustic concrete ribs with real vertical bump
+            float phase=w.x*11.;
+            float rib=smoothstep(.15,.85,abs(sin(phase)));
+            float dRib=cos(phase)*sign(sin(phase));
+            n=normalize(n-tb*dRib*.14*fineK);
+            float rev=exp(-abs(fract(w.y/1.84)-.5)*75.);
+            alb*=mix(.84,1.08,rib);
+            alb=mix(alb,epStone*1.2,rev*.55);
+            specMat=max(specMat,rev*.6);
           }else if(epIdx==2){
-            // Rammed earth organic horizontal mineral strata
-            float strata=sin(p.y*5.6+fbm(w*1.4)*3.2)*.5+.5;
-            alb*=mix(.86,1.08,strata);
+            // Rammed earth organic horizontal geological strata + sandstone relief
+            float strataP=p.y*5.6+fbm(w*1.4)*3.2;
+            float strata=sin(strataP)*.5+.5;
+            alb*=mix(.84,1.10,strata);
+            n=normalize(n-bb*cos(strataP)*.10*fineK);
           }else{
-            // Futuristic chamfered aerospace hull armor + holographic hairline seams
-            float hull=abs(fract(w.x*.42+abs(fract(w.y*.45)-.5)*.32)-.5);
+            // Chamfered aerospace ceramic & anodized hull plates with beveled seams
+            float pat=fract(w.x*.42+abs(fract(w.y*.45)-.5)*.32)-.5;
+            float hull=abs(pat);
             float seam=1.-smoothstep(.008,.025,hull);
             alb=mix(alb,epStone*1.12,smoothstep(.12,.22,hull)*.35);
+            n=normalize(n-tb*sign(pat)*(1.-smoothstep(.0,.06,hull))*.16*fineK);
             glow+=epAccent*seam*.24;
+            specMat=.35;
           }
         }
-        if(v_m==3){ alb=mix(epStone,epAccent,.24); glow=epAccent*.24; }`
-            : ""
-        } }
-      else if(v_m==1){ if(p.x>11.15){ alb=${isFuturistic ? "vec3(.24,.32,.48)" : "vec3(.86,.76,.6)"}*(.86+.2*fbm(p.xz*.7)); float g=abs(fract(p.x/1.6+.5)-.5)*1.6; alb*=mix(1.,mix(.8,1.,smoothstep(0.,.02+g_w,g)),mix(.3,1.,fineK)); }
-        else { float f=fbm(p.xz*.42); alb=epFloor*(.9+.2*f);
+        if(v_m==3){ alb=mix(epStone,epAccent,.24); glow=epAccent*.24; specMat=.45; }`
+            : `if(v_m==0){
+          float weave=(sin(w.x*34.)*sin(w.y*34.))*.025*fineK;
+          alb*=1.+weave;
+        }`
+        }
+      }
+      else if(v_m==1){
+        if(p.x>11.15){
+          alb=${isFuturistic ? "vec3(.24,.32,.48)" : "vec3(.86,.76,.6)"}*(.84+.24*fbm(p.xz*.7));
+          float g=abs(fract(p.x/1.6+.5)-.5)*1.6;
+          alb*=mix(1.,mix(.76,1.,smoothstep(0.,.02+g_w,g)),mix(.3,1.,fineK));
+        } else {
+          float f=fbm(p.xz*.42);
+          alb=epFloor*(.88+.24*f);
+          float jointMask=0.;
+          // Brushed brass/metal threshold inlays beneath the 3 epoch doorways
+          float doorZDist=min(min(abs(p.z+18.),abs(p.z+46.)),abs(p.z+74.));
+          float thresh=1.-smoothstep(.34,.42,doorZDist);
+          float threshGroove=sin(p.x*22.)*.06;
           ${
             isFuturistic
               ? `if(epIdx==0){
-            // Vintage warm herringbone oak parquet strips
-            vec2 pq=vec2(p.x+p.z,p.x-p.z)*1.55;
+            // Staggered herringbone oak parquet + classic museum crimson runner carpet
+            float cellX=floor(p.x*1.6), cellZ=floor(p.z*1.6);
+            float alt=mod(cellX+cellZ,2.);
+            vec2 pq=alt<.5?vec2(p.x+p.z,p.x-p.z):vec2(p.x-p.z,p.x+p.z);
+            pq*=1.55;
             float strip=fract(pq.x*2.);
-            float plank=h21(floor(vec2(pq.x*2.,pq.y*.6)));
-            alb=vec3(.26,.16,.09)*(.78+.34*plank+.18*fbm(pq*vec2(8.,1.5)))*mix(.82,1.,smoothstep(0.,.05,min(strip,1.-strip)));
+            float endSeam=fract(pq.y*.65);
+            float edge=min(min(strip,1.-strip),min(endSeam,1.-endSeam)*.65);
+            float plank=h21(floor(vec2(pq.x*2.,pq.y*.65)));
+            float grain=fbm(vec2(pq.x*4.5,pq.y*22.)+plank*5.);
+            alb=vec3(.25,.15,.085)*(.76+.36*plank+.20*grain)*mix(.74,1.,smoothstep(0.,.045,edge));
+            n=normalize(n+vec3(cos(pq.x*12.56)*(1.-smoothstep(.0,.05,edge)),0.,sin(pq.y*4.08)*(1.-smoothstep(.0,.05,edge)))*.08*fineK);
+            jointMask=1.-smoothstep(.0,.05,edge);
+            // Woven crimson museum gallery carpet runner down center aisle
+            float crp=1.-smoothstep(1.36,1.42,abs(p.x));
+            float trim=smoothstep(1.26,1.31,abs(p.x))*(1.-smoothstep(1.35,1.38,abs(p.x)));
+            float weaveC=(fbm(p.xz*28.)-.5)*.22+(sin(p.x*75.)*sin(p.z*75.))*.05;
+            vec3 carpetCol=mix(vec3(.26,.045,.065),vec3(.78,.58,.20),trim)*(1.+weaveC);
+            float crpMask=crp*smoothstep(11.,9.5,p.z)*smoothstep(-17.4,-16.8,p.z);
+            alb=mix(alb,carpetCol,crpMask);
+            roughMod=mix(roughMod,0.12,crpMask);
           }else if(epIdx==1){
-            // Cloud hub cyber grid floor lines
+            // Dark basalt-slate terrazzo tiles with quartz sparkle + brushed titanium joints
+            vec2 tc=fract(p.xz*.55);
+            float tj=min(min(tc.x,1.-tc.x),min(tc.y,1.-tc.y));
+            float tLine=1.-smoothstep(.008,.024,tj);
+            float flecks=smoothstep(.64,.88,vn(p.xz*34.))+smoothstep(.76,.94,vn(p.xz*58.+7.))*.6;
+            alb=mix(alb,epStone*.48,flecks*.28);
+            alb=mix(alb,vec3(.22,.28,.38),tLine*.7);
             float gx=abs(fract(p.x*.5)-.5), gz=abs(fract(p.z*.5)-.5);
-            float grid=(1.-smoothstep(.01,.03,min(gx,gz)))*smoothstep(5.5,1.5,abs(p.x));
-            glow+=epAccent*grid*.16;
+            float grid=(1.-smoothstep(.008,.024,min(gx,gz)))*smoothstep(5.5,1.5,abs(p.x));
+            glow+=epAccent*grid*.15;
+            jointMask=tLine;
           }else if(epIdx==2){
-            // Living stone courtyard pavers with mossy grout
-            vec2 gp=fract(p.xz*.42);
-            float grout=1.-smoothstep(.012,.038,min(min(gp.x,1.-gp.x),min(gp.y,1.-gp.y)));
-            alb=mix(alb,vec3(.12,.30,.18),grout*.65);
+            // Honed limestone courtyard flagstones with moss-tinted mortar joints
+            vec2 gp=fract(p.xz*.48+vec2(.15*floor(p.z*.48),0.));
+            float tj=min(min(gp.x,1.-gp.x),min(gp.y,1.-gp.y));
+            float grout=1.-smoothstep(.012,.042,tj);
+            float trav=fbm(p.xz*4.2);
+            alb*=mix(.86,1.12,trav);
+            alb=mix(alb,vec3(.11,.28,.17),grout*.72);
+            jointMask=grout;
           }else{
-            // 2046 quantum corridor geometric matrix
+            // Satin-matte graphite & brass/cyan geometric museum floor tiles
             float qx=abs(fract(p.x*.65+p.z*.25)-.5), qz=abs(fract(p.z*.65-p.x*.25)-.5);
-            float hexLine=(1.-smoothstep(.008,.024,min(qx,qz)))*smoothstep(6.,1.5,abs(p.x));
+            float seamD=min(qx,qz);
+            float hexLine=(1.-smoothstep(.008,.022,seamD))*smoothstep(6.2,1.5,abs(p.x));
+            float plateVar=h21(floor(vec2(p.x*.65+p.z*.25,p.z*.65-p.x*.25)));
+            alb*=.86+.22*plateVar;
             glow+=mix(vec3(.22,.82,1.),epAccent,.5)*hexLine*.22;
+            jointMask=1.-smoothstep(.0,.028,seamD);
           }`
-              : ""
+              : `vec2 tc=fract(p.xz*.52);
+          float tj=min(min(tc.x,1.-tc.x),min(tc.y,1.-tc.y));
+          float grout=1.-smoothstep(.008,.024,tj);
+          float flecks=smoothstep(.66,.90,vn(p.xz*36.));
+          alb*=mix(1.,.90,flecks*.18);
+          alb=mix(alb,alb*.72,grout*.65);
+          jointMask=grout;`
           }
-          float sp=fbm(p.xz*19.), sp2=fbm(p.xz*33.+3.); float near=1.-smoothstep(4.,13.,length(u_eye-p)); alb*=1.+near*(.05*smoothstep(.52,.7,sp)-.05*smoothstep(.56,.72,sp2)); gloss=1.; } }
-      else if(v_m==2){ alb=epWall*1.04; }
-      else if(v_m==4){ alb=${frameCol}*(.8+.4*fbm(vec2(p.x+p.z,p.y)*vec2(3.,48.))); }
-      else if(v_m==5){ alb=epAccent*(.62+.3*fbm(vec2(p.x*2.2+p.z*.2,p.z*24.+p.x*7.))); }
+          if(abs(p.x)<2.25){
+            vec3 metalThresh=mix(vec3(.34,.28,.18),epStone*.7,float(epIdx>0))*(1.+threshGroove);
+            alb=mix(alb,metalThresh,thresh*.85);
+            roughMod=mix(roughMod,1.25,thresh);
+          }
+          float near=1.-smoothstep(4.,13.,length(u_eye-p));
+          if(near > 0.02 && u_my > 0.){
+            float sp=fbm(p.xz*19.), sp2=fbm(p.xz*33.+3.);
+            alb*=1.+near*(.06*smoothstep(.50,.70,sp)-.05*smoothstep(.56,.72,sp2));
+          }
+          gloss=(1.-jointMask*.82)*roughMod;
+        }
+      }
+      else if(v_m==2){
+        // Coffered architectural concrete/acoustic ceiling bays
+        vec2 cf=fract(p.xz/3.6);
+        float cEdge=min(min(cf.x,1.-cf.x),min(cf.y,1.-cf.y));
+        float coffer=smoothstep(.04,.12,cEdge);
+        float cNoise=fbm(p.xz*2.8);
+        alb=epWall*mix(.86,1.06,coffer)*(.92+.14*cNoise);
+      }
+      else if(v_m==4){ alb=${frameCol}*(.78+.44*fbm(vec2(p.x+p.z,p.y)*vec2(3.,48.))); }
+      else if(v_m==5){
+        // Rich woven fabric / hammered patina accent
+        float pat=fbm(vec2(p.x*18.,p.z*18.+p.y*12.));
+        alb=epAccent*(.58+.36*pat);
+        specMat=.55;
+      }
       else if(v_m==6){ vec2 w=vec2(atan(n.z,n.x)*1.5+p.x*.2,p.y); float e=.035; float hA=fbm(w*1.5)+.42*fbm(w*5.2), hX=fbm((w+vec2(e,0.))*1.5)+.42*fbm((w+vec2(e,0.))*5.2), hY=fbm((w+vec2(0.,e))*1.5)+.42*fbm((w+vec2(0.,e))*5.2);
-        vec3 t=normalize(cross(vec3(0.,1.,0.),n)); n=normalize(n-(t*(hX-hA)+vec3(0.,1.,0.)*(hY-hA))/e*.24); alb=epStone*(.5+.56*hA); }
+        vec3 t=normalize(cross(vec3(0.,1.,0.),n)); n=normalize(n-(t*(hX-hA)+vec3(0.,1.,0.)*(hY-hA))/e*.26); alb=epStone*(.48+.60*hA); }
       else if(v_m==7){ float riser=1.-abs(n.y); float rPulse=.88+.12*sin(u_time*1.4); alb=epWall*(.84+.2*abs(n.y)); glow=${isFuturistic ? "epAccent*pow(riser,2.0)*1.35*rPulse" : "vec3(1.,.72,.42)*pow(riser,3.)*.95"}; }
-      else if(v_m==8){ float vein=abs(fbm(vec2(p.x+p.z,p.y)*2.6)-.5); alb=epStone*(.84+.16*fbm(vec2(p.x-p.z,p.y)*1.5))*mix(.91,1.,smoothstep(.0,.035,vein)); }
-      else if(v_m==10){ alb=${isFuturistic ? "vec3(.08,.07,.05)" : "vec3(.035,.03,.026)"}; }
-      else if(v_m==11){ alb=epAccent*(.92+.28*fbm(vec2(p.z*16.,p.y*.9))); glow=epAccent*.42; }
-      else if(v_m==13){ alb=epStone*(.96+.18*fbm(p.xz*vec2(1.3,2.1)+p.y)); }
-      else if(v_m==14){ vec2 w=vec2(p.x+p.z,p.y); alb=vec3(.30,.18,.09)*(.82+.34*fbm(vec2(w.x*3.,w.y*16.))); }
-      else if(v_m==15){ vec2 w=vec2(p.x+p.z,p.y); float seam=1.-smoothstep(.01,.03,abs(fract(w.y*1.4)-.5)); alb=mix(vec3(.07,.10,.16),epStone,.24)*(.9+.2*fbm(w*5.)); glow+=epAccent*seam*.08; }
+      else if(v_m==8){
+        // Museum Carrara / alabaster marble with multi-octave veins & crystal grain bump
+        vec2 mp=vec2(p.x+p.z*1.2,p.y*1.3);
+        float warp=fbm(mp*2.2);
+        float vein=abs(sin((mp.x+mp.y*.6)*3.2+warp*5.5));
+        float fineVein=abs(fbm(mp*7.5)-.5);
+        float cGrain=fbm(mp*24.);
+        alb=epStone*(.84+.20*fbm(mp*1.5))*mix(.76,1.06,smoothstep(.04,.22,vein))*mix(.90,1.02,smoothstep(.0,.035,fineVein));
+        n=normalize(n+(tb*(cGrain-.5)+bb*(vein-.5))*.12*fineK);
+        specMat=.42;
+      }
+      else if(v_m==10){
+        // Cast museum bronze with warm brushed micro-grain & subtle oxidized patina
+        float br=fbm(vec2((p.x+p.z)*14.,p.y*36.));
+        alb=mix(${isFuturistic ? "vec3(.11,.085,.055)" : "vec3(.045,.035,.028)"},vec3(.24,.18,.10),br*.55);
+        specMat=.72;
+      }
+      else if(v_m==11){
+        // Burnished brushed museum brass / champagne metal
+        float br=fbm(vec2(p.z*22.+p.x*14.,p.y*2.));
+        alb=epAccent*(.86+.32*br); glow=epAccent*.38;
+        specMat=.88;
+      }
+      else if(v_m==13){
+        // Honed Travertine / Limestone museum pedestals + brushed reveal band
+        vec2 mp=p.xz*1.6+vec2(p.y*.8,p.y*1.4);
+        float pores=fbm(mp*8.);
+        float strata=fbm(vec2(p.x+p.z,p.y*3.2));
+        float band=exp(-abs(p.y-.90)*56.);
+        alb=epStone*(.88+.22*strata)*mix(.93,1.04,pores);
+        alb=mix(alb,epAccent*.85,band*.42);
+        n=normalize(n+(tb*(pores-.5)+bb*(strata-.5))*.10*fineK);
+        specMat=.28;
+      }
+      else if(v_m==14){
+        // Satin carved walnut & oak wood cathedral rings
+        vec2 w=vec2(p.x+p.z,p.y);
+        float ring=sin(fbm(w*vec2(2.6,8.))*9.+w.x*3.5)*.5+.5;
+        float fiber=fbm(vec2(w.x*6.,w.y*32.));
+        alb=mix(vec3(.22,.12,.06),vec3(.38,.22,.11),ring*.65+fiber*.35);
+        n=normalize(n+tb*(fiber-.5)*.11*fineK);
+        specMat=.24;
+      }
+      else if(v_m==15){
+        // Brushed anodized titanium chassis & precision machined seams
+        vec2 w=vec2(p.x+p.z,p.y);
+        float seam=1.-smoothstep(.008,.026,abs(fract(w.y*1.4)-.5));
+        float brush=fbm(vec2(w.x*28.,w.y*5.));
+        alb=mix(vec3(.07,.10,.16),epStone,.26)*(.84+.28*brush);
+        n=normalize(n+bb*(brush-.5)*.10*fineK);
+        glow+=epAccent*seam*.08;
+        specMat=.68;
+      }
       else if(v_m==16){
         float livePulse=1.;
         if(epIdx==0){ livePulse=.84+.16*sin(p.y*42.-u_time*7.); }
@@ -1771,29 +2495,43 @@ export function createWebGLMuseum(
       }
       float d0=sdf(p.xz+n.xz*.5);
       float ao= n.y>.5 ? smoothstep(-.02,1.1,sdf(p.xz)) : n.y<-.5 ? smoothstep(-.02,1.8,sdf(p.xz)) : clamp(d0/.5,0.,1.)*smoothstep(-.1,.7,p.y)*smoothstep(-.1,.8,H-p.y);
-      if(v_m>=6 && v_m<=8 || v_m>=13) ao=.74+.26*smoothstep(0.,1.2,p.y);
+      if(v_m>=6 && v_m<=8 || v_m>=13) ao=.72+.28*smoothstep(0.,1.2,p.y);
       ao=${isFuturistic ? ".58+.42*ao" : ".36+.64*ao"};
       if(v_m==1&&p.x<11.){ ao*=mix(.58,1.,smoothstep(2.35,2.75,length(p.xz-vec2(.5,-9.5))))*mix(.58,1.,smoothstep(2.25,2.65,length(p.xz-vec2(0.,-32.))))*mix(.58,1.,smoothstep(2.35,2.75,length(p.xz-vec2(0.,-60.)))); }
       float pool=1.-smoothstep(.72,2.3,ov(p.xz));
       vec3 amb=mix(BOUNCE,SKY,n.y*.5+.5)*(${isFuturistic ? ".64" : ".43"}+.4*pool)*ao;
       float ndl=max(dot(n,L),0.), s=0.;
-      if(ndl>0.){ s=max(roofLight(p,L),glassLight(p)); if(s>.004){ s*=shadow(p+n*.05); if(v_m!=8) s*=caster(p,vec2(.5,-9.5),1.1,5.4)*caster(p,vec2(0.,-32.),1.15,3.4)*caster(p,vec2(0.,-60.),1.15,4.5); } }
-      vec3 c=alb*(amb+SUN*ndl*s*.66);
+      if(ndl>0.){
+        s=max(roofLight(p,L),glassLight(p));
+        if(s>.004 && u_my>0.){
+          s*=shadow(p+n*.05);
+          if(v_m!=8) s*=caster(p,vec2(.5,-9.5),1.1,5.4)*caster(p,vec2(0.,-32.),1.15,3.4)*caster(p,vec2(0.,-60.),1.15,4.5);
+        }
+      }
+      // Soft marble/skin subsurface wrap lighting on sculpted statues
+      float lightTerm=v_m==8?max((dot(n,L)+.32)/1.32,0.)*max(s,.35):ndl*s;
+      vec3 c=alb*(amb+SUN*lightTerm*.68);
       if(n.x<-.5 && v_m!=4){ c+=alb*epShaft*wideLight(p,L2)*max(dot(n,L2),0.)*1.9; }
       vec3 V=normalize(u_eye*vec3(1.,u_my,1.)-vec3(p.x,p.y*u_my,p.z));
-      if(v_m==15){ vec3 Hvec=normalize(L+V); c+=epStone*pow(max(dot(n,Hvec),0.),24.)*.38; }
+      if(specMat>0.01){
+        vec3 Hvec=normalize(L+V);
+        float specPow=v_m==13?18.:(v_m==8?26.:(v_m==10||v_m==11?36.:24.));
+        float specGain=specMat*.52;
+        vec3 specCol=(v_m==5||v_m==10||v_m==11)?epAccent:epStone;
+        c+=specCol*pow(max(dot(n,Hvec),0.),specPow)*specGain;
+      }
       c+=glow;
-      if(gloss>.9 && u_my>0.){
+      if(gloss>.05 && u_my>0.){
         vec2 uv=gl_FragCoord.xy/u_res; float dist=length(u_eye-p);
-        float wob=(fbm(p.xz*1.5)-.5)*.004, lod=clamp(.7+dist*.07,0.,3.2);
-        vec3 r=pow(textureLod(u_refl,uv+vec2(wob,wob*.6),lod).rgb,vec3(2.2));
-        c=mix(c,r,${isFuturistic ? ".10+.52" : ".055+.5"}*pow(1.-max(V.y,0.),4.2));
+        float wob=(vn(p.xz*2.2)-.5)*.0045;
+        vec3 r=pow(texture(u_refl,uv+vec2(wob,wob*.6)).rgb,vec3(2.2));
+        c=mix(c,r,(${isFuturistic ? ".10+.52" : ".055+.5"}*pow(1.-max(V.y,0.),4.2))*clamp(gloss,0.,1.));
       }
       float dist=length(u_eye-p); c=mix(c,${fogGlsl},(1.-exp(-dist*.0066))*.24);
-      if(u_q>.62 && u_my>0.){ g_w=.04; vec3 ro=u_eye, rd=(p-ro)/dist; float span=min(dist,20.), st=span/7., a=0.;
+      if(u_q>.62 && u_my>0.){ g_w=.04; vec3 ro=u_eye, rd=(p-ro)/dist; float span=min(dist,20.), st=span/4., a=0.;
         float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-        for(int i=0;i<7;i++){ vec3 q=ro+rd*(float(i)+j)*st; a+=roofLight(q,L); }
-        c+=epShaft*a/7.*(span/20.)*${isFuturistic ? ".20" : ".13"}; }
+        for(int i=0;i<4;i++){ vec3 q=ro+rd*(float(i)+j)*st; a+=roofBeamFast(q,L); }
+        c+=epShaft*a*.25*(span/20.)*${isFuturistic ? ".20" : ".13"}; }
       o=vec4(finish(c),1.);
     }`,
   );
@@ -1973,6 +2711,40 @@ export function createWebGLMuseum(
     "u_time",
   ]);
 
+  // Holographic "CLICK ME" pointing hand shader above each clickable statue
+  const holoCueProg = compileProgram(
+    quadVs,
+    `#version 300 es
+    precision highp float;
+    in vec2 v;
+    uniform sampler2D u_t;
+    uniform vec3 u_accent;
+    uniform float u_fade, u_time, u_alpha;
+    out vec4 o;
+    void main(){
+      vec4 t=texture(u_t,vec2(v.x,1.-v.y));
+      if(t.a<0.01) discard;
+      float scan=.86+.14*sin(v.y*110.-u_time*6.5);
+      float sweep=exp(-pow(fract(v.y-u_time*.45)-.5,2.)*42.)*.28;
+      float pulse=.90+.10*sin(u_time*3.6);
+      vec3 holoCol=(t.rgb+u_accent*sweep*t.a)*scan*pulse;
+      float a=t.a*u_alpha*u_fade;
+      o=vec4(holoCol*a,a);
+    }`,
+  );
+  const holoCueUni = getUniforms(holoCueProg, [
+    "u_vp",
+    "u_c",
+    "u_r",
+    "u_u",
+    "u_my",
+    "u_t",
+    "u_accent",
+    "u_fade",
+    "u_time",
+    "u_alpha",
+  ]);
+
   let destroyed = false;
   let dirty = true;
   const createdTextures: WebGLTexture[] = [];
@@ -2003,12 +2775,12 @@ export function createWebGLMuseum(
     return tex;
   };
 
-  const pendingFirstFour = 0;
   let firstFrameDone = false;
+  let logoDone = typeof Image === "undefined";
   let readyFired = false;
 
   const notifyReadyIfDone = () => {
-    if (!destroyed && !readyFired && firstFrameDone && pendingFirstFour <= 0) {
+    if (!destroyed && !readyFired && firstFrameDone && logoDone) {
       readyFired = true;
       options.onReady?.();
     }
@@ -2106,7 +2878,13 @@ export function createWebGLMuseum(
 
       if (wallLogoTex) gl.deleteTexture(wallLogoTex);
       wallLogoTex = uploadTexture(logoCanvas, false);
+      logoDone = true;
       dirty = true;
+      notifyReadyIfDone();
+    };
+    logoImg.onerror = () => {
+      logoDone = true;
+      notifyReadyIfDone();
     };
     logoImg.src = "/logo.png";
   }
@@ -2295,6 +3073,73 @@ export function createWebGLMuseum(
     void document.fonts.ready.then(buildTextTextures);
   }
 
+  // Minimal translucent "CLICK ME" + clean pointing-down hand hologram cue
+  const holoCueTex: WebGLTexture | null = (() => {
+    if (typeof document === "undefined") return null;
+    const cw = 384;
+    const ch = 300;
+    const c = document.createElement("canvas");
+    c.width = cw;
+    c.height = ch;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+
+    // 1) Simple minimal pill badge ("CLICK ME")
+    const px = 48;
+    const py = 20;
+    const pw = cw - 96;
+    const ph = 74;
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(px, py, pw, ph, ph * 0.5);
+    ctx.fillStyle = "rgba(10, 20, 40, 0.72)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(224, 242, 254, 0.85)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = "#F8FAFC";
+    ctx.font = `600 36px ${fontFamily}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("CLICK ME", cw * 0.5, py + ph * 0.52);
+    ctx.restore();
+
+    // 2) Clean minimalist cursor-style pointing-down hand icon
+    ctx.save();
+    ctx.translate(cw * 0.5, 118);
+    ctx.shadowColor = "rgba(125, 211, 252, 0.65)";
+    ctx.shadowBlur = 14;
+
+    ctx.beginPath();
+    // Clean single minimalist pointer hand silhouette pointing down
+    ctx.moveTo(-24, 4);
+    ctx.lineTo(24, 4);
+    ctx.quadraticCurveTo(34, 4, 34, 16);
+    ctx.lineTo(34, 60);
+    ctx.quadraticCurveTo(34, 72, 22, 72);
+    ctx.lineTo(10, 72);
+    ctx.lineTo(10, 128);
+    ctx.quadraticCurveTo(10, 140, 0, 140);
+    ctx.quadraticCurveTo(-10, 140, -10, 128);
+    ctx.lineTo(-10, 72);
+    ctx.lineTo(-28, 72);
+    ctx.quadraticCurveTo(-44, 72, -44, 56);
+    ctx.quadraticCurveTo(-44, 42, -26, 42);
+    ctx.lineTo(-24, 42);
+    ctx.closePath();
+
+    ctx.fillStyle = "rgba(186, 230, 253, 0.34)";
+    ctx.fill();
+    ctx.strokeStyle = "#F0F9FF";
+    ctx.lineWidth = 4;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    ctx.restore();
+    return uploadTexture(c, false);
+  })();
+
   // Half-resolution reflection framebuffer
   let reflTex: WebGLTexture | null = null;
   const reflFbo = gl.createFramebuffer();
@@ -2303,19 +3148,19 @@ export function createWebGLMuseum(
   let reflH = 0;
 
   const allocReflTarget = (w: number, h: number) => {
-    reflW = Math.max(2, w >> 1);
-    reflH = Math.max(2, h >> 1);
+    reflW = Math.max(2, w >> 2);
+    reflH = Math.max(2, h >> 2);
     if (reflTex) gl.deleteTexture(reflTex);
     reflTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, reflTex);
     gl.texStorage2D(
       gl.TEXTURE_2D,
-      Math.floor(Math.log2(Math.max(reflW, reflH))) + 1,
+      1,
       gl.RGBA8,
       reflW,
       reflH,
     );
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -2360,7 +3205,7 @@ export function createWebGLMuseum(
   let fadeStart = 0;
   let viewW = 1;
   let viewH = 1;
-  let resScale = isCoarsePointer ? 0.75 : 1;
+  let resScale = isCoarsePointer ? 0.72 : 0.92;
   let avgDt = 0.016;
   let lastScaleDrop = 0;
   let rafId = 0;
@@ -2413,7 +3258,7 @@ export function createWebGLMuseum(
 
   const resizeCanvas = () => {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.6) * resScale;
+    const dpr = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.0 : 1.18) * resScale;
     const w = Math.max(2, Math.round(rect.width * dpr));
     const h = Math.max(2, Math.round(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h || !reflTex) {
@@ -2662,6 +3507,54 @@ export function createWebGLMuseum(
     });
     gl.depthMask(true);
     gl.disable(gl.BLEND);
+
+    // Floating holographic "CLICK ME" pointing-hand cues hovering over every clickable statue
+    if (!isRefl && holoCueTex) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      gl.useProgram(holoCueProg);
+      gl.uniformMatrix4fv(holoCueUni.u_vp, false, vpMat);
+      gl.uniform1f(holoCueUni.u_my, 1);
+      gl.uniform1i(holoCueUni.u_t, 0);
+      gl.uniform1f(holoCueUni.u_fade, fadeK);
+      gl.uniform1f(holoCueUni.u_time, animTime);
+      gl.bindTexture(gl.TEXTURE_2D, holoCueTex);
+      const holoHeights = [3.18, 3.18, 3.38, 3.34, 3.24, 3.20, 3.02, 3.26, 3.06, 3.02, 3.56, 4.26];
+      const epAccents: Array<[number, number, number]> = [
+        toLinear(parseCssColor(options.epochs?.[0]?.accent || "#F4CA5E")),
+        toLinear(parseCssColor(options.epochs?.[1]?.accent || "#38BDF8")),
+        toLinear(parseCssColor(options.epochs?.[2]?.accent || "#4ADE80")),
+        toLinear(parseCssColor(options.epochs?.[3]?.accent || "#F4CA5E")),
+      ];
+      for (const w of works) {
+        if (focusedIdx === w.i) continue;
+        const hx = w.obj[0];
+        const hz = w.obj[2];
+        const dx = cam.x - hx;
+        const dz = cam.z - hz;
+        const dist = Math.hypot(dx, dz) || 1;
+        if (dist > 34) continue;
+        const alphaDist = Math.min(1, Math.max(0, (34 - dist) / 10));
+        const toCam: [number, number, number] = [dx / dist, 0, dz / dist];
+        const rightDir = cross2D(toCam);
+        const bob = reducedMotion ? 0 : Math.sin(animTime * 2.8 + w.i * 0.85) * 0.055;
+        const hw = w.side === 0 ? 0.44 : 0.32;
+        const hh = (hw * 300) / 384;
+        const baseY = holoHeights[w.i] ?? 3.2;
+        const epIdx = w.i < 3 ? 0 : w.i < 6 ? 1 : w.i < 9 ? 2 : 3;
+        gl.uniform3fv(holoCueUni.u_accent, epAccents[epIdx] ?? epAccents[0]);
+        gl.uniform1f(holoCueUni.u_alpha, alphaDist * 0.88);
+        drawQuad(
+          holoCueUni,
+          [hx, baseY + bob, hz],
+          [rightDir[0] * hw, 0, rightDir[2] * hw],
+          [0, hh, 0],
+        );
+      }
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
   };
 
   const tick = (now: number) => {
@@ -2671,10 +3564,10 @@ export function createWebGLMuseum(
     prevTime = now;
     if (!visible) return;
 
-    if (rawDt < 0.6 && Math.abs(currS) >= 0 && Math.abs(targetS - currS) > 0.001) {
-      avgDt += (rawDt - avgDt) * 0.08;
-      if (avgDt > 0.026 && resScale > 0.5 && now - lastScaleDrop > 900) {
-        resScale = Math.max(0.5, resScale * 0.84);
+    if (rawDt < 0.6 && (dirty || Math.abs(targetS - currS) > 0.001)) {
+      avgDt += (rawDt - avgDt) * 0.12;
+      if (avgDt > 0.022 && resScale > 0.54 && now - lastScaleDrop > 450) {
+        resScale = Math.max(0.54, resScale * 0.85);
         lastScaleDrop = now;
         avgDt = 0.016;
         resizeCanvas();
@@ -2790,7 +3683,7 @@ export function createWebGLMuseum(
       Math.abs(goalPitch - lookPitch) < 0.001;
 
     const ambientDue =
-      !reducedMotion && resScale > 0.55 && now - lastAmbientDraw > 42;
+      !reducedMotion && resScale > 0.55 && now - lastAmbientDraw > 85;
     if (!dirty && settled && !ambientDue) return;
     dirty = false;
     if (!reducedMotion) {
@@ -2799,7 +3692,7 @@ export function createWebGLMuseum(
     }
 
     aspect = viewW / viewH;
-    fov = aspect < 0.8 ? 1.3 : aspect < 1.2 ? 1.16 : 1.04;
+    fov = aspect < 0.6 ? 1.44 : aspect < 0.8 ? 1.32 : aspect < 1.2 ? 1.16 : 1.04;
 
     const sp = sampleRoute(clamp(currS, 0, maxS));
     const walkPose: CameraPose = {
@@ -2880,7 +3773,6 @@ export function createWebGLMuseum(
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, reflTex);
-    gl.generateMipmap(gl.TEXTURE_2D);
     gl.viewport(0, 0, viewW, viewH);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     renderPass(false);
@@ -3035,7 +3927,7 @@ export function createWebGLMuseum(
       const halfU = w.side === 0 ? 2.5 : 1.02;
       const halfD = w.side === 0 ? 1.5 : 0.76;
       const minY = 0;
-      const maxY = w.side === 0 ? 3.6 : 2.95;
+      const maxY = w.side === 0 ? 4.85 : 4.05;
       const rel: [number, number, number] = [
         o[0] - w.obj[0],
         o[1],
@@ -3149,9 +4041,9 @@ export function createWebGLMuseum(
       }
     },
     hold() {
-      if (flingVel) {
+      if (flingVel || Math.abs(targetS - currS) > 0.2) {
         flingVel = 0;
-        targetS = clamp(targetS, currS - 0.35, currS + 0.35);
+        targetS = clamp(targetS, currS - 0.2, currS + 0.2);
         dirty = true;
       }
     },
@@ -3242,20 +4134,27 @@ export function createWebGLMuseum(
     },
     walkTo(nx: number, ny: number) {
       const { o, d } = screenRay(nx, ny);
-      if (d[1] >= -0.02) return false;
+      if (d[1] >= -0.04) return false;
       const t = -o[1] / d[1];
+      if (t <= 0 || t > 14) return false;
       const hx = o[0] + d[0] * t;
       const hz = o[2] + d[2] * t;
       if (hx > 11 || rayOccluded(o, d, t)) return false;
+      // Keep click-to-walk inside the visitor's current room unless walking through an open doorway
+      const currRoomStart = activeRoom <= 0 ? 12 : doorZs[activeRoom - 1];
+      const currRoomEnd = activeRoom >= doorZs.length ? -104 : doorZs[activeRoom];
       let bestDist2 = 1e9;
       let bestS = targetS;
       for (const pt of route) {
+        if (pt.z > currRoomStart + 0.5 || pt.z < currRoomEnd - 0.5) continue;
         const d2 = (pt.x - hx) ** 2 + (pt.z - hz) ** 2;
         if (d2 < bestDist2) {
           bestDist2 = d2;
           bestS = pt.s;
         }
       }
+      flingVel = 0;
+      allowFastStep = false;
       targetS = clamp(bestS, 0, maxS);
       dirty = true;
       return true;
@@ -3356,6 +4255,7 @@ export function createWebGLMuseum(
       gl.deleteProgram(haloProg);
       gl.deleteProgram(textProg);
       gl.deleteProgram(doorProg);
+      gl.deleteProgram(holoCueProg);
     },
   };
 }

@@ -7,7 +7,7 @@ import { ThemeToggleButton } from "@/components/common/theme-toggle-button";
 
 const links = [
   { href: "/", label: "Visiter le musée" },
-  { href: "/docs", label: "Guide du projet" },
+  { href: "/docs", label: "Guide du visiteur" },
 ];
 
 export function Navbar() {

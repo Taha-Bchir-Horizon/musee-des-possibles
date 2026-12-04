@@ -3,69 +3,76 @@ import Link from "next/link";
 import { MarketingArticle } from "@/components/common/marketing-article";
 
 export const metadata: Metadata = {
-  title: "Guide du projet",
-  description: "Architecture et guide de contribution du Musée des possibles.",
+  title: "Guide du visiteur",
+  description:
+    "Découvrir les quatre époques et les aides d'accessibilité du Musée des possibles.",
 };
 
 export default function DocsPage() {
   return (
     <MarketingArticle
-      title="Guide du projet"
-      description="Les repères techniques pour travailler ensemble sur le musée."
+      title="Guide du visiteur"
+      description="Tout ce qu'il faut savoir pour profiter pleinement de la visite, en trois dimensions comme en lecture simplifiée."
     >
-      <h2>Architecture</h2>
+      <h2>Les quatre salles (2006 — 2046)</h2>
       <ul>
         <li>
-          <code>apps/web</code> — interface Next.js, animations Framer Motion et
-          parcours du musée.
+          <strong>Salle I · 2006 — 2016</strong> — De l'arrivée des écrans
+          tactiles à la généralisation du smartphone dans le monde entier.
         </li>
         <li>
-          <code>apps/api</code> — API Express avec Mongoose et MongoDB Atlas.
+          <strong>Salle II · 2016 — 2026</strong> — Science ouverte, vaccins à
+          ARN messager, télescope James-Webb et intelligence artificielle
+          accessible à tous.
         </li>
         <li>
-          <code>packages/types</code> — contrat partagé et collection de
-          démonstration.
+          <strong>Salle III · 2026 — 2036</strong> — Énergie solaire, batteries
+          sans métaux rares, villes-éponges rafraîchies et industrie sobre.
+        </li>
+        <li>
+          <strong>Salle IV · 2036 — 2046</strong> — Robotique douce pour la
+          biodiversité, médecine ciblée et coopération scientifique lunaire.
         </li>
       </ul>
 
-      <h2>Développement local</h2>
+      <h2>Comment explorer</h2>
       <p>
-        Configurez <code>MONGODB_URI</code> dans le fichier <code>.env</code> à
-        la racine et <code>NEXT_PUBLIC_API_URL</code> dans{" "}
-        <code>apps/web/.env.local</code>. Les exemples sont fournis dans les
-        fichiers <code>.env.example</code> correspondants.
+        Faites glisser l'écran (ou utilisez les flèches) pour tourner le regard
+        et avancez vers les portes pour passer d'une décennie à l'autre. Vous
+        pouvez aussi utiliser la barre des époques en bas de l'écran ou le plan
+        en haut à droite.
       </p>
-      <pre>
-        <code>{`pnpm install\npnpm --filter api seed\npnpm dev`}</code>
-      </pre>
       <p>
-        La collection initiale est chargée par le seed. L'interface affiche
-        aussi la collection embarquée avec un message visible si l'API n'est pas
-        joignable.
+        Chaque sculpture est surmontée d'un repère lumineux : cliquez ou touchez
+        une œuvre pour ouvrir son récit complet et écouter son audioguide.
       </p>
 
-      <h2>Contrat des salles</h2>
+      <h2>Accessibilité & confort de lecture</h2>
       <p>
-        Le contrat <code>MuseumExhibit</code> est défini dans{" "}
-        <code>packages/types/src/museum.ts</code>. Coordonnez les changements de
-        champs entre frontend et backend avant de modifier ce contrat.
+        Ouvrez le panneau <strong>Accessibilité</strong> à tout moment pour
+        adapter la visite à vos besoins :
       </p>
-      <p>
-        Les salles à partir de 2026 sont des projections créatives, clairement
-        identifiées dans l'interface et les données.
-      </p>
-
-      <h2>Contribuer</h2>
-      <p>
-        Travaillez sur une branche dédiée, lancez <code>pnpm check-types</code>{" "}
-        et <code>pnpm build</code>, puis ouvrez une pull request vers{" "}
-        <code>main</code>. Ne commitez aucun secret ou URI de base de données.
-      </p>
+      <ul>
+        <li>Trois langues complètes : Français, English et العربية (RTL).</li>
+        <li>
+          <strong>Audioguide naturel & sous-titres en direct</strong> pour
+          écouter chaque salle tout en lisant à l'écran.
+        </li>
+        <li>
+          <strong>Langage simplifié</strong> avec explication des mots-clés sans
+          jargon spécialisé.
+        </li>
+        <li>
+          <strong>Contraste élevé, agrandissement du texte et espacement de
+          lecture</strong>, ainsi qu'un mode 2D léger adapté aux connexions
+          lentes.
+        </li>
+      </ul>
 
       <hr />
       <p>
-        Retour à la <Link href="/">visite du musée</Link> ou consultez le{" "}
-        <Link href="/terms">cadre d'utilisation</Link>.
+        Prêt pour la visite ? <Link href="/">Entrer dans le musée</Link> ou
+        consulter nos <Link href="/terms">conditions d'utilisation</Link>.
       </p>
     </MarketingArticle>
   );

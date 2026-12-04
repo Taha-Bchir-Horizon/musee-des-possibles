@@ -59,6 +59,13 @@ export interface A11yUiStrings {
   contributionsEmpty: string;
   hideBars: string;
   showBars: string;
+  loadingLabel: string;
+  loadingStages: [string, string, string];
+  ephemeralHeading: string;
+  ephemeralBadge: string;
+  ephemeralIntro: string;
+  ephemeralCta: string;
+  ephemeralItems: Array<{ title: string; tag: string; summary: string }>;
 }
 
 export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
@@ -87,7 +94,7 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     reducedMotion: "Réduire les animations",
     reducedMotionDesc: "Désactive les transitions rapides et les mouvements de caméra.",
     liteMode: "Vue 2D Éco / Connexion limitée",
-    liteModeDesc: "Remplace la 3D WebGL par une galerie légère instantanée et économe en batterie.",
+    liteModeDesc: "Remplace la vue 3D par une galerie légère instantanée et économe en batterie.",
     resetPrefs: "Réinitialiser les réglages",
     listen: "Écouter",
     stopListening: "Arrêter l'audio",
@@ -128,6 +135,31 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     contributionsEmpty: "Aucune proposition locale pour l'instant — soyez le premier à imaginer 2046.",
     hideBars: "Masquer les barres",
     showBars: "Afficher les barres",
+    loadingLabel: "Chargement du musée",
+    loadingStages: [
+      "Préparation des quatre salles…",
+      "Chargement des œuvres & textures…",
+      "Ouverture des portes…",
+    ],
+    ephemeralHeading: "Collection Éphémère & Insolite",
+    ephemeralBadge: "Éphémère",
+    ephemeralIntro:
+      "Objets curieux, trouvailles du moment et idées proposées par les visiteurs : une vitrine vivante qui change au fil des contributions.",
+    ephemeralCta: "Proposer une trouvaille",
+    ephemeralItems: [
+      {
+        title: "Le Réveil Olfactif aux Agrumes",
+        tag: "Concours Lépine · Objet curieux",
+        summary:
+          "Plutôt qu'une sonnerie stridente, une capsule diffuse un parfum de café ou d'orange pour réveiller en douceur — preuve que l'invention peut être poétique.",
+      },
+      {
+        title: "Bouteille-Lampe Solaire de Nuit",
+        tag: "Invention frugale · Collectif",
+        summary:
+          "Un litre d'eau purifiée encastré dans un toit diffuse la lumière du jour sans électricité, puis une minuscule batterie solaire éclaire le foyer le soir.",
+      },
+    ],
   },
   en: {
     skipToContent: "Skip to museum content",
@@ -154,7 +186,7 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     reducedMotion: "Reduce motion",
     reducedMotionDesc: "Disables camera transitions and sliding animations.",
     liteMode: "2D Eco Mode / Low connection",
-    liteModeDesc: "Replaces WebGL 3D with a fast, low-data, battery-friendly gallery.",
+    liteModeDesc: "Replaces the 3D gallery with a fast, low-data, battery-friendly view.",
     resetPrefs: "Reset settings",
     listen: "Listen",
     stopListening: "Stop audio",
@@ -193,8 +225,33 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     ],
     contributionsHeading: "Visitor memories saved here",
     contributionsEmpty: "No local contributions yet — be the first to imagine 2046.",
-    hideBars: "",
-    showBars: "",
+    hideBars: "Hide bars",
+    showBars: "Show bars",
+    loadingLabel: "Loading museum",
+    loadingStages: [
+      "Preparing all four epoch rooms…",
+      "Loading exhibits & textures…",
+      "Opening the museum doors…",
+    ],
+    ephemeralHeading: "Ephemeral & Quirky Spotlight",
+    ephemeralBadge: "Ephemeral",
+    ephemeralIntro:
+      "Curious inventions, seasonal highlights, and visitor-submitted discoveries in a rotating showcase.",
+    ephemeralCta: "Suggest a curiosity",
+    ephemeralItems: [
+      {
+        title: "The Citrus Scent Alarm Clock",
+        tag: "Invention Fair · Curious object",
+        summary:
+          "Instead of a harsh buzzer, a warm mist diffuses roasted coffee or orange blossom to wake sleepers gently — proof that engineering can be poetic.",
+      },
+      {
+        title: "Solar Water-Bottle Roof Lamp",
+        tag: "Frugal invention · Grassroots",
+        summary:
+          "A sealed bottle of clean water set into a roof refracts bright daylight indoors without wiring, paired with a tiny solar cell for evening light.",
+      },
+    ],
   },
   ar: {
     skipToContent: "الانتقال مباشرة إلى محتوى المتحف",
@@ -262,6 +319,31 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
     contributionsEmpty: "لا توجد مساهمات محلية بعد — كن أول من يشارك فكرة لعام 2046.",
     hideBars: "إخفاء الأشرطة",
     showBars: "إظهار الأشرطة",
+    loadingLabel: "جارٍ تجهيز المتحف",
+    loadingStages: [
+      "تجهيز القاعات الزمنية الأربع…",
+      "تحميل المعروضات والصور…",
+      "فتح أبواب المتحف…",
+    ],
+    ephemeralHeading: "مختارات مؤقتة وابتكارات طريفة",
+    ephemeralBadge: "معرض مؤقت",
+    ephemeralIntro:
+      "اختراعات غير مألوفة ومشاركات الزوار الحيّة في واجهة متجددة تحتفي بالفضول الإنساني.",
+    ephemeralCta: "اقترح ابتكاراً طريفاً",
+    ephemeralItems: [
+      {
+        title: "المنبه العطري بالبرتقال والقهوة",
+        tag: "مسابقة ليپين · غرض طريف",
+        summary:
+          "بدلاً من الرنين المزعج، يطلق المنبه رذاذاً لطيفاً برائحة القهوة أو الحمضيات لإيقاظ النائم بهدوء وابتسامة.",
+      },
+      {
+        title: "مصباح الزجاجة الشمسية البسيط",
+        tag: "ابتكار مقتصد · مبادرة مجتمعية",
+        summary:
+          "زجاجة ماء نقية مثبّتة في السقف تعكس ضوء النهار داخل الغرفة بلا كهرباء، مع خلية شمسية صغيرة لإضاءة المساء.",
+      },
+    ],
   },
 };
 
@@ -269,6 +351,11 @@ interface LocalizedWorkPatch {
   title: string;
   discipline: string;
   badge: string;
+  client: string;
+  role: string;
+  materials: string;
+  size: string;
+  madeIn: string;
   description: string;
   simpleDescription: string;
   brief: string;
@@ -279,54 +366,77 @@ interface LocalizedWorkPatch {
 
 const enWorks: Record<string, LocalizedWorkPatch> = {
   knowledge: {
-    title: "The Touchscreen Shift",
+    title: "Smartphones & Mobile Phones",
     discipline: "Mobile computing",
     badge: "Historical milestone",
+    client: "Keypad phones to global smartphones",
+    role: "Founding shift",
+    materials: "Multi-touch screen, sensors, cellular networks",
+    size: "Global",
+    madeIn: "Global workshops & consortia",
     description:
-      "Before 2007, physical keypads ruled (Nokia, Motorola, BlackBerry). The original iPhone (June 2007), App Store, and first Android device (2008) turned phones into app-based pocket computers.",
+      "From physical keypad phones to the first multi-touch smartphones (2007), the 50% adoption tipping point (2013), and affordable Android handsets by 2016, mobile phones merged cameras, GPS maps, music, and web access worldwide.",
     simpleDescription:
-      "Between 2006 and 2008, phones with tiny keyboards gave way to touchscreens and apps, turning mobile phones into pocket computers.",
-    brief: "In 2006, mobile phones were mostly built around physical keypads for calls and text messages.",
-    idea: "Multi-touch screens paired with downloadable app stores unleashed an entire mobile software ecosystem.",
-    result: "Billions of people gained a programmable computer that fit inside a pocket.",
+      "Between 2006 and 2016, keypad mobile phones evolved into touchscreen smartphones — putting a camera, GPS map, music player, and the internet inside one phone.",
+    brief: "In 2006, mobile phones mostly made calls and sent texts while photos, music, and navigation required separate gadgets.",
+    idea: "Combining multi-touch displays (2007), app stores (2008), and affordable smartphones across every continent (2013–2016).",
+    result: "By 2016, mobile phone browsing surpassed desktop computers globally, putting maps, translation, and libraries in billions of pockets.",
     glossary: [
       { term: "Multi-touch", explanation: "A touchscreen that detects multiple fingers at once for tapping, pinching, and smooth scrolling." },
+      { term: "Digital convergence", explanation: "When one smartphone combines a camera, music player, GPS map, and web browser." },
     ],
   },
   commons: {
-    title: "Mainstream Tipping Point",
-    discipline: "Mass adoption",
-    badge: "Historical milestone",
+    title: "Everyday Inventors & Frugal Makers",
+    discipline: "Ingenuity & Solidarity",
+    badge: "Inventors & Makers",
+    client: "Independent inventors & community workshops",
+    role: "Frugal invention",
+    materials: "Precision clockwork, solidary 3D printing, natural aromas",
+    size: "Local hubs & open sharing",
+    madeIn: "Paris Invention Fair & citizen fablabs",
     description:
-      "Led by the iPhone 4 and Samsung Galaxy S series, smartphones outsold traditional feature phones and reached roughly 50% ownership across North America, Europe, and parts of Asia by 2013.",
+      "From gentle citrus-scent alarm clocks celebrated at France's invention fair to open 3D-printed prosthetic hands gifted freely to children, independent inventors and grassroots workshops turn clever ideas into everyday relief.",
     simpleDescription:
-      "From 2010 to 2013, smartphones like the iPhone 4 and Galaxy S became more popular than classic keypad phones.",
-    brief: "High-density displays and 3G/4G networks turned smartphones from niche gadgets into everyday essentials.",
-    idea: "Better cameras, instant messaging, and mobile browsers drove adoption past the 50% tipping point.",
-    result: "By 2013, smartphones officially outsold feature phones worldwide.",
+      "Curious inventors and volunteer workshops build clever, helpful objects — from peaceful scent alarm clocks to free 3D-printed mechanical hands for children.",
+    brief: "Life-changing ideas do not only come from giant corporations; often an observant tinkerer spots an overlooked daily need.",
+    idea: "Uniting classic invention-fair ingenuity — brass clockwork gears and soothing sensory domes — with open workshops sharing free 3D prosthetic hand plans.",
+    result: "Thousands of families supported worldwide and joyful proof that a workbench and curiosity can transform everyday life.",
     glossary: [
-      { term: "Feature phone", explanation: "A classic keypad phone made mainly for calls and SMS before app stores existed." },
+      { term: "Invention fair", explanation: "A showcase where independent creators present original, practical, and often surprising objects for daily life." },
+      { term: "Frugal invention", explanation: "A smart, low-cost solution built from simple materials so anyone can use or repair it." },
     ],
   },
   planet: {
-    title: "Global Ubiquity",
-    discipline: "Connected society",
-    badge: "Historical milestone",
+    title: "Happy Accidents in Science",
+    discipline: "Serendipity & Discovery",
+    badge: "Lucky breakthrough",
+    client: "Curious chemists & patient observers",
+    role: "Unexpected discovery",
+    materials: "Plastic-eating enzymes, graphene sheets, observation",
+    size: "Global",
+    madeIn: "Japan, Europe & open networks",
     description:
-      "Affordable Android devices accelerated majority adoption across Africa and developing nations: by 2016, smartphones replaced standalone MP3 players, cameras, and GPS units and surpassed desktop web use.",
+      "From a plastic-eating enzyme spotted by chance outside a Japanese recycling plant (2016) to atom-thin graphene sheets peeled with ordinary tape, attentive scientists turn laboratory surprises into major progress.",
     simpleDescription:
-      "By 2016, affordable smartphones replaced cameras, music players, and GPS devices and became how most people connect to the internet.",
-    brief: "Digital access needed to cross income barriers so communities everywhere could get online.",
-    idea: "Low-cost Android phones unlocked mobile banking, maps, and education across developing markets between 2013 and 2016.",
-    result: "In 2016, daily mobile internet traffic surpassed desktop computers globally.",
+      "Sometimes science leaps forward by happy surprise: in 2016 researchers accidentally spotted natural bacteria that break down plastic bottles for cleaner recycling.",
+    brief: "In science and workshops alike, an unexpected result or odd sample often hides the key to a supposedly unsolvable problem.",
+    idea: "Noticing the unexpected: plastic-digesting enzymes studied in 2016, tape-peeled carbon honeycomb sheets, and distant planets spotted by careful amateurs.",
+    result: "Biological plastic recycling begins to scale and reminds us that attentive human curiosity remains our strongest compass.",
     glossary: [
-      { term: "Digital convergence", explanation: "When one single device combines a camera, music player, GPS map, and web browser." },
+      { term: "Serendipity", explanation: "Making a fortunate, unexpected scientific discovery while looking for something else." },
+      { term: "Enzyme", explanation: "A tiny natural molecule that speeds up chemical reactions, such as breaking down waste plastic." },
     ],
   },
   care: {
-    title: "Global Cloud & Transformers",
+    title: "Cloud Computing & Transformers",
     discipline: "Cloud & AI",
     badge: "Historical milestone",
+    client: "AlphaGo (2016) & Google Research (2017)",
+    role: "Modern backbone",
+    materials: "Cloud containers, Transformer attention architecture",
+    size: "International",
+    madeIn: "Data centers & research labs",
     description:
       "From AlphaGo (2016) to the landmark 'Attention Is All You Need' Transformer paper (2017) and hyperscale cloud computing, machines gained breakthrough capabilities in language and science.",
     simpleDescription:
@@ -339,9 +449,14 @@ const enWorks: Record<string, LocalizedWorkPatch> = {
     ],
   },
   "climate-watch": {
-    title: "mRNA, AlphaFold & James Webb",
+    title: "mRNA Vaccines, AlphaFold & James Webb",
     discipline: "Science & Space",
     badge: "Historical milestone",
+    client: "Open science & space agencies",
+    role: "Triple breakthrough",
+    materials: "Open sequencing, structural AI, infrared mirrors",
+    size: "Biological & cosmic",
+    madeIn: "Global labs & L2 orbit",
     description:
       "Open-sequence sharing produced COVID-19 mRNA vaccines in under a year (2020), AlphaFold predicted ~200 million protein structures, and the James Webb Telescope imaged early galaxies (2022).",
     simpleDescription:
@@ -357,21 +472,31 @@ const enWorks: Record<string, LocalizedWorkPatch> = {
     title: "Generative AI & Inclusive Web",
     discipline: "AI & Accessibility",
     badge: "Present 2026",
+    client: "Open models & European Accessibility Act",
+    role: "Current turning point",
+    materials: "Multimodal assistants, WCAG AAA, audio guides",
+    size: "Universal",
+    madeIn: "Research centers & creators worldwide",
     description:
       "Multimodal AI assistants and open-weights models meet digital accessibility mandates (EAA 2025), making coding, translation, and inclusive design accessible to everyone in 2026.",
     simpleDescription:
       "In 2023–2026, AI helps people write, translate, and learn while websites add audio guides, subtitles, and readable contrast for all visitors.",
     brief: "Technology in 2026 is measured not only by speed, but by who it includes.",
     idea: "Combining open AI companions with built-in voice narration, captions, and low-bandwidth 2D views.",
-    result: "The launchpad from which La Nuit de l'Info 2026 builders imagine the next twenty years.",
+    result: "A shared foundation from which today's creators and citizens imagine the next twenty years.",
     glossary: [
       { term: "Open-weights model", explanation: "An AI model whose learned parameters are published openly so researchers and students can inspect and adapt it." },
     ],
   },
   energy: {
-    title: "Solar Surge & Sodium-Ion Grids",
+    title: "Solar Roofs & Sodium-Ion Grids",
     discipline: "Clean energy",
     badge: "2046 Projection",
+    client: "Energy cooperatives & smart grids",
+    role: "Shifting the mix",
+    materials: "Perovskite solar panels, sodium-ion storage cells",
+    size: "Local & federated",
+    madeIn: "Solar rooftops & pilot districts",
     description:
       "Record solar deployment and stationary sodium-ion battery storage (without scarce lithium) make neighborhood micro-grids the cheapest clean power backbone.",
     simpleDescription:
@@ -387,6 +512,11 @@ const enWorks: Record<string, LocalizedWorkPatch> = {
     title: "Climate Twins & Sponge Cities",
     discipline: "Climate urbanism",
     badge: "2046 Projection",
+    client: "Resilient cities & hydrologists",
+    role: "Adapting cities",
+    materials: "Permeable soils, reopened rivers, 3D climate twins",
+    size: "Metropolitan",
+    madeIn: "Living sponge districts",
     description:
       "Digital climate twins guide cities in replacing heat-trapping asphalt with permeable sponge streets, shaded tree corridors, and reopened rivers — cooling summers by up to 5°C.",
     simpleDescription:
@@ -396,9 +526,14 @@ const enWorks: Record<string, LocalizedWorkPatch> = {
     result: "Cooler, flood-resilient neighborhoods designed safely for children and elders.",
   },
   bioclimatic: {
-    title: "Green Steel, Bio-Homes & Fusion",
+    title: "Green Steel, Timber & Fusion",
     discipline: "Decarbonized industry",
     badge: "2046 Projection",
+    client: "Clean builders & fusion physicists",
+    role: "Heavy decarbonization",
+    materials: "Green hydrogen, printed earth & timber, confined plasma",
+    size: "Continental",
+    madeIn: "Zero-coal steelworks & fusion pilots",
     description:
       "Hydrogen-reduced green steel, robotic earth-and-timber architecture, and magnetic-confinement fusion pilots transform heavy construction and clean baseload power.",
     simpleDescription:
@@ -411,9 +546,14 @@ const enWorks: Record<string, LocalizedWorkPatch> = {
     ],
   },
   regeneration: {
-    title: "Eco-Robotics & Soil Healing",
+    title: "Solar Eco-Robots & Living Soils",
     discipline: "Robotics & Ecology",
     badge: "2046 Projection",
+    client: "Agri-robotics teams & ecologists",
+    role: "Mechanical allies",
+    materials: "Lightweight solar rovers, bio-acoustic sensors",
+    size: "Rural watersheds",
+    madeIn: "Farms & nature reserves",
     description:
       "Lightweight solar field robots weed mechanically without chemical herbicides while bio-acoustic sensors track returning pollinators and birds across rural watersheds.",
     simpleDescription:
@@ -423,9 +563,14 @@ const enWorks: Record<string, LocalizedWorkPatch> = {
     result: "Fertile soils, healthier harvests, and spared rural workers.",
   },
   education: {
-    title: "Precision CRISPR & Zero Barriers",
-    discipline: "Health & Access",
+    title: "CRISPR Medicine & Barrier-Free Access",
+    discipline: "Health & Accessibility",
     badge: "2046 Projection",
+    client: "Genomic hospitals & open schools",
+    role: "Human progress",
+    materials: "Precision gene editing, live voice & sign translation",
+    size: "Universal",
+    madeIn: "Public hospitals & campuses",
     description:
       "Targeted CRISPR therapies cure hereditary illnesses early while real-time voice, plain-language, and sign-language interfaces remove barriers across schools and museums.",
     simpleDescription:
@@ -438,60 +583,85 @@ const enWorks: Record<string, LocalizedWorkPatch> = {
     ],
   },
   horizon: {
-    title: "Lunar Labs & Shared Horizon 2046",
-    discipline: "Space & Future 2046",
+    title: "Lunar Labs & Circular Future 2046",
+    discipline: "Space & Horizon 2046",
     badge: "2046 Finale",
+    client: "Space cooperation & Earth 2046",
+    role: "Shared horizon",
+    materials: "Closed water/oxygen loops, lunar observatories",
+    size: "Cislunar & planetary",
+    madeIn: "Lunar South Pole & Earth",
     description:
       "International research bases at the lunar south pole pioneer 100% closed-loop water and energy recycling — returning circular technology to protect Earth.",
     simpleDescription:
       "By 2046, scientists work together on the Moon and master zero-waste recycling systems that help take care of Earth back home.",
-    brief: "From the 2007 iPhone to 2046, forty years prove technology shines brightest when it serves human solidarity.",
+    brief: "From the 2007 smartphone to 2046, forty years prove technology shines brightest when it serves human solidarity.",
     idea: "Treating space research as a closed-loop sustainability lab benefiting life on Earth.",
-    result: "Now it is our turn at La Nuit de l'Info 2026 to build the first prototypes.",
+    result: "Now it is up to each of us to build the next chapter, starting with a concrete step today.",
   },
 };
 
 const arWorks: Record<string, LocalizedWorkPatch> = {
   knowledge: {
-    title: "التحول إلى اللمس",
+    title: "الهواتف الذكية واللمس",
     discipline: "الحوسبة المحمولة",
     badge: "محطة تاريخية",
+    client: "من الأزرار التقليدية إلى الهواتف الذكية",
+    role: "تحوّل تأسيسي",
+    materials: "شاشات لمس متعددة، حساسات، شبكات خلوية",
+    size: "عالمي",
+    madeIn: "مختبرات وتحالفات عالمية",
     description:
-      "قبل 2007 سادت لوحات المفاتيح الفعلية (نوكيا، موتورولا، بلاك بيري)، ثم حوّل إطلاق آيفون الأول 2007 ومتجر التطبيقات وأندرويد 2008 الهاتف إلى حاسوب جيب.",
+      "من الهواتف ذات الأزرار إلى أولى الهواتف الذكية باللمس (2007)، وصولاً إلى نقطة التحول في 2013 والهواتف الاقتصادية عام 2016، جمع الهاتف المحمول الكاميرا والخرائط والموسيقى والإنترنت في متناول الجميع.",
     simpleDescription:
-      "بين 2006 و2008 تحولت الهواتف ذات الأزرار إلى شاشات لمس وتطبيقات، ليصبح الهاتف حاسوباً صغيراً في الجيب.",
-    brief: "كانت الهواتف تعتمد على الأزرار للمكالمات والرسائل النصية فقط.",
-    idea: "جمع الشاشات اللمسية المتعددة مع متاجر التطبيقات المفتوحة للمطورين.",
-    result: "بداية عصر التطبيقات والحوسبة المحمولة للجميع.",
+      "بين 2006 و2016 تحوّلت الهواتف ذات الأزرار إلى هواتف ذكية باللمس تجمع الكاميرا والخرائط والموسيقى والإنترنت في هاتف واحد.",
+    brief: "كانت الهواتف للمكالمات فقط بينما تطلبت الصور والموسيقى والخرائط أجهزة منفصلة.",
+    idea: "دمج شاشات اللمس السهلة (2007) ومتاجر التطبيقات والهواتف الذكية الميسورة التكلفة في كل القارات.",
+    result: "تفوق تصفح الهاتف على الحاسوب المكتبي عالمياً عام 2016 وأصبحت المعرفة في متناول اليد.",
   },
   commons: {
-    title: "نقطة التحول الجماهيرية",
-    discipline: "الانتشار الواسع",
-    badge: "محطة تاريخية",
+    title: "المبتكرون اليوميون والمصنّعون",
+    discipline: "الإبداع والتضامن",
+    badge: "ابتكارات ومبادرات",
+    client: "مخترعون مستقلون وورش تضامنية",
+    role: "ابتكار مقتصد",
+    materials: "تروس ميكانيكية دقيقة، طباعة ثلاثية، روائح طبيعية",
+    size: "ورش محلية وشبكات مفتوحة",
+    madeIn: "معارض الاختراعات وورش المواطنين",
     description:
-      "بقيادة آيفون 4 وسلسلة سامسونج جالاكسي S، تجاوزت الهواتف الذكية الهواتف التقليدية لتصل لنحو 50% امتلاكاً في أمريكا الشمالية وأوروبا وآسيا بحلول 2013.",
+      "من المنبهات العطرية الهادئة إلى الأطراف الاصطناعية المطبوعة ثلاثياً والمقدّمة مجاناً للأطفال، يثبت المخترعون المستقلون وورش التضامن أن فكرة بسيطة قد تغيّر حياة الآلاف.",
     simpleDescription:
-      "بين 2010 و2013 أصبحت الهواتف الذكية أكثر انتشاراً من الهواتف القديمة في معظم المنازل.",
-    brief: "تطورت الشاشات والشبكات السريعة 3G/4G بسرعة كبيرة.",
-    idea: "دمج التصوير والإنترنت والرسائل الفورية في أجهزة يومية سهلة.",
-    result: "تفوق مبيعات الهواتف الذكية عالمياً لأول مرة نحو عام 2013.",
+      "يبتكر مخترعون ومتطوعون أدوات ذكية وطريفة تخدم الناس، مثل منبه الروائح اللطيفة أو أيدٍ صناعية مطبوعة ثلاثياً تُهدى مجاناً للأطفال.",
+    brief: "لا تولد جميع الأفكار العظيمة في المختبرات الضخمة؛ غالباً ما تبدأ بملاحظة بسيطة لحاجة يومية.",
+    idea: "الجمع بين روح الابتكار اليومي البسيط وورش التصنيع التشاركي للأدوات الطبية الميسّرة.",
+    result: "آلاف العائلات المستفيدة ودليل حيّ على قوة الفضول والإبداع التضامني.",
   },
   planet: {
-    title: "الانتشار العالمي الشامل",
-    discipline: "مجتمع متصل",
-    badge: "محطة تاريخية",
+    title: "الصدفة السعيدة في العلم",
+    discipline: "الصدفة والاكتشاف",
+    badge: "اكتشاف غير متوقع",
+    client: "كيميائيون فضوليون ومراقبون يقظون",
+    role: "اكتشاف مفاجئ",
+    materials: "إنزيمات مفككة للبلاستيك، صفائح جرافين",
+    size: "عالمي",
+    madeIn: "اليابان وأوروبا وشبكات مفتوحة",
     description:
-      "أدت هواتف أندرويد الاقتصادية إلى انتشار الأغلبية في أفريقيا والدول النامية، وبحلول 2016 استبدل الهاتف مشغلات MP3 والكاميرات وGPS وتفوق على الحواسيب المكتبية.",
+      "من إنزيمٍ رُصد صدفة في اليابان عام 2016 وقادرٍ على تفكيك البلاستيك إلى رقائق الجرافين المفصولة بشريط لاصق عادي، تحوّل الملاحظة اليقظة المفاجآت إلى اختراقات علمية.",
     simpleDescription:
-      "بحلول 2016 استبدلت الهواتف ميسورة التكلفة الكاميرا ومشغل الموسيقى والخرائط وأصبحت البوابة الأولى للإنترنت.",
-    brief: "كان لابد أن يصبح الهاتف الذكي متاحاً بتكلفة منخفضة في كل قارة.",
-    idea: "توفير أجهزة أندرويد اقتصادية تدمج الدفع والخرائط والتعليم عبر الجوال.",
-    result: "تفوق تصفح الإنترنت عبر الهاتف على الحاسوب المكتبي عالمياً عام 2016.",
+      "أحياناً يتقدم العلم بمفاجأة سارّة: في عام 2016 اكتشف الباحثون بالصدفة بكتيريا تهضم البلاستيك، ما فتح باباً جديداً لإعادة التدوير النظيف.",
+    brief: "في البحث العلمي قد تخفي النتيجة غير المتوقعة مفتاحاً لمشكلة استعصت طويلاً.",
+    idea: "تأمّل غير المألوف بدقة: إنزيمات هاضمة للبلاستيك (2016) ومواد فائقة النحافة واكتشافات الهواة.",
+    result: "انطلاقة إعادة التدوير الحيوي للبلاستيك وتأكيد أن الفضول البشري يصنع الفارق دائماً.",
   },
   care: {
     title: "السحابة ومعمارية المحولات",
     discipline: "السحابة والذكاء الاصطناعي",
     badge: "محطة تاريخية",
+    client: "AlphaGo (2016) وأبحاث Google (2017)",
+    role: "ركيزة حديثة",
+    materials: "حوسبة سحابية، معمارية المحولات",
+    size: "عالمي",
+    madeIn: "مراكز بيانات ومختبرات بحثية",
     description:
       "من AlphaGo (2016) إلى ورقة Transformers الشهيرة (2017) والحوسبة السحابية، اكتسبت الحواسيب قدرات غير مسبوقة في فهم اللغة والبحث العلمي.",
     simpleDescription:
@@ -504,6 +674,11 @@ const arWorks: Record<string, LocalizedWorkPatch> = {
     title: "لقاحات mRNA وAlphaFold وتلسكوب ويب",
     discipline: "العلوم والفضاء",
     badge: "محطة تاريخية",
+    client: "العلم المفتوح ووكالات الفضاء",
+    role: "إنجاز ثلاثي",
+    materials: "بيانات جينية مفتوحة، ذكاء حيوي، مرايا فضائية",
+    size: "حيوي وكوني",
+    madeIn: "مختبرات عالمية ومدار L2",
     description:
       "أنتجت البيانات المفتوحة لقاحات mRNA في أقل من عام (2020)، وتنبأ AlphaFold بنحو 200 مليون بروتين، وكشف تلسكوب جيمس ويب أعماق الكون (2022).",
     simpleDescription:
@@ -516,18 +691,28 @@ const arWorks: Record<string, LocalizedWorkPatch> = {
     title: "الذكاء التوليدي وإتاحة الويب",
     discipline: "الذكاء وإمكانية الوصول",
     badge: "حاضر 2026",
+    client: "النماذج المفتوحة وقوانين الإتاحة الرقمية",
+    role: "منعطف حالي",
+    materials: "مساعدات ذكية، تباين عالٍ، قراءة صوتية",
+    size: "شامل",
+    madeIn: "مراكز أبحاث ومبدعون حول العالم",
     description:
       "تتلاقى النماذج اللغوية والمفتوحة مع قوانين الإتاحة الرقمية (EAA 2025) لجعل البرمجة والترجمة والمتاحف متاحة لجميع الناس عام 2026.",
     simpleDescription:
       "في 2023–2026 يساعد الذكاء الاصطناعي في الترجمة والتعلم بينما تصبح المواقع أسهل للقراءة والاستماع للجميع.",
     brief: "لم يعد نجاح التكنولوجيا يُقاس بالسرعة فقط، بل بمن تشمله.",
     idea: "دمج المساعدات الذكية مع القراءة الصوتية والترجمة ووضع الاقتصاد في الإنترنت.",
-    result: "نقطة الانطلاق لطلاب ليلة المعلوميات 2026 لتصميم المستقبل.",
+    result: "نقطة انطلاق ملهمة لمصممي ومبدعي الغد لبناء العقدين القادمين.",
   },
   energy: {
     title: "الطاقة الشمسية وبطاريات الصوديوم",
     discipline: "طاقة نظيفة",
     badge: "رؤية 2046",
+    client: "تعاونيات الطاقة والشبكات الذكية",
+    role: "تحويل مزيج الطاقة",
+    materials: "ألواح شمسية متقدمة، بطاريات صوديوم",
+    size: "محلي ومترابط",
+    madeIn: "أسطح شمسية وأحياء نموذجية",
     description:
       "تصبح الطاقة الشمسية وبطاريات الصوديوم الثابتة (دون معادن نادرة) العمود الفقري الأرخص لشبكات الأحياء النظيفة بحلول 2029.",
     simpleDescription:
@@ -540,6 +725,11 @@ const arWorks: Record<string, LocalizedWorkPatch> = {
     title: "التوائم المناخية والمدن الإسفنجية",
     discipline: "العمران المناخي",
     badge: "رؤية 2046",
+    client: "المدن المرنة وعلماء المياه",
+    role: "تكييف المدن",
+    materials: "تربة نفاذة، أنهار مفتوحة، محاكاة ثلاثية الأبعاد",
+    size: "حضري",
+    madeIn: "مدن إسفنجية حيّة",
     description:
       "توجّه التوائم الرقمية للمناخ استبدال الإسفلت بشوارع إسفنجية خضراء تمتص الأمطار وتخفض حرارة المدن صيفاً بنحو 5 درجات.",
     simpleDescription:
@@ -552,6 +742,11 @@ const arWorks: Record<string, LocalizedWorkPatch> = {
     title: "الصلب الأخضر والعمارة الحيوية والاندماج",
     discipline: "صناعة نظيفة",
     badge: "رؤية 2046",
+    client: "بنّاؤون وفيزيائيو الطاقة",
+    role: "إزالة الكربون الثقيل",
+    materials: "هيدروجين أخضر، خشب وطين، بلازما محتواة",
+    size: "قاري",
+    madeIn: "مصانع خضراء ومفاعلات تجريبية",
     description:
       "يحل الهيدروجين الأخضر محل الفحم في صناعة الصلب مع بناء روبوتي بالخشب والطين وتجارب طاقة الاندماج النووي النظيفة.",
     simpleDescription:
@@ -564,6 +759,11 @@ const arWorks: Record<string, LocalizedWorkPatch> = {
     title: "الروبوتات الزراعية وإحياء الطبيعة",
     discipline: "الروبوتات والبيئة",
     badge: "رؤية 2046",
+    client: "فرق الروبوتات الزراعية وعلماء البيئة",
+    role: "حلفاء ميكانيكيون",
+    materials: "روبوتات شمسية خفيفة، حساسات صوتية حيوية",
+    size: "أحواض زراعية",
+    madeIn: "مزارع ومحميات طبيعية",
     description:
       "روبوتات شمسية خفيفة تزيل الأعشاب ميكانيكياً دون مبيدات بينما تتابع الحساسات الصوتية عودة النحل والطيور.",
     simpleDescription:
@@ -576,6 +776,11 @@ const arWorks: Record<string, LocalizedWorkPatch> = {
     title: "الطب الجيني وواجهات بلا حواجز",
     discipline: "الصحة والإتاحة",
     badge: "رؤية 2046",
+    client: "مراكز الجينوم والمدارس المفتوحة",
+    role: "تقدّم إنساني",
+    materials: "تحرير جيني دقيق، ترجمة صوتية وإشارية فورية",
+    size: "شامل",
+    madeIn: "مستشفيات عامة وجامعات",
     description:
       "تعالج تقنيات CRISPR الدقيقة أمراضاً وراثية منذ الصغر، بينما تترجم الواجهات الذكية الصوت ولغة الإشارة فورياً في المدارس والمتاحف.",
     simpleDescription:
@@ -588,13 +793,18 @@ const arWorks: Record<string, LocalizedWorkPatch> = {
     title: "المختبرات القمرية والأفق المشترك 2046",
     discipline: "الفضاء وأفق 2046",
     badge: "ختام 2046",
+    client: "التعاون الفضائي والأرض 2046",
+    role: "أفق جماعي",
+    materials: "دورات مغلقة للماء والأكسجين، مراصد قمرية",
+    size: "قمري وكوكبي",
+    madeIn: "القطب الجنوبي للقمر والأرض",
     description:
       "تطوّر المحطات العلمية الدولية عند القطب الجنوبي للقمر أنظمة إعادة تدوير كاملة للماء والطاقة تعود فائدتها لحماية الأرض.",
     simpleDescription:
       "بحلول 2046 يتعاون العلماء على القمر في مختبرات بلا هدر، وتُستخدم ابتكاراتهم لحماية كوكب الأرض.",
     brief: "من أول هاتف ذكي عام 2007 إلى 2046: التكنولوجيا تزدهر بالتعاون.",
     idea: "جعل أبحاث الفضاء مختبراً للاقتصاد الدائري لصالح الحياة على الأرض.",
-    result: "الآن يبدأ دورنا في ليلة المعلوميات 2026 لصناعة الخطوة الأولى.",
+    result: "الآن يبدأ دورنا جميعاً لصناعة الخطوة الأولى نحو هذا المستقبل.",
   },
 };
 
@@ -611,26 +821,33 @@ export function localizeMuseumConfig(
           title: patch.title,
           discipline: patch.discipline,
           badge: patch.badge,
+          client: patch.client,
+          role: patch.role,
+          materials: patch.materials,
+          size: patch.size,
+          madeIn: patch.madeIn,
           description: patch.description,
           simpleDescription: patch.simpleDescription,
           brief: patch.brief,
           idea: patch.idea,
           result: patch.result,
           glossary: patch.glossary ?? w.glossary,
+          image: typeof w.image === "string" ? w.image : { ...w.image, alt: patch.title },
+          gallery: w.gallery?.map((g) => (typeof g === "string" ? g : { ...g, alt: patch.title })),
         }
       : w;
 
   if (lang === "en") {
     return {
       ...base,
-      eyebrow: "LA NUIT DE L'INFO 2026 · 20TH EDITION · 2006 — 2046",
+      eyebrow: "PERMANENT EXHIBITION · FOUR DECADE ROOMS · 2006 — 2046",
       brand: "Museum of Possibilities",
       heading: "Humanity's Achievements",
       intro:
-        "Projected to 2046 through a single prompt, we brought back twelve rooms of inventions, happy accidents, and hopeful futures.",
+        "From 2006 to 2046, walk through four themed rooms celebrating key breakthroughs, happy discoveries, and the hopeful futures we can build together.",
       enterLabel: "Enter the museum",
       rooms: [
-        "2006 — 2016 · Mobile & Touchscreen Era",
+        "2006 — 2016 · Smartphones, Inventors & Luck",
         "2016 — 2026 · Cloud, Science & AI",
         "2026 — 2036 · Energy & Living Cities",
         "2036 — 2046 · Robotics, Health & Space",
@@ -639,8 +856,8 @@ export function localizeMuseumConfig(
         {
           id: "2006-2016",
           range: "2006 — 2016",
-          title: "Mobile & Touchscreen Shift",
-          subtitle: "From physical keypads to global smartphone ubiquity",
+          title: "Smartphones, Inventors & Luck",
+          subtitle: "Mobile phones, frugal invention fairs & happy accidents",
           accent: "#F5A623",
           surface: "#DDD6C8",
         },
@@ -704,17 +921,51 @@ export function localizeMuseumConfig(
         journalBack: "Back to notes",
       },
       projects: base.projects.map((w) => mapWork(w, enWorks[w.id])),
+      journal: [
+        {
+          ...base.journal[0],
+          title: "Keeping the memory of possibilities alive",
+          date: "Curatorial note · 2046",
+          excerpt:
+            "Connecting recent inventions with the breathable, supportive societies of tomorrow.",
+          body: "Looking across forty years of human ingenuity makes one truth stand out: progress matters most when it serves everyday life. Breathable cities, shared clean power, and open science are not distant dreams.\n\nThis museum gathers twelve concrete milestones so anyone can explore what people are already building — and what remains for us to shape.",
+        },
+        {
+          ...base.journal[1],
+          title: "The architecture of luminous sobriety",
+          date: "2036 Projection",
+          excerpt:
+            "How 2046 pavilions embrace natural daylight, quiet shade, and living materials.",
+          body: "What strikes visitors first in 2046 is calm rather than excess. Buildings welcome daylight from above, reuse stone and timber, and cool shared courtyards with greenery.\n\nAll four halls of this museum follow that welcoming geometry where every doorway frames what truly matters.",
+        },
+        {
+          ...base.journal[2],
+          title: "The inventor's spark",
+          date: "Exhibition log",
+          excerpt:
+            "How human curiosity and digital tools guide decisions without replacing people.",
+          body: "Great discoveries grow out of curiosity, persistence, and sometimes a lucky surprise. Looking ahead to 2046 shows that our best tools assist human creativity while staying understandable to everyone.\n\nEvery room celebrates that balance between scientific boldness and everyday usefulness.",
+        },
+        {
+          ...base.journal[3],
+          title: "2006 — 2026 — 2046: forty years of momentum",
+          date: "Retrospective",
+          excerpt:
+            "Forty years of digital, climate, and medical breakthroughs built for the common good.",
+          body: "Since 2006, researchers, artisans, doctors, and neighbors have crafted practical answers to major challenges across accessibility, climate, health, and learning.\n\nLooking twenty years back gives us the confidence to sketch twenty years ahead.",
+        },
+      ],
       about: {
         ...base.about,
         heading: "About this museum",
         statement:
           "A museum open to everyone, connecting real breakthroughs from 2006–2025 with hopeful futures up to 2046.",
         paragraphs: [
-          "Created for the 20th edition of La Nuit de l'Info (December 3–4, 2026), this museum pairs real historical milestones through 2025 with imagined projections from 2026 to 2046.",
-          "Built with lightweight WebGL2 and zero heavy dependencies, it organizes each decade into its own themed room behind sliding doors, with audio narration, captions, plain language, and an instant 2D eco view.",
+          "Designed for all visitors, this interactive museum pairs landmark real-world breakthroughs through 2025 with scientific and ecological projections from 2026 to 2046.",
+          "Each decade lives inside its own themed room behind sliding doors, complete with a natural voice guide, live captions, plain-language explanations, and an instant 2D eco view.",
         ],
         facts: [
-          { label: "Event", value: "La Nuit de l'Info 2026 (20th edition)" },
+          { label: "Exhibition", value: "Permanent Collection · Museum of Possibilities" },
           { label: "Timeline", value: "2006 — 2046 (4 decade rooms)" },
           { label: "Architecture", value: "4 themed rooms linked by portal doors" },
           { label: "Accessibility", value: "Audio, subtitles, plain language, 2D eco" },
@@ -731,7 +982,7 @@ export function localizeMuseumConfig(
         heading: "Epoch rooms",
         intro: "Four rooms separated by time doors — one architectural theme for each decade from 2006 to 2046.",
         items: [
-          { title: "Room I · 2006 — 2016 · Mobile Shift", price: "Exhibits 01–03", description: "Touchscreen revolution (2007–2008), 50% smartphone tipping point (2010–2013), and global mobile ubiquity (2014–2016)." },
+          { title: "Room I · 2006 — 2016 · Smartphones, Inventors & Luck", price: "Exhibits 01–03", description: "Touchscreen mobile phones (2006–2016), everyday invention fairs & frugal makers (2010–2014), and serendipitous science breakthroughs (2012–2016)." },
           { title: "Room II · 2016 — 2026 · Cloud, Science & AI", price: "Exhibits 04–06", description: "Cloud & Transformers (2017), mRNA vaccines, AlphaFold & James Webb, and inclusive generative AI in 2026." },
           { title: "Room III · 2026 — 2036 · Energy & Cities", price: "Exhibits 07–09", description: "Solar & sodium-ion grid storage, digital climate twins & sponge cities, green steel & fusion pilots." },
           { title: "Room IV · 2036 — 2046 · Robotics & Space", price: "Exhibits 10–12", description: "Autonomous eco-robotics, targeted CRISPR medicine & barrier-free interfaces, and circular lunar labs." },
@@ -745,13 +996,22 @@ export function localizeMuseumConfig(
         nameLabel: "Name or team",
         namePlaceholder: "Your name or team",
         emailLabel: "Email",
-        emailPlaceholder: "team@nuitdelinfo.org",
+        emailPlaceholder: "hello@museum-of-possibilities.org",
         projectLabel: "Achievement or projection",
         projectPlaceholder: "Describe the invention, period (2006–2046), and why it inspires you...",
         submitLabel: "Save to archive",
         sendingLabel: "Saving...",
         sentLabel: "Saved to archive",
         errorLabel: "Try again",
+        details: [
+          { label: "Museum", value: "Museum of Possibilities · 2006 — 2046" },
+          { label: "Hours", value: "Open continuously · Accessible to all" },
+          { label: "Languages", value: "Français · English · العربية" },
+        ],
+        social: [
+          { label: "Visitor Guide", href: "/docs" },
+          { label: "Privacy", href: "/privacy" },
+        ],
       },
     };
   }
@@ -759,14 +1019,14 @@ export function localizeMuseumConfig(
   // Arabic ("ar")
   return {
     ...base,
-    eyebrow: "ليلة المعلوميات 2026 · النسخة العشرون · 2006 — 2046",
+    eyebrow: "معرض دائم · أربع قاعات زمنية · 2006 — 2046",
     brand: "متحف الممكنات",
     heading: "إنجازات الإنسانية",
     intro:
-      "بعد رحلة خاطفة إلى عام 2046، عدنا باثنتي عشرة قاعة تروي الابتكارات والاكتشافات والمستقبل الذي نستطيع بناءه معاً.",
+      "من عام 2006 إلى 2046، تجوّل عبر أربع قاعات مصممة بعناية تروي أبرز الابتكارات والاكتشافات والمستقبل الذي نستطيع بناءه معاً.",
     enterLabel: "الدخول إلى المتحف",
     rooms: [
-      "2006 — 2016 · ثورة الهواتف واللمس",
+      "2006 — 2016 · الهواتف الذكية والمبتكرون والصدفة",
       "2016 — 2026 · السحابة والعلوم والذكاء",
       "2026 — 2036 · الطاقة والمدن الحيّة",
       "2036 — 2046 · الروبوتات والطب والفضاء",
@@ -775,8 +1035,8 @@ export function localizeMuseumConfig(
       {
         id: "2006-2016",
         range: "2006 — 2016",
-        title: "ثورة الهواتف واللمس",
-        subtitle: "من لوحات المفاتيح الفعلية إلى انتشار الهواتف الذكية عالمياً",
+        title: "الهواتف والمبتكرون والصدفة",
+        subtitle: "الهواتف الذكية، المبتكرون اليوميون واكتشافات الصدفة السعيدة",
         accent: "#F5A623",
         surface: "#DDD6C8",
       },
@@ -838,17 +1098,47 @@ export function localizeMuseumConfig(
       journalBack: "العودة إلى الدفتر",
     },
     projects: base.projects.map((w) => mapWork(w, arWorks[w.id])),
+    journal: [
+      {
+        ...base.journal[0],
+        title: "حفظ ذاكرة الممكنات",
+        date: "مذكرة القيّم · 2046",
+        excerpt: "ربط الاختراعات الكبرى الحديثة بمجتمعات أكثر رحابة وتضامناً في الغد.",
+        body: "عند تأمّل أربعين عاماً من الابتكار تتضح حقيقة بسيطة: التقدم يبلغ ذروته عندما يخدم حياة الناس اليومية. المدن التي تتنفس، والطاقة المتجددة المشتركة، والعلم المفتوح ليست مجرد أحلام.\n\nيجمع هذا المتحف اثنتي عشرة محطة ملموسة ليبقى شاهداً على ما تستطيع الإنسانية إنجازه معاً.",
+      },
+      {
+        ...base.journal[1],
+        title: "عمارة الاعتدال المضيء",
+        date: "رؤية 2036",
+        excerpt: "كيف تستثمر أجنحة عام 2046 الضوء الطبيعي والظل والمواد الحيّة.",
+        body: "أول ما يلفت النظر في 2046 هو السكينة لا المبالغة: مبانٍ تستقبل ضوء النهار الطبيعي، وتعتمد الحجر والخشب وتبرّد الساحات بالنباتات.\n\nتستلهم القاعات الأربع للمتحف هذه الهندسة الهادئة المفتوحة للجميع.",
+      },
+      {
+        ...base.journal[2],
+        title: "شرارة المبتكرين",
+        date: "دفتر المعرض",
+        excerpt: "كيف يضيء الفضول البشري والأدوات الرقمية الطريق دون أن يحلّ محل الإنسان.",
+        body: "تولد الاكتشافات الكبرى من الفضول والمثابرة وأحياناً من صدفة سعيدة. تُظهر رحلتنا نحو 2046 أن أفضل الأدوات هي تلك التي تدعم الإبداع الإنساني وتبقى مفهومة للجميع.",
+      },
+      {
+        ...base.journal[3],
+        title: "2006 — 2026 — 2046: أربعون عاماً من الاندفاع",
+        date: "نظرة شاملة",
+        excerpt: "أربعون عاماً من الإنجازات الرقمية والمناخية والطبية في خدمة الصالح العام.",
+        body: "منذ 2006 ابتكر الباحثون والحرفيون والأطباء حلولاً واقعية لتحديات الإتاحة والمناخ والصحة والتعليم.\n\nالنظر إلى عشرين عاماً مضت يمنحنا الثقة لرسم عشرين عاماً قادمة.",
+      },
+    ],
     about: {
       ...base.about,
       heading: "عن المتحف",
       statement:
         "متحف مفتوح للجميع يربط إنجازات 2006–2025 برؤى مستقبلية ملهمة حتى عام 2046.",
       paragraphs: [
-        "أُنشئ هذا المتحف للنسخة العشرين من ليلة المعلوميات 2026، ليجمع بين محطات تاريخية حقيقية وتصورات مستقبلية من 2026 إلى 2046.",
-        "كل عقد زمني يمتلك قاعة بتصميم خاص تفصلها أبواب تفاعلية، مع دعم كامل للقراءة الصوتية والترجمة والوضع الاقتصادي ثنائي الأبعاد.",
+        "متحف رقمي مفتوح للجميع يربط بين المحطات التاريخية الحقيقية حتى عام 2025 والتصورات العلمية والبيئية المشرقة من 2026 إلى 2046.",
+        "كل عقد زمني يمتلك قاعة بتصميم خاص تفصلها أبواب تفاعلية، مع دعم كامل للقراءة الصوتية الطبيعية والترجمة المباشرة والوضع الاقتصادي ثنائي الأبعاد.",
       ],
       facts: [
-        { label: "الحدث", value: "ليلة المعلوميات 2026 (النسخة 20)" },
+        { label: "المعرض", value: "المجموعة الدائمة · متحف الممكنات" },
         { label: "المدى الزمني", value: "2006 — 2046 (4 قاعات زمنية)" },
         { label: "الهندسة", value: "4 قاعات متصلة بأبواب منزلقة" },
         { label: "إمكانية الوصول", value: "صوت، ترجمة، لغة مبسطة، وضع اقتصادي" },
@@ -865,7 +1155,7 @@ export function localizeMuseumConfig(
       heading: "قاعات الحقب الزمنية",
       intro: "أربع قاعات منفصلة بأبواب زمنية — قاعة لكل عشر سنوات من 2006 إلى 2046.",
       items: [
-        { title: "القاعة 1 · 2006 — 2016 · ثورة الهواتف", price: "الأعمال 01–03", description: "التحول إلى اللمس (2007–2008)، تجاوز الهواتف التقليدية (2013)، والانتشار العالمي الشامل (2016)." },
+        { title: "القاعة 1 · 2006 — 2016 · الهواتف والمبتكرون والصدفة", price: "الأعمال 01–03", description: "الهواتف الذكية وشاشات اللمس (2006–2016)، المبتكرون اليوميون والمصنّعون (2010–2014)، واكتشافات الصدفة السعيدة في العلم (2012–2016)." },
         { title: "القاعة 2 · 2016 — 2026 · السحابة والعلوم", price: "الأعمال 04–06", description: "معمارية المحولات، لقاحات mRNA وتلسكوب ويب، والذكاء التوليدي المتاح للجميع 2026." },
         { title: "القاعة 3 · 2026 — 2036 · الطاقة والمدن", price: "الأعمال 07–09", description: "الطاقة الشمسية وبطاريات الصوديوم، المدن الإسفنجية الخضراء، والصلب الأخضر والاندماج." },
         { title: "القاعة 4 · 2036 — 2046 · الروبوتات والفضاء", price: "الأعمال 10–12", description: "روبوتات زراعية بلا مبيدات، الطب الجيني CRISPR وواجهات شاملة، والمختبرات القمرية." },
@@ -879,13 +1169,22 @@ export function localizeMuseumConfig(
       nameLabel: "الاسم أو الفريق",
       namePlaceholder: "اسمك أو اسم فريقك",
       emailLabel: "البريد الإلكتروني",
-      emailPlaceholder: "team@nuitdelinfo.org",
+      emailPlaceholder: "hello@museum-of-possibilities.org",
       projectLabel: "الإنجاز أو الفكرة",
       projectPlaceholder: "صف الفكرة والفترة الزمنية ولماذا تلهم المستقبل...",
       submitLabel: "حفظ في الأرشيف",
       sendingLabel: "جارٍ الحفظ...",
       sentLabel: "تم الحفظ بنجاح",
       errorLabel: "أعد المحاولة",
+      details: [
+        { label: "المتحف", value: "متحف الممكنات · 2006 — 2046" },
+        { label: "الأوقات", value: "زيارة مفتوحة باستمرار · متاح للجميع" },
+        { label: "اللغات", value: "Français · English · العربية" },
+      ],
+      social: [
+        { label: "دليل الزائر", href: "/docs" },
+        { label: "الخصوصية", href: "/privacy" },
+      ],
     },
   };
 }

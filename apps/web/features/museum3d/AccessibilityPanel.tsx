@@ -5,7 +5,6 @@ import {
   Eye,
   Languages,
   Play,
-  RotateCcw,
   Sparkles,
   Type,
   Wifi,
@@ -22,8 +21,8 @@ interface AccessibilityPanelProps {
   prefs: AccessibilityPreferences;
   strings: A11yUiStrings;
   onUpdate: (patch: Partial<AccessibilityPreferences>) => void;
-  onReset: () => void;
-  onStartAutoTour: () => void;
+  autoTour: boolean;
+  onToggleAutoTour: () => void;
   accentColor: string;
   ctaBg: string;
   ctaFg: string;
@@ -40,8 +39,8 @@ export function AccessibilityPanel({
   prefs,
   strings,
   onUpdate,
-  onReset,
-  onStartAutoTour,
+  autoTour,
+  onToggleAutoTour,
   ctaBg,
   ctaFg,
   inkColor,
@@ -114,62 +113,83 @@ export function AccessibilityPanel({
           {strings.presetsTitle}
         </span>
         <div className={styles.a11yChips}>
-          <button
-            type="button"
-            className={styles.a11yChip}
-            style={{ color: inkColor }}
-            onClick={() =>
-              onUpdate({
-                fontScale: 1.2,
-                highContrast: true,
-                dyslexiaSpacing: true,
-              })
-            }
-          >
-            <Eye size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>{strings.presetVisual}</span>
-          </button>
-          <button
-            type="button"
-            className={styles.a11yChip}
-            style={{ color: inkColor }}
-            onClick={() =>
-              onUpdate({
-                simpleLanguage: true,
-                captionsEnabled: true,
-                fontScale: 1.2,
-              })
-            }
-          >
-            <BookOpen size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>{strings.presetSimple}</span>
-          </button>
-          <button
-            type="button"
-            className={styles.a11yChip}
-            style={{ color: inkColor }}
-            onClick={() => {
-              onUpdate({ reducedMotion: false });
-              onStartAutoTour();
-            }}
-          >
-            <Play size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>{strings.presetMotor}</span>
-          </button>
-          <button
-            type="button"
-            className={styles.a11yChip}
-            style={{ color: inkColor }}
-            onClick={() =>
-              onUpdate({
-                liteMode: true,
-                reducedMotion: true,
-              })
-            }
-          >
-            <Wifi size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span>{strings.presetEco}</span>
-          </button>
+          {(() => {
+            const visualActive =
+              prefs.highContrast && prefs.dyslexiaSpacing && prefs.fontScale >= 1.2;
+            const simpleActive =
+              prefs.simpleLanguage && prefs.captionsEnabled && prefs.fontScale >= 1.2;
+            const ecoActive = prefs.liteMode && prefs.reducedMotion;
+            const chipStyle = (active: boolean) =>
+              active
+                ? { background: ctaBg, color: ctaFg, borderColor: ctaBg }
+                : { color: inkColor };
+
+            return (
+              <>
+                <button
+                  type="button"
+                  aria-pressed={visualActive}
+                  className={styles.a11yChip}
+                  style={chipStyle(visualActive)}
+                  onClick={() =>
+                    onUpdate(
+                      visualActive
+                        ? { fontScale: 1, highContrast: false, dyslexiaSpacing: false }
+                        : { fontScale: 1.2, highContrast: true, dyslexiaSpacing: true },
+                    )
+                  }
+                >
+                  <Eye size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{strings.presetVisual}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={simpleActive}
+                  className={styles.a11yChip}
+                  style={chipStyle(simpleActive)}
+                  onClick={() =>
+                    onUpdate(
+                      simpleActive
+                        ? { simpleLanguage: false, captionsEnabled: false, fontScale: 1 }
+                        : { simpleLanguage: true, captionsEnabled: true, fontScale: 1.2 },
+                    )
+                  }
+                >
+                  <BookOpen size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{strings.presetSimple}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={autoTour}
+                  className={styles.a11yChip}
+                  style={chipStyle(autoTour)}
+                  onClick={() => {
+                    if (!autoTour) onUpdate({ reducedMotion: false });
+                    onToggleAutoTour();
+                  }}
+                >
+                  <Play size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{strings.presetMotor}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={ecoActive}
+                  className={styles.a11yChip}
+                  style={chipStyle(ecoActive)}
+                  onClick={() =>
+                    onUpdate(
+                      ecoActive
+                        ? { liteMode: false, reducedMotion: false }
+                        : { liteMode: true, reducedMotion: true },
+                    )
+                  }
+                >
+                  <Wifi size={15} strokeWidth={1.75} aria-hidden="true" />
+                  <span>{strings.presetEco}</span>
+                </button>
+              </>
+            );
+          })()}
         </div>
       </div>
 
@@ -228,7 +248,7 @@ export function AccessibilityPanel({
                     ? { background: ctaBg, color: ctaFg, borderColor: ctaBg }
                     : { color: inkColor }
                 }
-                onClick={() => onUpdate({ fontScale: opt.value })}
+                onClick={() => onUpdate({ fontScale: active ? 1 : opt.value })}
               >
                 {opt.label}
               </button>
@@ -272,16 +292,6 @@ export function AccessibilityPanel({
           );
         })}
       </div>
-
-      <button
-        type="button"
-        className={styles.a11yChip}
-        style={{ color: inkColor, alignSelf: "flex-start" }}
-        onClick={onReset}
-      >
-        <RotateCcw size={15} strokeWidth={1.75} aria-hidden="true" />
-        <span>{strings.resetPrefs}</span>
-      </button>
     </>
   );
 }

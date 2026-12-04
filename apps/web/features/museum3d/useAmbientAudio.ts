@@ -39,6 +39,7 @@ export const EPOCH_TRACKS: readonly EpochAudioTrack[] = [
 
 const DOOR_CHIME_FREQS = [293.66, 329.63, 392.0, 587.33] as const;
 const TARGET_MUSIC_VOLUME = 0.26;
+const DUCKED_MUSIC_VOLUME = 0.065;
 
 export interface AmbientAudioController {
   enabled: boolean;
@@ -46,22 +47,28 @@ export interface AmbientAudioController {
   currentTrack: EpochAudioTrack;
   toggle: () => void;
   setEpoch: (roomIndex: number) => void;
+  setDucked: (ducked: boolean) => void;
   playDoorCue: (roomIndex: number) => void;
   playSelectCue: () => void;
 }
 
 export function useAmbientAudio(): AmbientAudioController {
-  const [enabled, setEnabled] = useState(false);
+  const [enabled, setEnabled] = useState(true);
   const [roomIndex, setRoomIndex] = useState(0);
 
-  const enabledRef = useRef(false);
+  const enabledRef = useRef(true);
   enabledRef.current = enabled;
+  const duckedRef = useRef(false);
   const roomRef = useRef(0);
   const audioElsRef = useRef<Array<HTMLAudioElement | null>>([]);
   const fadeTimerRef = useRef<number | null>(null);
   const cueCtxRef = useRef<AudioContext | null>(null);
 
-  const supported = typeof window !== "undefined" && typeof Audio !== "undefined";
+  const [supported, setSupported] = useState(false);
+
+  useEffect(() => {
+    setSupported(typeof window !== "undefined" && typeof Audio !== "undefined");
+  }, []);
 
   const ensureCueContext = useCallback((): AudioContext | null => {
     if (typeof window === "undefined") return null;
@@ -84,7 +91,7 @@ export function useAmbientAudio(): AmbientAudioController {
     const created = EPOCH_TRACKS.map((track) => {
       const el = new Audio(track.src);
       el.loop = true;
-      el.preload = "none";
+      el.preload = "auto";
       el.volume = 0;
       return el;
     });
@@ -105,7 +112,7 @@ export function useAmbientAudio(): AmbientAudioController {
         const activeEl = els[activeIdx];
         if (activeEl && activeEl.paused) {
           void activeEl.play().catch(() => {
-            // Autoplay might still be locked outside direct gesture
+            // Browser autoplay policy may hold playback until first gesture
           });
         }
       }
@@ -114,7 +121,8 @@ export function useAmbientAudio(): AmbientAudioController {
         let allSettled = true;
         els.forEach((el, idx) => {
           if (!el) return;
-          const targetVol = isPlaying && idx === activeIdx ? TARGET_MUSIC_VOLUME : 0;
+          const fullVol = duckedRef.current ? DUCKED_MUSIC_VOLUME : TARGET_MUSIC_VOLUME;
+          const targetVol = isPlaying && idx === activeIdx ? fullVol : 0;
           const diff = targetVol - el.volume;
           if (Math.abs(diff) <= 0.015) {
             el.volume = targetVol;
@@ -136,6 +144,51 @@ export function useAmbientAudio(): AmbientAudioController {
     [ensureAudioEls],
   );
 
+  // Start ambient audio by default, unlocking automatically on first user gesture if blocked by browser policy
+  useEffect(() => {
+    if (!supported || !enabledRef.current) return;
+    syncCrossfade(roomRef.current, true);
+
+    const onFirstGesture = () => {
+      if (!enabledRef.current) {
+        cleanup();
+        return;
+      }
+      const els = ensureAudioEls();
+      const activeEl = els[roomRef.current];
+      if (activeEl && activeEl.paused) {
+        void activeEl.play().then(
+          () => {
+            syncCrossfade(roomRef.current, true);
+            cleanup();
+          },
+          () => {
+            // Keep listener active until an interactive gesture succeeds
+          },
+        );
+      } else if (activeEl && !activeEl.paused) {
+        cleanup();
+      }
+      const ctx = cueCtxRef.current;
+      if (ctx && ctx.state === "suspended") {
+        void ctx.resume();
+      }
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointerdown", onFirstGesture, true);
+      window.removeEventListener("keydown", onFirstGesture, true);
+      window.removeEventListener("touchstart", onFirstGesture, true);
+      window.removeEventListener("click", onFirstGesture, true);
+    };
+
+    window.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+    window.addEventListener("keydown", onFirstGesture, { capture: true, passive: true });
+    window.addEventListener("touchstart", onFirstGesture, { capture: true, passive: true });
+    window.addEventListener("click", onFirstGesture, { capture: true, passive: true });
+    return cleanup;
+  }, [supported, ensureAudioEls, syncCrossfade]);
+
   const toggle = useCallback(() => {
     const next = !enabledRef.current;
     setEnabled(next);
@@ -151,6 +204,17 @@ export function useAmbientAudio(): AmbientAudioController {
       setRoomIndex(safeIdx);
       if (enabledRef.current) {
         syncCrossfade(safeIdx, true);
+      }
+    },
+    [syncCrossfade],
+  );
+
+  const setDucked = useCallback(
+    (ducked: boolean) => {
+      if (duckedRef.current === ducked) return;
+      duckedRef.current = ducked;
+      if (enabledRef.current) {
+        syncCrossfade(roomRef.current, true);
       }
     },
     [syncCrossfade],
@@ -227,6 +291,7 @@ export function useAmbientAudio(): AmbientAudioController {
     currentTrack: EPOCH_TRACKS[roomIndex] ?? EPOCH_TRACKS[0],
     toggle,
     setEpoch,
+    setDucked,
     playDoorCue,
     playSelectCue,
   };

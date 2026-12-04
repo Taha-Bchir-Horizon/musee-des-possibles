@@ -1,0 +1,1737 @@
+{
+  "intro-fr": {
+    "src": "/audio/narration/intro-fr.mp3",
+    "hash": "b9554681",
+    "cues": [
+      [
+        0.1,
+        2.68,
+        "Les réussites de l'Humanité."
+      ],
+      [
+        2.62,
+        12.05,
+        "De 2006 à 2046, traversez quatre salles immersives dédiées aux inventions, aux découvertes scientifiques et aux futurs que nous pouvons bâtir ensemble."
+      ]
+    ]
+  },
+  "knowledge-fr-simple": {
+    "src": "/audio/narration/knowledge-fr-simple.mp3",
+    "hash": "d4ddfb37",
+    "cues": [
+      [
+        0.1,
+        2.94,
+        "Smartphones et Révolution Mobile."
+      ],
+      [
+        2.89,
+        5.35,
+        "2006 à 2016."
+      ],
+      [
+        5.35,
+        16.89,
+        "Entre 2006 et 2016, les vieux téléphones à touches ont laissé place aux smartphones tactiles : un seul téléphone réunit appareil photo, carte GPS, musique et accès à Internet."
+      ]
+    ]
+  },
+  "knowledge-fr-full": {
+    "src": "/audio/narration/knowledge-fr-full.mp3",
+    "hash": "dbe34252",
+    "cues": [
+      [
+        0.1,
+        17.49,
+        "Smartphones et Révolution Mobile 2006 à 2016 Des téléphones à touches aux premiers smartphones multipoints (2007), puis au point de bascule de 2013 et aux modèles abordables de 2016, le téléphone portable rassemble photo, GPS, musique et Internet sur tous les continents."
+      ],
+      [
+        17.44,
+        26.3,
+        "Au début des années 2000, les téléphones servent surtout à appeler et envoyer des SMS tandis qu'il faut un appareil séparé pour la photo ou l'orientation."
+      ],
+      [
+        26.3,
+        36.66,
+        "Associer l'écran tactile intuitif (2007), des boutiques d'applications ouvertes (2008) et des modèles accessibles partout dès 2013 à 2016."
+      ],
+      [
+        36.66,
+        46.16,
+        "En 2016, l'Internet mobile dépasse l'ordinateur de bureau dans le monde et met cartes, traduction et bibliothèque publique dans la poche de milliards de personnes."
+      ]
+    ]
+  },
+  "commons-fr-simple": {
+    "src": "/audio/narration/commons-fr-simple.mp3",
+    "hash": "3680b06c",
+    "cues": [
+      [
+        0.1,
+        2.99,
+        "Inventions insolites et Concours Lépine."
+      ],
+      [
+        2.94,
+        5.56,
+        "2010 à 2014."
+      ],
+      [
+        5.56,
+        14.6,
+        "Des inventeurs du quotidien imaginent des objets astucieux et parfois surprenants, comme un réveil par les odeurs ou des mains mécaniques imprimées en 3D offertes aux enfants."
+      ]
+    ]
+  },
+  "commons-fr-full": {
+    "src": "/audio/narration/commons-fr-full.mp3",
+    "hash": "71cb2c5d",
+    "cues": [
+      [
+        0.1,
+        17.6,
+        "Inventions insolites et Concours Lépine 2010 à 2014 Des réveils olfactifs salués au Concours Lépine aux prothèses de mains articulées imprimées en 3D et offertes gratuitement aux enfants, inventeurs indépendants et bricoleurs passionnés transforment des idées simples, parfois farfelues, en solutions concrètes."
+      ],
+      [
+        17.55,
+        25.04,
+        "Les idées qui changent la vie ne naissent pas toujours dans de grands laboratoires : elles partent souvent d'une observation attentive du quotidien."
+      ],
+      [
+        25.04,
+        34.85,
+        "Réunir la tradition inventive du Concours Lépine et l'entraide des ateliers partagés : horlogerie maligne, objets sensoriels doux et prothèses open source fabriquées localement."
+      ],
+      [
+        34.85,
+        42.5,
+        "Des milliers de prothèses solidaires distribuées dans le monde et la preuve joyeuse qu'un garage ou un établi peut améliorer le quotidien de tous."
+      ]
+    ]
+  },
+  "planet-fr-simple": {
+    "src": "/audio/narration/planet-fr-simple.mp3",
+    "hash": "87bb6a3d",
+    "cues": [
+      [
+        0.1,
+        2.43,
+        "Hasards heureux de la science."
+      ],
+      [
+        2.38,
+        4.78,
+        "2012 à 2016."
+      ],
+      [
+        4.78,
+        15.81,
+        "Parfois la science avance grâce à une heureuse surprise : en 2016, des chercheurs ont découvert par hasard une minuscule protéine naturelle capable de digérer le plastique pour mieux le recycler."
+      ]
+    ]
+  },
+  "planet-fr-full": {
+    "src": "/audio/narration/planet-fr-full.mp3",
+    "hash": "2560e61e",
+    "cues": [
+      [
+        0.1,
+        17.59,
+        "Hasards heureux de la science 2012 à 2016 De l'enzyme identifiée par hasard près d'un centre de recyclage japonais en 2016, capable de décomposer le plastique des bouteilles, aux feuillets de graphène isolés avec un simple ruban adhésif, la curiosité transforme les surprises de laboratoire en avancées majeures."
+      ],
+      [
+        17.54,
+        24.51,
+        "En recherche comme en atelier, une anomalie ou une erreur de manipulation cache parfois la clé d'un problème réputé insoluble."
+      ],
+      [
+        24.51,
+        34.44,
+        "Prendre le temps d'observer l'inattendu : bactéries mangeuses de plastique étudiées en 2016, matériaux isolés au scotch ou mondes lointains repérés par des volontaires."
+      ],
+      [
+        34.44,
+        42.44,
+        "Le recyclage biologique du plastique prend son essor et rappelle que la curiosité humaine reste notre meilleure boussole face à l'imprévu."
+      ]
+    ]
+  },
+  "care-fr-simple": {
+    "src": "/audio/narration/care-fr-simple.mp3",
+    "hash": "c58cf827",
+    "cues": [
+      [
+        0.1,
+        2.83,
+        "Cloud mondial et Transformers."
+      ],
+      [
+        2.77,
+        5.29,
+        "2016 à 2019."
+      ],
+      [
+        5.3,
+        14.01,
+        "Entre 2016 et 2019, des programmes informatiques battent des champions au jeu de Go et apprennent à comprendre nos phrases grâce à de grands centres de calcul."
+      ]
+    ]
+  },
+  "care-fr-full": {
+    "src": "/audio/narration/care-fr-full.mp3",
+    "hash": "66c33fd3",
+    "cues": [
+      [
+        0.1,
+        14.65,
+        "Cloud mondial et Transformers 2016 à 2019 D'AlphaGo (2016) à l'article fondateur « Attention Is All You Need » (2017), l'architecture Transformer et le cloud réinventent le traitement du langage et des images."
+      ],
+      [
+        14.6,
+        22.46,
+        "Après la révolution mobile de 2016, les données planétaires explosent et exigent des architectures capables d'apprendre en parallèle."
+      ],
+      [
+        22.46,
+        30.56,
+        "L'architecture Transformer publiée en 2017 remplace les calculs séquentiels lents par l'attention parallèle à grande échelle sur le cloud."
+      ],
+      [
+        30.56,
+        37.6,
+        "Ce modèle unique devient le moteur universel de la traduction, de la bio-informatique et des futurs assistants numériques."
+      ]
+    ]
+  },
+  "climate-watch-fr-simple": {
+    "src": "/audio/narration/climate-watch-fr-simple.mp3",
+    "hash": "374d85e2",
+    "cues": [
+      [
+        0.1,
+        3.84,
+        "ARN messager, AlphaFold et James-Webb."
+      ],
+      [
+        3.79,
+        6.13,
+        "2020 à 2022."
+      ],
+      [
+        6.12,
+        16.57,
+        "De 2020 à 2022, la science progresse à pas de géant : des vaccins créés en un temps record, les formes des protéines cartographiées et des photos des plus anciennes galaxies."
+      ]
+    ]
+  },
+  "climate-watch-fr-full": {
+    "src": "/audio/narration/climate-watch-fr-full.mp3",
+    "hash": "61074d1d",
+    "cues": [
+      [
+        0.1,
+        14.95,
+        "ARN messager, AlphaFold et James-Webb 2020 à 2022 Vaccins à ARN messager en moins d'un an (2020), prédiction de 200 millions de protéines par AlphaFold et premières images du télescope James-Webb (2022)."
+      ],
+      [
+        14.9,
+        22.1,
+        "Face à une pandémie mondiale puis aux mystères du vivant et du cosmos, le partage immédiat des données devient vital."
+      ],
+      [
+        22.1,
+        31.21,
+        "Allier séquences génétiques publiques, IA scientifique (AlphaFold) et miroirs hexagonaux dorés envoyés à 1,5 million de kilomètres."
+      ],
+      [
+        31.21,
+        37.38,
+        "La preuve éclatante que coopération ouverte et calcul avancé débloquent la médecine comme l'astrophysique."
+      ]
+    ]
+  },
+  "creation-fr-simple": {
+    "src": "/audio/narration/creation-fr-simple.mp3",
+    "hash": "a8f968d1",
+    "cues": [
+      [
+        0.1,
+        2.91,
+        "IA générative et Web inclusif."
+      ],
+      [
+        2.86,
+        5.67,
+        "2023 à 2026."
+      ],
+      [
+        5.67,
+        16.68,
+        "En 2023 à 2026, l'intelligence artificielle aide à traduire, expliquer simplement et coder, pendant que les sites deviennent obligatoirement faciles à lire et écouter pour tous."
+      ]
+    ]
+  },
+  "creation-fr-full": {
+    "src": "/audio/narration/creation-fr-full.mp3",
+    "hash": "c8713aa5",
+    "cues": [
+      [
+        0.1,
+        13.5,
+        "IA générative et Web inclusif 2023 à 2026 Les assistants multimodaux et modèles ouverts entrent dans le quotidien tandis que les lois d'accessibilité (EAA 2025) imposent un numérique pensé pour chaque handicap."
+      ],
+      [
+        13.45,
+        20.31,
+        "En 2026, la technologie n'est plus jugée uniquement à sa puissance, mais à qui elle inclut ou exclut."
+      ],
+      [
+        20.31,
+        28.66,
+        "Combiner IA frugale, synthèse vocale, contraste élevé et mode bas débit pour faire de chaque service un bien commun, jusqu'à ce musée."
+      ],
+      [
+        28.66,
+        33.49,
+        "Une technologie plus ouverte, plus humaine et accessible au plus grand nombre."
+      ]
+    ]
+  },
+  "energy-fr-simple": {
+    "src": "/audio/narration/energy-fr-simple.mp3",
+    "hash": "ef00e6df",
+    "cues": [
+      [
+        0.1,
+        3.36,
+        "Solaire massif, sodium-ion et réseaux."
+      ],
+      [
+        3.31,
+        6.15,
+        "2026 à 2029."
+      ],
+      [
+        6.15,
+        15.39,
+        "D'ici 2029, les panneaux solaires et de nouvelles batteries fabriquées à partir de sel (sodium) stockent l'électricité propre pour tout un quartier."
+      ]
+    ]
+  },
+  "energy-fr-full": {
+    "src": "/audio/narration/energy-fr-full.mp3",
+    "hash": "6ae3a69e",
+    "cues": [
+      [
+        0.1,
+        14.06,
+        "Solaire massif, sodium-ion et réseaux 2026 à 2029 Le photovoltaïque et le stockage stationnaire sodium-ion (sans lithium rare) deviennent la source d'électricité la moins chère, pilotée par des micro-réseaux de quartier."
+      ],
+      [
+        14.01,
+        20.68,
+        "Produire de l'électricité verte le midi ne suffit pas : il faut la stocker proprement sans épuiser les mines rares."
+      ],
+      [
+        20.69,
+        27.33,
+        "Déployer des batteries stationnaires au sodium-ion dans chaque îlot et relier les immeubles en micro-réseaux solidaires."
+      ],
+      [
+        27.32,
+        33.56,
+        "Une énergie locale résiliente aux pannes, abordable et largement décarbonée avant 2030."
+      ]
+    ]
+  },
+  "cities-fr-simple": {
+    "src": "/audio/narration/cities-fr-simple.mp3",
+    "hash": "cf43a0d1",
+    "cues": [
+      [
+        0.1,
+        2.79,
+        "Jumeaux climatiques et villes-éponges."
+      ],
+      [
+        2.74,
+        5.38,
+        "2030 à 2033."
+      ],
+      [
+        5.38,
+        13.02,
+        "Des simulations informatiques aident les mairies à remplacer le goudron par des arbres et de la terre qui boit la pluie et garde les rues fraîches l'été."
+      ]
+    ]
+  },
+  "cities-fr-full": {
+    "src": "/audio/narration/cities-fr-full.mp3",
+    "hash": "f27ff5c0",
+    "cues": [
+      [
+        0.1,
+        12.25,
+        "Jumeaux climatiques et villes-éponges 2030 à 2033 Des jumeaux numériques climatiques guident le retrait du bitume : les rues deviennent des éponges végétales qui absorbent les crues et rafraîchissent les quartiers de 5 degrés."
+      ],
+      [
+        12.2,
+        19.48,
+        "Face aux canicules et pluies extrêmes des années 2030, les villes imperméables doivent se transformer vite et au bon endroit."
+      ],
+      [
+        19.48,
+        25.65,
+        "Modéliser chaque rue en jumeau climatique pour rouvrir les rivières enterrées et planter des corridors d'ombre."
+      ],
+      [
+        25.65,
+        31.96,
+        "Des quartiers respirables à pied pour les enfants et les aînés, protégés des inondations comme des vagues de chaleur."
+      ]
+    ]
+  },
+  "bioclimatic-fr-simple": {
+    "src": "/audio/narration/bioclimatic-fr-simple.mp3",
+    "hash": "0a11d83e",
+    "cues": [
+      [
+        0.1,
+        3.54,
+        "Acier vert, bois-terre et fusion pilote."
+      ],
+      [
+        3.49,
+        6.48,
+        "2034 à 2036."
+      ],
+      [
+        6.47,
+        15.78,
+        "En 2035, on fabrique de l'acier sans charbon, on construit des maisons en bois et en terre, et des laboratoires testent l'énergie des étoiles sur Terre."
+      ]
+    ]
+  },
+  "bioclimatic-fr-full": {
+    "src": "/audio/narration/bioclimatic-fr-full.mp3",
+    "hash": "2ac0b65c",
+    "cues": [
+      [
+        0.1,
+        13.21,
+        "Acier vert, bois-terre et fusion pilote 2034 à 2036 L'acier produit sans charbon par hydrogène vert, la construction robotisée en terre-bois et les premiers pilotes de fusion magnétique transforment l'industrie lourde."
+      ],
+      [
+        13.16,
+        19.61,
+        "Le ciment, l'acier et la chaleur industrielle figuraient parmi les dernières sources d'émissions difficiles à éliminer."
+      ],
+      [
+        19.61,
+        27.21,
+        "Combiner réduction directe par hydrogène propre, matériaux biosourcés locaux et percées magnétiques de confinement du plasma."
+      ],
+      [
+        27.21,
+        33.0,
+        "Des bâtiments sains, réparables et sobres, épaulés par une industrie propre à grande échelle."
+      ]
+    ]
+  },
+  "regeneration-fr-simple": {
+    "src": "/audio/narration/regeneration-fr-simple.mp3",
+    "hash": "70f9ba6e",
+    "cues": [
+      [
+        0.1,
+        2.93,
+        "Robotique frugale et régénération."
+      ],
+      [
+        2.88,
+        5.82,
+        "2036 à 2039."
+      ],
+      [
+        5.81,
+        13.07,
+        "De petits robots solaires enlèvent les mauvaises herbes sans produits chimiques et écoutent les abeilles et les oiseaux pour aider la nature à revenir."
+      ]
+    ]
+  },
+  "regeneration-fr-full": {
+    "src": "/audio/narration/regeneration-fr-full.mp3",
+    "hash": "6d05c410",
+    "cues": [
+      [
+        0.1,
+        11.66,
+        "Robotique frugale et régénération 2036 à 2039 Des robots légers alimentés au solaire désherbent au millimètre sans pesticides pendant que la bioacoustique suit le retour des insectes et des oiseaux."
+      ],
+      [
+        11.61,
+        17.4,
+        "Les tracteurs lourds tassent les sols vivants et la chimie agricole épuise les nappes et les pollinisateurs."
+      ],
+      [
+        17.4,
+        24.32,
+        "Confier les tâches répétitives ou pénibles à des essaims de robots autonomes légers guidés par vision et écoute du vivant."
+      ],
+      [
+        24.32,
+        29.82,
+        "Des campagnes riches en biodiversité qui produisent sainement tout en soulageant le travail humain."
+      ]
+    ]
+  },
+  "education-fr-simple": {
+    "src": "/audio/narration/education-fr-simple.mp3",
+    "hash": "afd9953a",
+    "cues": [
+      [
+        0.1,
+        3.27,
+        "Médecine CRISPR et interfaces sans barrières."
+      ],
+      [
+        3.23,
+        6.12,
+        "2040 à 2043."
+      ],
+      [
+        6.11,
+        14.65,
+        "La médecine répare des maladies génétiques dès l'enfance, et chaque école ou musée traduit instantanément dans toutes les langues, en audio et en langue des signes."
+      ]
+    ]
+  },
+  "education-fr-full": {
+    "src": "/audio/narration/education-fr-full.mp3",
+    "hash": "a21fc22f",
+    "cues": [
+      [
+        0.1,
+        13.3,
+        "Médecine CRISPR et interfaces sans barrières 2040 à 2043 Les thérapies géniques CRISPR ciblées guérissent des maladies héréditaires graves tandis que les interfaces adaptatives traduisent voix, texte simplifié et langue des signes en direct."
+      ],
+      [
+        13.25,
+        20.33,
+        "La médecine et l'éducation restaient trop souvent inégales selon l'origine géographique, la langue maternelle ou le handicap."
+      ],
+      [
+        20.32,
+        28.08,
+        "Rendre les thérapies génomiques abordables dans les systèmes de santé publics et intégrer l'accessibilité native dans chaque outil culturel."
+      ],
+      [
+        28.09,
+        33.85,
+        "Une société où chacun peut être soigné tôt, apprendre sans barrière et participer pleinement."
+      ]
+    ]
+  },
+  "horizon-fr-simple": {
+    "src": "/audio/narration/horizon-fr-simple.mp3",
+    "hash": "9a13f5ac",
+    "cues": [
+      [
+        0.1,
+        4.01,
+        "Observatoires lunaires et sobriété 2046."
+      ],
+      [
+        3.96,
+        7.01,
+        "2044 à 2046."
+      ],
+      [
+        7.01,
+        16.55,
+        "En 2046, des scientifiques coopèrent sur la Lune pour observer l'Univers et inventent comment ne rien gaspiller, des idées précieuses pour protéger la Terre."
+      ]
+    ]
+  },
+  "horizon-fr-full": {
+    "src": "/audio/narration/horizon-fr-full.mp3",
+    "hash": "e712ef8c",
+    "cues": [
+      [
+        0.1,
+        14.56,
+        "Observatoires lunaires et sobriété 2046 2044 à 2046 Des bases scientifiques internationales au pôle sud lunaire maîtrisent le recyclage total de l'eau et de l'énergie, une sobriété circulaire directement réinvestie sur Terre."
+      ],
+      [
+        14.51,
+        23.01,
+        "De l'iPhone de 2007 à 2046, quarante ans montrent que la technologie brille lorsqu'elle sert la coopération plutôt que la fuite en avant."
+      ],
+      [
+        23.01,
+        30.54,
+        "Faire des avant-postes lunaires des laboratoires de recyclage à 100 % dont chaque innovation profite d'abord aux habitants de la Terre."
+      ],
+      [
+        30.54,
+        37.0,
+        "À chacune et chacun d'écrire la suite : chaque avenir désirable commence par un geste concret aujourd'hui."
+      ]
+    ]
+  },
+  "intro-en": {
+    "src": "/audio/narration/intro-en.mp3",
+    "hash": "43349dc9",
+    "cues": [
+      [
+        0.05,
+        1.78,
+        "Humanity's Achievements."
+      ],
+      [
+        1.77,
+        12.13,
+        "From 2006 to 2046, walk through four themed rooms celebrating key breakthroughs, happy discoveries, and the hopeful futures we can build together."
+      ]
+    ]
+  },
+  "knowledge-en-simple": {
+    "src": "/audio/narration/knowledge-en-simple.mp3",
+    "hash": "ee3d4e44",
+    "cues": [
+      [
+        0.05,
+        2.51,
+        "Smartphones and Mobile Phones."
+      ],
+      [
+        2.51,
+        5.17,
+        "2006 to 2016."
+      ],
+      [
+        5.17,
+        16.57,
+        "Between 2006 and 2016, keypad mobile phones evolved into touchscreen smartphones, putting a camera, GPS map, music player, and the internet inside one phone."
+      ]
+    ]
+  },
+  "knowledge-en-full": {
+    "src": "/audio/narration/knowledge-en-full.mp3",
+    "hash": "2d030dbb",
+    "cues": [
+      [
+        0.05,
+        21.65,
+        "Smartphones and Mobile Phones 2006 to 2016 From physical keypad phones to the first multi-touch smartphones (2007), the 50% adoption tipping point (2013), and affordable Android handsets by 2016, mobile phones merged cameras, GPS maps, music, and web access worldwide."
+      ],
+      [
+        21.65,
+        30.45,
+        "In 2006, mobile phones mostly made calls and sent texts while photos, music, and navigation required separate gadgets."
+      ],
+      [
+        30.45,
+        41.84,
+        "Combining multi-touch displays (2007), app stores (2008), and affordable smartphones across every continent (2013 to 2016)."
+      ],
+      [
+        41.84,
+        51.4,
+        "By 2016, mobile phone browsing surpassed desktop computers globally, putting maps, translation, and libraries in billions of pockets."
+      ]
+    ]
+  },
+  "commons-en-simple": {
+    "src": "/audio/narration/commons-en-simple.mp3",
+    "hash": "062d2df6",
+    "cues": [
+      [
+        0.05,
+        2.8,
+        "Everyday Inventors and Frugal Makers."
+      ],
+      [
+        2.8,
+        5.57,
+        "2010 to 2014."
+      ],
+      [
+        5.58,
+        16.01,
+        "Curious inventors and volunteer workshops build clever, helpful objects, from peaceful scent alarm clocks to free 3D-printed mechanical hands for children."
+      ]
+    ]
+  },
+  "commons-en-full": {
+    "src": "/audio/narration/commons-en-full.mp3",
+    "hash": "848a9011",
+    "cues": [
+      [
+        0.05,
+        19.24,
+        "Everyday Inventors and Frugal Makers 2010 to 2014 From gentle citrus-scent alarm clocks celebrated at France's invention fair to open 3D-printed prosthetic hands gifted freely to children, independent inventors and grassroots workshops turn clever ideas into everyday relief."
+      ],
+      [
+        19.24,
+        27.09,
+        "Life-changing ideas do not only come from giant corporations; often an observant tinkerer spots an overlooked daily need."
+      ],
+      [
+        27.09,
+        37.48,
+        "Uniting classic invention-fair ingenuity, brass clockwork gears and soothing sensory domes, with open workshops sharing free 3D prosthetic hand plans."
+      ],
+      [
+        37.48,
+        45.17,
+        "Thousands of families supported worldwide and joyful proof that a workbench and curiosity can transform everyday life."
+      ]
+    ]
+  },
+  "planet-en-simple": {
+    "src": "/audio/narration/planet-en-simple.mp3",
+    "hash": "7031d461",
+    "cues": [
+      [
+        0.05,
+        2.06,
+        "Happy Accidents in Science."
+      ],
+      [
+        2.06,
+        4.91,
+        "2012 to 2016."
+      ],
+      [
+        4.91,
+        15.73,
+        "Sometimes science leaps forward by happy surprise: in 2016 researchers accidentally spotted natural bacteria that break down plastic bottles for cleaner recycling."
+      ]
+    ]
+  },
+  "planet-en-full": {
+    "src": "/audio/narration/planet-en-full.mp3",
+    "hash": "28544e91",
+    "cues": [
+      [
+        0.05,
+        18.62,
+        "Happy Accidents in Science 2012 to 2016 From a plastic-eating enzyme spotted by chance outside a Japanese recycling plant (2016) to atom-thin graphene sheets peeled with ordinary tape, attentive scientists turn laboratory surprises into major progress."
+      ],
+      [
+        18.62,
+        27.27,
+        "In science and workshops alike, an unexpected result or odd sample often hides the key to a supposedly unsolvable problem."
+      ],
+      [
+        27.27,
+        38.42,
+        "Noticing the unexpected: plastic-digesting enzymes studied in 2016, tape-peeled carbon honeycomb sheets, and distant planets spotted by careful amateurs."
+      ],
+      [
+        38.42,
+        47.03,
+        "Biological plastic recycling begins to scale and reminds us that attentive human curiosity remains our strongest compass."
+      ]
+    ]
+  },
+  "care-en-simple": {
+    "src": "/audio/narration/care-en-simple.mp3",
+    "hash": "f5e9a021",
+    "cues": [
+      [
+        0.05,
+        2.76,
+        "Cloud Computing and Transformers."
+      ],
+      [
+        2.76,
+        5.59,
+        "2016 to 2019."
+      ],
+      [
+        5.59,
+        16.79,
+        "Between 2016 and 2019, cloud computing and a new AI method called the Transformer helped computers master complex games and understand human language."
+      ]
+    ]
+  },
+  "care-en-full": {
+    "src": "/audio/narration/care-en-full.mp3",
+    "hash": "4a5709a1",
+    "cues": [
+      [
+        0.05,
+        18.51,
+        "Cloud Computing and Transformers 2016 to 2019 From AlphaGo (2016) to the landmark 'Attention Is All You Need' Transformer paper (2017) and hyperscale cloud computing, machines gained breakthrough capabilities in language and science."
+      ],
+      [
+        18.51,
+        25.02,
+        "As mobile data exploded worldwide, scientists needed faster parallel ways to train models."
+      ],
+      [
+        25.02,
+        33.11,
+        "The 2017 Transformer architecture replaced slow step-by-step reading with parallel attention across cloud GPUs."
+      ],
+      [
+        33.11,
+        39.14,
+        "That single architecture powered modern translation, protein research, and AI assistants."
+      ]
+    ]
+  },
+  "climate-watch-en-simple": {
+    "src": "/audio/narration/climate-watch-en-simple.mp3",
+    "hash": "89e9e5a7",
+    "cues": [
+      [
+        0.05,
+        3.49,
+        "mRNA Vaccines, AlphaFold and James Webb."
+      ],
+      [
+        3.49,
+        5.82,
+        "2020 to 2022."
+      ],
+      [
+        5.81,
+        16.91,
+        "From 2020 to 2022, open science created rapid vaccines, mapped biology's proteins, and sent a giant gold telescope to photograph deep space."
+      ]
+    ]
+  },
+  "climate-watch-en-full": {
+    "src": "/audio/narration/climate-watch-en-full.mp3",
+    "hash": "47d29177",
+    "cues": [
+      [
+        0.05,
+        19.34,
+        "mRNA Vaccines, AlphaFold and James Webb 2020 to 2022 Open-sequence sharing produced COVID-19 mRNA vaccines in under a year (2020), AlphaFold predicted about 200 million protein structures, and the James Webb Telescope imaged early galaxies (2022)."
+      ],
+      [
+        19.34,
+        25.85,
+        "A global pandemic and deep questions in biology and astronomy tested open scientific collaboration."
+      ],
+      [
+        25.85,
+        31.02,
+        "Pairing open genomic data with protein-folding AI and infrared space optics."
+      ],
+      [
+        31.02,
+        37.05,
+        "A triple milestone proving shared science accelerates medicine and cosmic discovery together."
+      ]
+    ]
+  },
+  "creation-en-simple": {
+    "src": "/audio/narration/creation-en-simple.mp3",
+    "hash": "d495c872",
+    "cues": [
+      [
+        0.05,
+        2.51,
+        "Generative AI and Inclusive Web."
+      ],
+      [
+        2.51,
+        5.1,
+        "2023 to 2026."
+      ],
+      [
+        5.1,
+        16.36,
+        "In 2023 to 2026, AI helps people write, translate, and learn while websites add audio guides, subtitles, and readable contrast for all visitors."
+      ]
+    ]
+  },
+  "creation-en-full": {
+    "src": "/audio/narration/creation-en-full.mp3",
+    "hash": "b3152de7",
+    "cues": [
+      [
+        0.05,
+        17.16,
+        "Generative AI and Inclusive Web 2023 to 2026 Multimodal AI assistants and open-weights models meet digital accessibility mandates (EAA 2025), making coding, translation, and inclusive design accessible to everyone in 2026."
+      ],
+      [
+        17.16,
+        23.56,
+        "Technology in 2026 is measured not only by speed, but by who it includes."
+      ],
+      [
+        23.56,
+        30.35,
+        "Combining open AI companions with built-in voice narration, captions, and low-bandwidth 2D views."
+      ],
+      [
+        30.35,
+        36.25,
+        "A shared foundation from which today's creators and citizens imagine the next twenty years."
+      ]
+    ]
+  },
+  "energy-en-simple": {
+    "src": "/audio/narration/energy-en-simple.mp3",
+    "hash": "3f86c88d",
+    "cues": [
+      [
+        0.05,
+        2.84,
+        "Solar Roofs and Sodium-Ion Grids."
+      ],
+      [
+        2.84,
+        5.45,
+        "2026 to 2029."
+      ],
+      [
+        5.45,
+        14.16,
+        "By 2029, solar roofs and new batteries made using abundant salt (sodium) store clean power for entire neighborhoods."
+      ]
+    ]
+  },
+  "energy-en-full": {
+    "src": "/audio/narration/energy-en-full.mp3",
+    "hash": "99f875b4",
+    "cues": [
+      [
+        0.05,
+        13.69,
+        "Solar Roofs and Sodium-Ion Grids 2026 to 2029 Record solar deployment and stationary sodium-ion battery storage (without scarce lithium) make neighborhood micro-grids the cheapest clean power backbone."
+      ],
+      [
+        13.69,
+        20.14,
+        "Generating solar electricity at noon requires affordable, abundant storage for nights and clouds."
+      ],
+      [
+        20.14,
+        25.58,
+        "Deploying stationary sodium-ion batteries across local cooperative micro-grids."
+      ],
+      [
+        25.57,
+        31.62,
+        "Resilient, low-cost clean electricity steered directly by communities before 2030."
+      ]
+    ]
+  },
+  "cities-en-simple": {
+    "src": "/audio/narration/cities-en-simple.mp3",
+    "hash": "690be2e9",
+    "cues": [
+      [
+        0.05,
+        2.65,
+        "Climate Twins and Sponge Cities."
+      ],
+      [
+        2.65,
+        5.19,
+        "2030 to 2033."
+      ],
+      [
+        5.19,
+        13.03,
+        "3D weather simulations help cities replace hot concrete with trees, cool parks, and ground that soaks up heavy rain safely."
+      ]
+    ]
+  },
+  "cities-en-full": {
+    "src": "/audio/narration/cities-en-full.mp3",
+    "hash": "a3659e1f",
+    "cues": [
+      [
+        0.05,
+        14.45,
+        "Climate Twins and Sponge Cities 2030 to 2033 Digital climate twins guide cities in replacing heat-trapping asphalt with permeable sponge streets, shaded tree corridors, and reopened rivers, cooling summers by up to 5 degrees."
+      ],
+      [
+        14.45,
+        20.69,
+        "Extreme summer heat and flash floods push 2030s cities to unseal impervious pavement."
+      ],
+      [
+        20.69,
+        26.93,
+        "Mapping every street in climate digital twins to prioritize shade canopies and water-absorbing soil."
+      ],
+      [
+        26.93,
+        32.14,
+        "Cooler, flood-resilient neighborhoods designed safely for children and elders."
+      ]
+    ]
+  },
+  "bioclimatic-en-simple": {
+    "src": "/audio/narration/bioclimatic-en-simple.mp3",
+    "hash": "4a101d46",
+    "cues": [
+      [
+        0.05,
+        3.06,
+        "Green Steel, Timber and Fusion."
+      ],
+      [
+        3.06,
+        5.62,
+        "2034 to 2036."
+      ],
+      [
+        5.62,
+        15.36,
+        "Around 2035, clean hydrogen replaces coal in steel factories, homes use local timber and earth, and labs test star-like clean energy."
+      ]
+    ]
+  },
+  "bioclimatic-en-full": {
+    "src": "/audio/narration/bioclimatic-en-full.mp3",
+    "hash": "e5f2a28e",
+    "cues": [
+      [
+        0.05,
+        14.7,
+        "Green Steel, Timber and Fusion 2034 to 2036 Hydrogen-reduced green steel, robotic earth-and-timber architecture, and magnetic-confinement fusion pilots transform heavy construction and clean baseload power."
+      ],
+      [
+        14.7,
+        20.37,
+        "Cement, steel, and industrial heat were among the hardest emissions to eliminate."
+      ],
+      [
+        20.38,
+        26.42,
+        "Pairing green-hydrogen metallurgy with bio-sourced architecture and plasma physics breakthroughs."
+      ],
+      [
+        26.41,
+        30.31,
+        "Healthy buildings powered by clean industrial supply chains."
+      ]
+    ]
+  },
+  "regeneration-en-simple": {
+    "src": "/audio/narration/regeneration-en-simple.mp3",
+    "hash": "e0e19295",
+    "cues": [
+      [
+        0.05,
+        2.88,
+        "Solar Eco-Robots and Living Soils."
+      ],
+      [
+        2.88,
+        5.54,
+        "2036 to 2039."
+      ],
+      [
+        5.54,
+        13.5,
+        "Small solar robots carefully clear weeds without chemicals and listen to bees and birds so farms and nature thrive together."
+      ]
+    ]
+  },
+  "regeneration-en-full": {
+    "src": "/audio/narration/regeneration-en-full.mp3",
+    "hash": "11a51347",
+    "cues": [
+      [
+        0.05,
+        14.52,
+        "Solar Eco-Robots and Living Soils 2036 to 2039 Lightweight solar field robots weed mechanically without chemical herbicides while bio-acoustic sensors track returning pollinators and birds across rural watersheds."
+      ],
+      [
+        14.53,
+        20.07,
+        "Heavy tractors compact living soils while chemical sprays harm bees and groundwater."
+      ],
+      [
+        20.06,
+        26.05,
+        "Autonomous lightweight eco-robots guided by vision and acoustic biodiversity monitoring."
+      ],
+      [
+        26.05,
+        30.3,
+        "Fertile soils, healthier harvests, and spared rural workers."
+      ]
+    ]
+  },
+  "education-en-simple": {
+    "src": "/audio/narration/education-en-simple.mp3",
+    "hash": "9fd13e7f",
+    "cues": [
+      [
+        0.05,
+        2.96,
+        "CRISPR Medicine and Barrier-Free Access."
+      ],
+      [
+        2.96,
+        5.3,
+        "2040 to 2043."
+      ],
+      [
+        5.3,
+        14.33,
+        "Doctors repair genetic diseases early in life, while museums and schools adapt seamlessly to every language, screen, and ability."
+      ]
+    ]
+  },
+  "education-en-full": {
+    "src": "/audio/narration/education-en-full.mp3",
+    "hash": "7d634108",
+    "cues": [
+      [
+        0.05,
+        14.51,
+        "CRISPR Medicine and Barrier-Free Access 2040 to 2043 Targeted CRISPR therapies cure hereditary illnesses early while real-time voice, plain-language, and sign-language interfaces remove barriers across schools and museums."
+      ],
+      [
+        14.51,
+        20.91,
+        "Healthcare and education remained unequal depending on region, language, or disability."
+      ],
+      [
+        20.91,
+        26.8,
+        "Making genomic medicine public-health accessible alongside universal adaptive interfaces."
+      ],
+      [
+        26.8,
+        32.21,
+        "Equal opportunity to heal, learn, and create across every background."
+      ]
+    ]
+  },
+  "horizon-en-simple": {
+    "src": "/audio/narration/horizon-en-simple.mp3",
+    "hash": "702a6490",
+    "cues": [
+      [
+        0.05,
+        3.57,
+        "Lunar Labs and Circular Future 2046."
+      ],
+      [
+        3.58,
+        6.19,
+        "2044 to 2046."
+      ],
+      [
+        6.19,
+        14.45,
+        "By 2046, scientists work together on the Moon and master zero-waste recycling systems that help take care of Earth back home."
+      ]
+    ]
+  },
+  "horizon-en-full": {
+    "src": "/audio/narration/horizon-en-full.mp3",
+    "hash": "f42868f2",
+    "cues": [
+      [
+        0.05,
+        15.21,
+        "Lunar Labs and Circular Future 2046 2044 to 2046 International research bases at the lunar south pole pioneer 100% closed-loop water and energy recycling, returning circular technology to protect Earth."
+      ],
+      [
+        15.21,
+        23.97,
+        "From the 2007 smartphone to 2046, forty years prove technology shines brightest when it serves human solidarity."
+      ],
+      [
+        23.98,
+        29.03,
+        "Treating space research as a closed-loop sustainability lab benefiting life on Earth."
+      ],
+      [
+        29.02,
+        34.28,
+        "Now it is up to each of us to build the next chapter, starting with a concrete step today."
+      ]
+    ]
+  },
+  "intro-ar": {
+    "src": "/audio/narration/intro-ar.mp3",
+    "hash": "4e074883",
+    "cues": [
+      [
+        0.1,
+        2.51,
+        "إنجازات الإنسانية."
+      ],
+      [
+        2.46,
+        16.05,
+        "من عام 2006 إلى 2046، تجوّل عبر أربع قاعات مصممة بعناية تروي أبرز الابتكارات والاكتشافات والمستقبل الذي نستطيع بناءه معاً."
+      ]
+    ]
+  },
+  "knowledge-ar-simple": {
+    "src": "/audio/narration/knowledge-ar-simple.mp3",
+    "hash": "ba88aaff",
+    "cues": [
+      [
+        0.1,
+        2.93,
+        "الهواتف الذكية واللمس."
+      ],
+      [
+        2.88,
+        6.37,
+        "2006 إلى 2016."
+      ],
+      [
+        6.36,
+        18.65,
+        "بين 2006 و2016 تحوّلت الهواتف ذات الأزرار إلى هواتف ذكية باللمس تجمع الكاميرا والخرائط والموسيقى والإنترنت في هاتف واحد."
+      ]
+    ]
+  },
+  "knowledge-ar-full": {
+    "src": "/audio/narration/knowledge-ar-full.mp3",
+    "hash": "28db7629",
+    "cues": [
+      [
+        0.1,
+        23.69,
+        "الهواتف الذكية واللمس 2006 إلى 2016 من الهواتف ذات الأزرار إلى أولى الهواتف الذكية باللمس (2007)، وصولاً إلى نقطة التحول في 2013 والهواتف الاقتصادية عام 2016، جمع الهاتف المحمول الكاميرا والخرائط والموسيقى والإنترنت في متناول الجميع."
+      ],
+      [
+        23.69,
+        31.34,
+        "كانت الهواتف للمكالمات فقط بينما تطلبت الصور والموسيقى والخرائط أجهزة منفصلة."
+      ],
+      [
+        31.34,
+        40.88,
+        "دمج شاشات اللمس السهلة (2007) ومتاجر التطبيقات والهواتف الذكية الميسورة التكلفة في كل القارات."
+      ],
+      [
+        40.88,
+        49.56,
+        "تفوق تصفح الهاتف على الحاسوب المكتبي عالمياً عام 2016 وأصبحت المعرفة في متناول اليد."
+      ]
+    ]
+  },
+  "commons-ar-simple": {
+    "src": "/audio/narration/commons-ar-simple.mp3",
+    "hash": "27874bd5",
+    "cues": [
+      [
+        0.1,
+        3.77,
+        "المبتكرون اليوميون والمصنّعون."
+      ],
+      [
+        3.73,
+        7.46,
+        "2010 إلى 2014."
+      ],
+      [
+        7.45,
+        20.34,
+        "يبتكر مخترعون ومتطوعون أدوات ذكية وطريفة تخدم الناس، مثل منبه الروائح اللطيفة أو أيدٍ صناعية مطبوعة ثلاثياً تُهدى مجاناً للأطفال."
+      ]
+    ]
+  },
+  "commons-ar-full": {
+    "src": "/audio/narration/commons-ar-full.mp3",
+    "hash": "af36fb24",
+    "cues": [
+      [
+        0.1,
+        20.34,
+        "المبتكرون اليوميون والمصنّعون 2010 إلى 2014 من المنبهات العطرية الهادئة إلى الأطراف الاصطناعية المطبوعة ثلاثياً والمقدّمة مجاناً للأطفال، يثبت المخترعون المستقلون وورش التضامن أن فكرة بسيطة قد تغيّر حياة الآلاف."
+      ],
+      [
+        20.34,
+        29.22,
+        "لا تولد جميع الأفكار العظيمة في المختبرات الضخمة؛ غالباً ما تبدأ بملاحظة بسيطة لحاجة يومية."
+      ],
+      [
+        29.21,
+        36.6,
+        "الجمع بين روح الابتكار اليومي البسيط وورش التصنيع التشاركي للأدوات الطبية الميسّرة."
+      ],
+      [
+        36.6,
+        42.77,
+        "آلاف العائلات المستفيدة ودليل حيّ على قوة الفضول والإبداع التضامني."
+      ]
+    ]
+  },
+  "planet-ar-simple": {
+    "src": "/audio/narration/planet-ar-simple.mp3",
+    "hash": "1a77814e",
+    "cues": [
+      [
+        0.1,
+        2.89,
+        "الصدفة السعيدة في العلم."
+      ],
+      [
+        2.84,
+        6.67,
+        "2012 إلى 2016."
+      ],
+      [
+        6.66,
+        19.66,
+        "أحياناً يتقدم العلم بمفاجأة سارّة: في عام 2016 اكتشف الباحثون بالصدفة بكتيريا تهضم البلاستيك، ما فتح باباً جديداً لإعادة التدوير النظيف."
+      ]
+    ]
+  },
+  "planet-ar-full": {
+    "src": "/audio/narration/planet-ar-full.mp3",
+    "hash": "0325bb36",
+    "cues": [
+      [
+        0.1,
+        19.51,
+        "الصدفة السعيدة في العلم 2012 إلى 2016 من إنزيمٍ رُصد صدفة في اليابان عام 2016 وقادرٍ على تفكيك البلاستيك إلى رقائق الجرافين المفصولة بشريط لاصق عادي، تحوّل الملاحظة اليقظة المفاجآت إلى اختراقات علمية."
+      ],
+      [
+        19.51,
+        26.47,
+        "في البحث العلمي قد تخفي النتيجة غير المتوقعة مفتاحاً لمشكلة استعصت طويلاً."
+      ],
+      [
+        26.48,
+        36.47,
+        "تأمّل غير المألوف بدقة: إنزيمات هاضمة للبلاستيك (2016) ومواد فائقة النحافة واكتشافات الهواة."
+      ],
+      [
+        36.46,
+        44.27,
+        "انطلاقة إعادة التدوير الحيوي للبلاستيك وتأكيد أن الفضول البشري يصنع الفارق دائماً."
+      ]
+    ]
+  },
+  "care-ar-simple": {
+    "src": "/audio/narration/care-ar-simple.mp3",
+    "hash": "2829e6b6",
+    "cues": [
+      [
+        0.1,
+        3.56,
+        "السحابة ومعمارية المحولات."
+      ],
+      [
+        3.51,
+        7.32,
+        "2016 إلى 2019."
+      ],
+      [
+        7.33,
+        17.42,
+        "بين 2016 و2019 ساعدت السحابة وتقنية المحولات الحواسيب على فهم لغتنا والعمل مع العلماء."
+      ]
+    ]
+  },
+  "care-ar-full": {
+    "src": "/audio/narration/care-ar-full.mp3",
+    "hash": "d96348de",
+    "cues": [
+      [
+        0.1,
+        20.24,
+        "السحابة ومعمارية المحولات 2016 إلى 2019 من AlphaGo (2016) إلى ورقة Transformers الشهيرة (2017) والحوسبة السحابية، اكتسبت الحواسيب قدرات غير مسبوقة في فهم اللغة والبحث العلمي."
+      ],
+      [
+        20.24,
+        26.59,
+        "انفجار البيانات العالمية استلزم طرقاً متوازية أسرع للتعلم الآلي."
+      ],
+      [
+        26.59,
+        33.64,
+        "الانتقال إلى معمارية الانتباه المتوازي (Transformer) عبر خوادم السحابة."
+      ],
+      [
+        33.64,
+        38.85,
+        "الأساس العلمي للترجمة الآلية والذكاء الاصطناعي الحديث."
+      ]
+    ]
+  },
+  "climate-watch-ar-simple": {
+    "src": "/audio/narration/climate-watch-ar-simple.mp3",
+    "hash": "9faa10a7",
+    "cues": [
+      [
+        0.1,
+        4.38,
+        "لقاحات mRNA وAlphaFold وتلسكوب ويب."
+      ],
+      [
+        4.33,
+        8.54,
+        "2020 إلى 2022."
+      ],
+      [
+        8.54,
+        19.99,
+        "من 2020 إلى 2022 ابتكر العلماء لقاحات سريعة، ورسموا خرائط البروتينات، والتقطوا صوراً لأقدم المجرات."
+      ]
+    ]
+  },
+  "climate-watch-ar-full": {
+    "src": "/audio/narration/climate-watch-ar-full.mp3",
+    "hash": "c474ada4",
+    "cues": [
+      [
+        0.1,
+        22.17,
+        "لقاحات mRNA وAlphaFold وتلسكوب ويب 2020 إلى 2022 أنتجت البيانات المفتوحة لقاحات mRNA في أقل من عام (2020)، وتنبأ AlphaFold بنحو 200 مليون بروتين، وكشف تلسكوب جيمس ويب أعماق الكون (2022)."
+      ],
+      [
+        22.18,
+        28.87,
+        "أزمة صحية عالمية وأسئلة كبرى في الطب والفضاء اختبرت التعاون المفتوح."
+      ],
+      [
+        28.86,
+        36.53,
+        "تشارك التسلسلات الجينية فورياً مع ذكاء اصطناعي حيوي ومرايا فضائية متطورة."
+      ],
+      [
+        36.54,
+        42.19,
+        "دليل تاريخي على قوة العلم المفتوح والتقنية في خدمة الإنسان."
+      ]
+    ]
+  },
+  "creation-ar-simple": {
+    "src": "/audio/narration/creation-ar-simple.mp3",
+    "hash": "94b86a4b",
+    "cues": [
+      [
+        0.1,
+        3.35,
+        "الذكاء التوليدي وإتاحة الويب."
+      ],
+      [
+        3.3,
+        7.92,
+        "2023 إلى 2026."
+      ],
+      [
+        7.92,
+        19.99,
+        "في 2023 إلى 2026 يساعد الذكاء الاصطناعي في الترجمة والتعلم بينما تصبح المواقع أسهل للقراءة والاستماع للجميع."
+      ]
+    ]
+  },
+  "creation-ar-full": {
+    "src": "/audio/narration/creation-ar-full.mp3",
+    "hash": "17d2bb04",
+    "cues": [
+      [
+        0.1,
+        20.66,
+        "الذكاء التوليدي وإتاحة الويب 2023 إلى 2026 تتلاقى النماذج اللغوية والمفتوحة مع قوانين الإتاحة الرقمية (EAA 2025) لجعل البرمجة والترجمة والمتاحف متاحة لجميع الناس عام 2026."
+      ],
+      [
+        20.66,
+        26.42,
+        "لم يعد نجاح التكنولوجيا يُقاس بالسرعة فقط، بل بمن تشمله."
+      ],
+      [
+        26.43,
+        33.15,
+        "دمج المساعدات الذكية مع القراءة الصوتية والترجمة ووضع الاقتصاد في الإنترنت."
+      ],
+      [
+        33.15,
+        39.51,
+        "نقطة انطلاق ملهمة لمصممي ومبدعي الغد لبناء العقدين القادمين."
+      ]
+    ]
+  },
+  "energy-ar-simple": {
+    "src": "/audio/narration/energy-ar-simple.mp3",
+    "hash": "6e897ab9",
+    "cues": [
+      [
+        0.1,
+        3.74,
+        "الطاقة الشمسية وبطاريات الصوديوم."
+      ],
+      [
+        3.69,
+        8.23,
+        "2026 إلى 2029."
+      ],
+      [
+        8.22,
+        18.19,
+        "تخزن البطاريات المصنوعة من الملح (الصوديوم) كهرباء الشمس النظيفة لكل حي سكني بأمان وتكلفة منخفضة."
+      ]
+    ]
+  },
+  "energy-ar-full": {
+    "src": "/audio/narration/energy-ar-full.mp3",
+    "hash": "7604c55d",
+    "cues": [
+      [
+        0.1,
+        18.31,
+        "الطاقة الشمسية وبطاريات الصوديوم 2026 إلى 2029 تصبح الطاقة الشمسية وبطاريات الصوديوم الثابتة (دون معادن نادرة) العمود الفقري الأرخص لشبكات الأحياء النظيفة بحلول 2029."
+      ],
+      [
+        18.31,
+        24.37,
+        "إنتاج الطاقة الشمسية نهاراً يحتاج لتخزين نظيف ومستقر ليلاً."
+      ],
+      [
+        24.38,
+        29.87,
+        "نشر بطاريات الصوديوم في شبكات أحياء ذكية وتضامنية."
+      ],
+      [
+        29.86,
+        36.27,
+        "كهرباء محلية نظيفة وصامدة أمام الانقطاعات قبل 2030."
+      ]
+    ]
+  },
+  "cities-ar-simple": {
+    "src": "/audio/narration/cities-ar-simple.mp3",
+    "hash": "3555504d",
+    "cues": [
+      [
+        0.1,
+        3.91,
+        "التوائم المناخية والمدن الإسفنجية."
+      ],
+      [
+        3.86,
+        8.21,
+        "2030 إلى 2033."
+      ],
+      [
+        8.21,
+        16.87,
+        "تساعد الخرائط المناخية المدن على زراعة الأشجار وفتح مجاري المياه لتبريد الشوارع ومنع الفيضانات."
+      ]
+    ]
+  },
+  "cities-ar-full": {
+    "src": "/audio/narration/cities-ar-full.mp3",
+    "hash": "187dcf17",
+    "cues": [
+      [
+        0.1,
+        18.06,
+        "التوائم المناخية والمدن الإسفنجية 2030 إلى 2033 توجّه التوائم الرقمية للمناخ استبدال الإسفلت بشوارع إسفنجية خضراء تمتص الأمطار وتخفض حرارة المدن صيفاً بنحو 5 درجات."
+      ],
+      [
+        18.06,
+        23.66,
+        "موجات الحر والسيول في الثلاثينيات تدفع المدن لتحرير التربة."
+      ],
+      [
+        23.66,
+        29.52,
+        "محاكاة كل حي رقمياً لإعادة التشجير وتظليل الممرات للجميع."
+      ],
+      [
+        29.52,
+        34.42,
+        "مدن هادئة ومريحة للمشي للأطفال وكبار السن."
+      ]
+    ]
+  },
+  "bioclimatic-ar-simple": {
+    "src": "/audio/narration/bioclimatic-ar-simple.mp3",
+    "hash": "c6ccf07b",
+    "cues": [
+      [
+        0.1,
+        4.34,
+        "الصلب الأخضر والعمارة الحيوية والاندماج."
+      ],
+      [
+        4.29,
+        9.1,
+        "2034 إلى 2036."
+      ],
+      [
+        9.1,
+        19.92,
+        "حوالي 2035 نصنع المعادن بلا فحم، ونبني منازل صحية من الخشب والطين، ونختبر طاقة النجوم النظيفة."
+      ]
+    ]
+  },
+  "bioclimatic-ar-full": {
+    "src": "/audio/narration/bioclimatic-ar-full.mp3",
+    "hash": "ebad1c51",
+    "cues": [
+      [
+        0.1,
+        17.56,
+        "الصلب الأخضر والعمارة الحيوية والاندماج 2034 إلى 2036 يحل الهيدروجين الأخضر محل الفحم في صناعة الصلب مع بناء روبوتي بالخشب والطين وتجارب طاقة الاندماج النووي النظيفة."
+      ],
+      [
+        17.56,
+        23.01,
+        "كانت الصناعات الثقيلة والخرسانة أصعب مصادر الانبعاثات."
+      ],
+      [
+        23.01,
+        28.77,
+        "الجمع بين الهيدروجين النظيف والعمارة الحيوية وبحوث البلازما."
+      ],
+      [
+        28.77,
+        34.21,
+        "مدن ومبانٍ صحية مدعومة بصناعة منخفضة الكربون."
+      ]
+    ]
+  },
+  "regeneration-ar-simple": {
+    "src": "/audio/narration/regeneration-ar-simple.mp3",
+    "hash": "8715c069",
+    "cues": [
+      [
+        0.1,
+        3.5,
+        "الروبوتات الزراعية وإحياء الطبيعة."
+      ],
+      [
+        3.45,
+        8.19,
+        "2036 إلى 2039."
+      ],
+      [
+        8.19,
+        16.98,
+        "تعمل روبوتات شمسية صغيرة في الحقول دون مواد كيميائية وتستمع للنحل والطيور لحماية التربة."
+      ]
+    ]
+  },
+  "regeneration-ar-full": {
+    "src": "/audio/narration/regeneration-ar-full.mp3",
+    "hash": "645660f8",
+    "cues": [
+      [
+        0.1,
+        20.48,
+        "الروبوتات الزراعية وإحياء الطبيعة 2036 إلى 2039 روبوتات شمسية خفيفة تزيل الأعشاب ميكانيكياً دون مبيدات بينما تتابع الحساسات الصوتية عودة النحل والطيور. الجرارات الثقيلة والمبيدات تضعف التربة والحشرات الملقّحة."
+      ],
+      [
+        20.48,
+        26.73,
+        "أسراب روبوتات زراعية مقتصدة تقودها الرؤية والصوتيات الحيوية."
+      ],
+      [
+        26.73,
+        32.45,
+        "أرياف خصبة تحفظ التنوع الحيوي وتخفف مشقة العمل."
+      ]
+    ]
+  },
+  "education-ar-simple": {
+    "src": "/audio/narration/education-ar-simple.mp3",
+    "hash": "062a8e1d",
+    "cues": [
+      [
+        0.1,
+        3.71,
+        "الطب الجيني وواجهات بلا حواجز."
+      ],
+      [
+        3.66,
+        7.9,
+        "2040 إلى 2043."
+      ],
+      [
+        7.9,
+        17.58,
+        "يعالج الطب أمراضاً وراثية مبكراً، وتعمل المدارس والمتاحف بكل اللغات وبالصوت ولغة الإشارة تلقائياً."
+      ]
+    ]
+  },
+  "education-ar-full": {
+    "src": "/audio/narration/education-ar-full.mp3",
+    "hash": "17d7e337",
+    "cues": [
+      [
+        0.1,
+        17.61,
+        "الطب الجيني وواجهات بلا حواجز 2040 إلى 2043 تعالج تقنيات CRISPR الدقيقة أمراضاً وراثية منذ الصغر، بينما تترجم الواجهات الذكية الصوت ولغة الإشارة فورياً في المدارس والمتاحف."
+      ],
+      [
+        17.61,
+        23.7,
+        "ظلت فرص الصحة والتعليم متفاوتة حسب اللغة والإعاقة والدخل."
+      ],
+      [
+        23.7,
+        29.9,
+        "إتاحة العلاج الجيني في الصحة العامة ودمج الإتاحة الشاملة في كل أداة."
+      ],
+      [
+        29.9,
+        34.76,
+        "تكافؤ حقيقي للجميع في الصحة والتعلّم والإبداع."
+      ]
+    ]
+  },
+  "horizon-ar-simple": {
+    "src": "/audio/narration/horizon-ar-simple.mp3",
+    "hash": "81281dd5",
+    "cues": [
+      [
+        0.1,
+        5.5,
+        "المختبرات القمرية والأفق المشترك 2046."
+      ],
+      [
+        5.45,
+        10.1,
+        "2044 إلى 2046."
+      ],
+      [
+        10.1,
+        20.56,
+        "بحلول 2046 يتعاون العلماء على القمر في مختبرات بلا هدر، وتُستخدم ابتكاراتهم لحماية كوكب الأرض."
+      ]
+    ]
+  },
+  "horizon-ar-full": {
+    "src": "/audio/narration/horizon-ar-full.mp3",
+    "hash": "e1ca3d21",
+    "cues": [
+      [
+        0.1,
+        19.16,
+        "المختبرات القمرية والأفق المشترك 2046 2044 إلى 2046 تطوّر المحطات العلمية الدولية عند القطب الجنوبي للقمر أنظمة إعادة تدوير كاملة للماء والطاقة تعود فائدتها لحماية الأرض."
+      ],
+      [
+        19.16,
+        27.3,
+        "من أول هاتف ذكي عام 2007 إلى 2046: التكنولوجيا تزدهر بالتعاون."
+      ],
+      [
+        27.3,
+        33.11,
+        "جعل أبحاث الفضاء مختبراً للاقتصاد الدائري لصالح الحياة على الأرض."
+      ],
+      [
+        33.11,
+        38.85,
+        "الآن يبدأ دورنا جميعاً لصناعة الخطوة الأولى نحو هذا المستقبل."
+      ]
+    ]
+  }
+}

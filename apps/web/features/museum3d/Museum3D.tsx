@@ -106,9 +106,15 @@ export function Museum3D({
   const [contributions, setContributions] = useState<MuseumContributionEntry[]>([]);
 
   const speech = useSpeechGuide();
+  const speechRef = useRef(speech);
+  speechRef.current = speech;
   const ambient = useAmbientAudio();
   const ambientRef = useRef(ambient);
   ambientRef.current = ambient;
+
+  useEffect(() => {
+    ambientRef.current.setDucked(speech.isSpeaking);
+  }, [speech.isSpeaking]);
 
   useEffect(() => {
     try {
@@ -152,7 +158,17 @@ export function Museum3D({
     }
   }, []);
 
+  const resumeLangSpeechRef = useRef<string | null>(null);
+  const prefsLanguageRef = useRef(prefs.language);
+  prefsLanguageRef.current = prefs.language;
+
   const updatePrefs = useCallback((patch: Partial<AccessibilityPreferences>) => {
+    if (patch.language && patch.language !== prefsLanguageRef.current) {
+      if (speechRef.current.isSpeaking && speechRef.current.activeId) {
+        resumeLangSpeechRef.current = speechRef.current.activeId;
+      }
+      speechRef.current.stop();
+    }
     setPrefs((prev) => {
       const next = { ...prev, ...patch };
       try {
@@ -160,23 +176,9 @@ export function Museum3D({
       } catch {
         // Ignore storage restrictions
       }
-      if (patch.language && patch.language !== prev.language) {
-        speech.stop();
-      }
       return next;
     });
-  }, [speech]);
-
-  const resetPrefs = useCallback(() => {
-    speech.stop();
-    setAutoTour(false);
-    setPrefs(DEFAULT_A11Y_PREFS);
-    try {
-      window.localStorage.removeItem(A11Y_STORAGE_KEY);
-    } catch {
-      // Ignore storage restrictions
-    }
-  }, [speech]);
+  }, []);
 
   const baseConfig = useMemo(
     () => mergeMuseumConfig(configOverrides),
@@ -186,14 +188,13 @@ export function Museum3D({
     () => localizeMuseumConfig(baseConfig, prefs.language),
     [baseConfig, prefs.language],
   );
+  const configRef = useRef(config);
+  configRef.current = config;
   const a11y = a11yStrings[prefs.language];
   const { colors, labels } = config;
   const works = useMemo(() => config.projects.slice(0, 12), [config.projects]);
   const worksRef = useRef(works);
   worksRef.current = works;
-
-  const journalRef = useRef(config.journal);
-  journalRef.current = config.journal;
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -210,16 +211,22 @@ export function Museum3D({
   const enterOnReadyRef = useRef(false);
   const allowRoomToastRef = useRef(false);
   const prevRoomRef = useRef(0);
+  const tourOpenedIdxRef = useRef(-1);
+  const tourOpenedSheetRef = useRef(false);
+  const tourClosingRef = useRef(false);
 
   const [activeWork, setActiveWork] = useState(-1);
   const [activeRoom, setActiveRoom] = useState(0);
   const [cardWork, setCardWork] = useState(0);
   const [openWork, setOpenWork] = useState(-1);
   const [section, setSection] = useState<MuseumDrawerSection>(null);
-  const [articleIndex, setArticleIndex] = useState(-1);
   const [plan, setPlan] = useState<MuseumPlanData | null>(null);
   const [fallbackMode, setFallbackMode] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [assetsReady, setAssetsReady] = useState(false);
+  const [loadProgress, setLoadProgress] = useState(12);
   const [ready, setReady] = useState(false);
+  const initialPreloadDoneRef = useRef(false);
 
   const [contactStatus, setContactStatus] = useState<
     "idle" | "sending" | "sent" | "error"
@@ -232,8 +239,6 @@ export function Museum3D({
   openWorkRef.current = openWork;
   const sectionRef = useRef<MuseumDrawerSection>(null);
   sectionRef.current = section;
-  const articleRef = useRef(-1);
-  articleRef.current = articleIndex;
   const reducedMotionRef = useRef(false);
   reducedMotionRef.current = prefs.reducedMotion;
 
@@ -242,10 +247,88 @@ export function Museum3D({
   const onActiveWorkChangeRef = useRef(onActiveWorkChange);
   onActiveWorkChangeRef.current = onActiveWorkChange;
 
+  // Preload all exhibit images, brand logo, and fonts with live progress tracking
   useEffect(() => {
-    const timer = window.setTimeout(() => setReady(true), 7000);
-    return () => window.clearTimeout(timer);
-  }, []);
+    if (initialPreloadDoneRef.current) return;
+    let cancelled = false;
+    const urls = Array.from(
+      new Set(
+        [
+          "/logo.png",
+          ...worksRef.current.map((w) => imageSrc(w.image)),
+          imageSrc(config.about.image),
+        ].filter(Boolean),
+      ),
+    );
+    const totalTasks = urls.length + 1; // +1 for document.fonts.ready
+    let completed = 0;
+
+    const bump = () => {
+      if (cancelled) return;
+      completed += 1;
+      const pct = 12 + Math.round((completed / totalTasks) * 66);
+      setLoadProgress((prev) => Math.max(prev, Math.min(78, pct)));
+      if (completed >= totalTasks) {
+        initialPreloadDoneRef.current = true;
+        setAssetsReady(true);
+      }
+    };
+
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(bump, bump);
+    } else {
+      bump();
+    }
+
+    for (const url of urls) {
+      const img = new Image();
+      img.decoding = "async";
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        bump();
+      };
+      img.onload = () => {
+        if (typeof img.decode === "function") {
+          img.decode().then(finish, finish);
+        } else {
+          finish();
+        }
+      };
+      img.onerror = finish;
+      img.src = url;
+    }
+
+    // Hard safety cap so slow networks never trap the visitor
+    const hardCap = window.setTimeout(() => {
+      if (cancelled) return;
+      initialPreloadDoneRef.current = true;
+      setAssetsReady(true);
+      setSceneReady(true);
+      setLoadProgress(100);
+      setReady(true);
+    }, 8500);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(hardCap);
+    };
+  }, [config.about.image]);
+
+  useEffect(() => {
+    if (ready) return;
+    if (assetsReady && sceneReady) {
+      setLoadProgress(100);
+      const delay = reducedMotionRef.current ? 40 : 280;
+      const t = window.setTimeout(() => setReady(true), delay);
+      return () => window.clearTimeout(t);
+    }
+    if (sceneReady) {
+      setLoadProgress((prev) => Math.max(prev, 86));
+    }
+    return undefined;
+  }, [assetsReady, sceneReady, ready]);
 
   const updateHash = useCallback(
     (hashPath: string, push = false, isArticle = false) => {
@@ -290,6 +373,14 @@ export function Museum3D({
         return;
       }
       animatingCloseRef.current = true;
+      if (!tourClosingRef.current) {
+        setAutoTour(false);
+        tourOpenedSheetRef.current = false;
+        tourOpenedIdxRef.current = -1;
+        if (speechRef.current.activeId?.startsWith("tour-")) {
+          speechRef.current.stop();
+        }
+      }
       if (!fromHash) {
         const depth =
           (window.history.state as { muDepth?: number } | null)?.muDepth || 0;
@@ -305,7 +396,6 @@ export function Museum3D({
         animatingCloseRef.current = false;
         setSection(null);
         setOpenWork(-1);
-        setArticleIndex(-1);
         const target = returnFocusRef.current;
         returnFocusRef.current = null;
         if (target && target.isConnected) {
@@ -339,26 +429,6 @@ export function Museum3D({
     [updateHash],
   );
 
-  const leaveArticle = useCallback(() => {
-    setArticleIndex(-1);
-    if (sheetRef.current) sheetRef.current.scrollTop = 0;
-    if ((window.history.state as { muArticle?: boolean } | null)?.muArticle) {
-      window.history.back();
-    } else {
-      updateHash("journal");
-    }
-  }, [updateHash]);
-
-  const openArticle = useCallback(
-    (index: number) => {
-      const slug = journalRef.current[index]?.slug;
-      setArticleIndex(index);
-      if (sheetRef.current) sheetRef.current.scrollTop = 0;
-      if (slug) updateHash(`journal/${slug}`, true, true);
-    },
-    [updateHash],
-  );
-
   const openSection = useCallback(
     (
       next: Exclude<MuseumDrawerSection, null>,
@@ -369,7 +439,6 @@ export function Museum3D({
         return;
       }
       if (sectionRef.current === next) {
-        if (next === "journal" && articleRef.current >= 0) leaveArticle();
         return;
       }
       const isFreshOpen = !sectionRef.current && openWorkRef.current < 0;
@@ -379,11 +448,10 @@ export function Museum3D({
         void controllerRef.current?.release();
       }
       setSection(next);
-      setArticleIndex(-1);
       updateHash(next, isFreshOpen);
       if (sheetRef.current) sheetRef.current.scrollTop = 0;
     },
-    [leaveArticle, updateHash],
+    [updateHash],
   );
 
   const openWorkDetail = useCallback(
@@ -405,7 +473,6 @@ export function Museum3D({
         updateHash(item.slug ? `work/${item.slug}` : "work", shouldPush);
       }
       setSection(null);
-      setArticleIndex(-1);
       setCardWork(index);
       setOpenWork(index);
       if (sheetRef.current) sheetRef.current.scrollTop = 0;
@@ -430,6 +497,8 @@ export function Museum3D({
       const curr = openWorkRef.current;
       const len = worksRef.current.length;
       if (curr < 0 || animatingCloseRef.current || !len) return;
+      setAutoTour(false);
+      tourOpenedSheetRef.current = false;
       openWorkDetail((curr + dir + len) % len);
     },
     [openWorkDetail],
@@ -442,6 +511,15 @@ export function Museum3D({
       controllerRef.current?.goToStart();
     }
   }, [closeSheet]);
+
+  const openWorkDetailRef = useRef(openWorkDetail);
+  openWorkDetailRef.current = openWorkDetail;
+  const openSectionRef = useRef(openSection);
+  openSectionRef.current = openSection;
+  const closeSheetRef = useRef(closeSheet);
+  closeSheetRef.current = closeSheet;
+  const stepOpenWorkRef = useRef(stepOpenWork);
+  stepOpenWorkRef.current = stepOpenWork;
 
   const drawerOpen = Boolean(section) || openWork >= 0;
 
@@ -498,20 +576,11 @@ export function Museum3D({
         hash === "collection" ||
         hash === "about" ||
         hash === "services" ||
-        hash === "journal" ||
         hash === "contact" ||
         hash === "accessibility"
       ) {
         releaseIfWork();
         setSection(hash);
-        setArticleIndex(-1);
-      } else if (hash.startsWith("journal/")) {
-        releaseIfWork();
-        setSection("journal");
-        const idx = journalRef.current.findIndex(
-          (p) => p.slug === hash.slice(8),
-        );
-        setArticleIndex(idx);
       } else if (hash.startsWith("work/")) {
         const idx = worksRef.current.findIndex(
           (w) => w.slug === hash.slice(5),
@@ -552,56 +621,59 @@ export function Museum3D({
   // Initialize WebGL2 museum stage & pointer/wheel/touch/keyboard interactions
   const worksKey = useMemo(
     () =>
-      JSON.stringify(
+      JSON.stringify([
         works.map((w) => [imageSrc(w.image), w.title, w.discipline, w.year]),
-      ),
-    [works],
+        config.rooms,
+        config.epochs?.map((ep) => [ep.id, ep.range, ep.title, ep.accent, ep.surface]),
+      ]),
+    [works, config.rooms, config.epochs],
   );
 
   useEffect(() => {
     if (prefs.liteMode) {
-      setReady(true);
+      setSceneReady(true);
       return;
     }
     const canvas = canvasRef.current;
     const stage = stageRef.current;
     if (!canvas || !stage) return;
 
+    const cfg = configRef.current;
     const computedFont =
       getComputedStyle(stage).fontFamily ||
       "Geist, Inter, Helvetica, Arial, sans-serif";
 
     const ctrl = createWebGLMuseum(canvas, {
-      theme: config.theme,
+      theme: cfg.theme,
       projects: worksRef.current.map((w) => ({
         image: imageSrc(w.image),
         title: w.title,
         discipline: w.discipline,
         year: w.year,
       })),
-      wall: colors.wall,
-      floor: colors.floor,
-      stone: colors.stone,
-      frame: colors.frame,
-      accent: colors.accent,
-      ink: colors.ink,
-      mount: config.theme === "futuristic" ? "#E4ECFA" : colors.paper,
-      rooms: config.rooms,
-      epochs: config.epochs,
-      closing: config.closing,
+      wall: cfg.colors.wall,
+      floor: cfg.colors.floor,
+      stone: cfg.colors.stone,
+      frame: cfg.colors.frame,
+      accent: cfg.colors.accent,
+      ink: cfg.colors.ink,
+      mount: cfg.theme === "futuristic" ? "#E4ECFA" : cfg.colors.paper,
+      rooms: cfg.rooms,
+      epochs: cfg.epochs,
+      closing: cfg.closing,
       fontFamily: computedFont,
-      onReady: () => setReady(true),
+      onReady: () => setSceneReady(true),
       onActive: (idx) => {
-        setActiveWork(idx);
+        setActiveWork((prev) => (prev === idx ? prev : idx));
         if (idx >= 0) {
-          setCardWork(idx);
+          setCardWork((prev) => (prev === idx ? prev : idx));
           onActiveWorkChangeRef.current?.(worksRef.current[idx] ?? null, idx);
         } else {
           onActiveWorkChangeRef.current?.(null, idx);
         }
       },
       onRoomChange: (roomIdx) => {
-        setActiveRoom(roomIdx);
+        setActiveRoom((prev) => (prev === roomIdx ? prev : roomIdx));
         ambientRef.current.setEpoch(roomIdx);
         if (allowRoomToastRef.current && prevRoomRef.current !== roomIdx) {
           setRoomToast(roomIdx);
@@ -624,7 +696,7 @@ export function Museum3D({
 
     if (!ctrl) {
       setFallbackMode(true);
-      setReady(true);
+      setSceneReady(true);
       return;
     }
 
@@ -645,21 +717,23 @@ export function Museum3D({
       const slug = window.location.hash.slice(6);
       const idx = worksRef.current.findIndex((w) => w.slug === slug);
       if (idx >= 0) {
-        window.setTimeout(() => openWorkDetail(idx, null, true), 300);
+        window.setTimeout(() => openWorkDetailRef.current(idx, null, true), 300);
       }
     } else if (window.location.hash.startsWith("#epoch/")) {
       const epId = window.location.hash.slice(7);
-      const epIdx = (config.epochs ?? []).findIndex((ep) => ep.id === epId);
+      const epIdx = (cfg.epochs ?? []).findIndex((ep) => ep.id === epId);
       if (epIdx >= 0) {
         allowRoomToastRef.current = true;
         window.setTimeout(() => ctrl.goToRoom(epIdx), 250);
       }
     }
 
-    const wheelSpeed = 0.0145 * (config.walkSpeed || 1);
+    const wheelSpeed = 0.0145 * (cfg.walkSpeed || 1);
     let touchLastY = 0;
     let touchLastX = 0;
     let touchMoved = 0;
+    let touchOnCanvas = false;
+    let lastTouchEndTime = 0;
     let pointerDown = false;
     let downX = 0;
     let downY = 0;
@@ -678,7 +752,7 @@ export function Museum3D({
       if (now - prevTime > 140 || sign !== prevSign || mag > prevDelta * 1.1 + 1) {
         streak = 0;
         isMomentum = false;
-      } else if (mag < prevDelta && ++streak >= 6) {
+      } else if (mag <= prevDelta && ++streak >= 5) {
         isMomentum = true;
       }
       prevDelta = mag;
@@ -688,10 +762,15 @@ export function Museum3D({
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (openWorkRef.current >= 0 || sectionRef.current) return;
+      if (openWorkRef.current >= 0 || sectionRef.current || e.target !== canvas) {
+        return;
+      }
       e.preventDefault();
-      const px = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
-      ctrl.nudge(px * wheelSpeed * (checkTrackpadTail(e.deltaY) ? 0.22 : 1));
+      setAutoTour(false);
+      const rawPx =
+        e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 120 : 1);
+      const px = Math.max(-90, Math.min(90, rawPx));
+      ctrl.nudge(px * wheelSpeed * (checkTrackpadTail(e.deltaY) ? 0.2 : 1));
     };
 
     let gestureMode: "" | "walk" | "look" | "none" = "";
@@ -701,6 +780,12 @@ export function Museum3D({
     let swipeVel = 0;
 
     const onTouchStart = (e: TouchEvent) => {
+      if (e.target !== canvas) {
+        touchOnCanvas = false;
+        gestureMode = "none";
+        return;
+      }
+      touchOnCanvas = true;
       const t = e.touches[0];
       if (!t) return;
       touchLastY = touchStartY = t.clientY;
@@ -713,7 +798,9 @@ export function Museum3D({
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      if (openWorkRef.current >= 0 || sectionRef.current) return;
+      if (!touchOnCanvas || openWorkRef.current >= 0 || sectionRef.current) {
+        return;
+      }
       e.preventDefault();
       if (e.touches.length > 1) {
         gestureMode = "none";
@@ -725,19 +812,20 @@ export function Museum3D({
       const cx = t.clientX;
       const now = performance.now();
       touchMoved += Math.abs(touchLastY - cy) + Math.abs(touchLastX - cx);
-      if (!gestureMode && Math.hypot(cx - touchStartX, cy - touchStartY) > 7) {
+      if (!gestureMode && Math.hypot(cx - touchStartX, cy - touchStartY) > 10) {
         gestureMode =
-          Math.abs(cx - touchStartX) > Math.abs(cy - touchStartY) * 1.25
+          Math.abs(cx - touchStartX) > Math.abs(cy - touchStartY) * 1.2
             ? "look"
             : "walk";
       }
       if (gestureMode === "walk") {
-        const delta = (touchLastY - cy) * wheelSpeed * 3.4;
-        ctrl.nudge(delta, false, 3.6);
-        const dtSec = Math.max(0.008, (now - touchLastTime) / 1000);
+        setAutoTour(false);
+        const delta = Math.max(-1.6, Math.min(1.6, (touchLastY - cy) * wheelSpeed * 2.8));
+        ctrl.nudge(delta, false, 2.4);
+        const dtSec = Math.max(0.016, (now - touchLastTime) / 1000);
         swipeVel = swipeVel * 0.65 + (delta / dtSec) * 0.35;
       } else if (gestureMode === "look") {
-        ctrl.look((touchLastX - cx) * -0.0036, 0);
+        ctrl.look((touchLastX - cx) * -0.0042, (touchLastY - cy) * 0.0018);
       }
       touchLastY = cy;
       touchLastX = cx;
@@ -746,17 +834,21 @@ export function Museum3D({
 
     const onTouchEnd = (e: TouchEvent) => {
       if (e.touches.length) return;
-      const recent = performance.now() - touchLastTime < 90;
+      lastTouchEndTime = performance.now();
+      const recent = lastTouchEndTime - touchLastTime < 65;
       if (
+        touchOnCanvas &&
         e.type === "touchend" &&
         gestureMode === "walk" &&
+        touchMoved > 28 &&
         recent &&
-        Math.abs(swipeVel) > 1.2 &&
+        Math.abs(swipeVel) > 1.8 &&
         openWorkRef.current < 0 &&
         !sectionRef.current
       ) {
-        ctrl.fling(swipeVel * 0.75);
+        ctrl.fling(Math.max(-2.6, Math.min(2.6, swipeVel * 0.45)));
       }
+      touchOnCanvas = false;
       gestureMode = "";
       swipeVel = 0;
     };
@@ -817,8 +909,9 @@ export function Museum3D({
       const ny = 1 - ((e.clientY - rect.top) / rect.height) * 2;
       const hit = ctrl.pick(nx, ny);
       if (hit >= 0) {
+        setAutoTour(false);
         ambientRef.current.playSelectCue();
-        openWorkDetail(hit);
+        openWorkDetailRef.current(hit);
         return;
       }
       const doorHit = ctrl.pickDoor(nx, ny);
@@ -828,15 +921,24 @@ export function Museum3D({
         ctrl.openDoor(doorHit);
         return;
       }
-      ctrl.walkTo(nx, ny);
+      // On touch devices (or while on the entrance screen), taps open exhibits/doors only
+      // so resting or casual screen taps never launch an unexpected long walk across rooms.
+      const isCoarseTouch =
+        performance.now() - lastTouchEndTime < 650 ||
+        (typeof matchMedia !== "undefined" &&
+          matchMedia("(hover: none) and (pointer: coarse)").matches);
+      if (!isCoarseTouch && ctrl.position() >= 0.8) {
+        setAutoTour(false);
+        ctrl.walkTo(nx, ny);
+      }
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.altKey && e.key.toLowerCase() === "a") {
         e.preventDefault();
         setShowShortcuts(false);
-        if (sectionRef.current === "accessibility") closeSheet();
-        else openSection("accessibility", e.target as HTMLElement | null);
+        if (sectionRef.current === "accessibility") closeSheetRef.current();
+        else openSectionRef.current("accessibility", e.target as HTMLElement | null);
         return;
       }
       if (e.key === "?" || (e.key === "/" && e.shiftKey)) {
@@ -850,16 +952,13 @@ export function Museum3D({
         return;
       }
       if (sectionRef.current && openWorkRef.current < 0) {
-        if (e.key === "Escape") {
-          if (articleRef.current >= 0) leaveArticle();
-          else closeSheet();
-        }
+        if (e.key === "Escape") closeSheetRef.current();
         return;
       }
       if (openWorkRef.current >= 0) {
-        if (e.key === "Escape") closeSheet();
-        else if (e.key === "ArrowRight") stepOpenWork(1);
-        else if (e.key === "ArrowLeft") stepOpenWork(-1);
+        if (e.key === "Escape") closeSheetRef.current();
+        else if (e.key === "ArrowRight") stepOpenWorkRef.current(1);
+        else if (e.key === "ArrowLeft") stepOpenWorkRef.current(-1);
         return;
       }
 
@@ -877,9 +976,11 @@ export function Museum3D({
 
       if (key === "ArrowLeft") {
         e.preventDefault();
+        setAutoTour(false);
         ctrl.stepWork(-1);
       } else if (key === "ArrowRight") {
         e.preventDefault();
+        setAutoTour(false);
         ctrl.stepWork(1);
       } else if (key === "a") {
         e.preventDefault();
@@ -889,6 +990,7 @@ export function Museum3D({
         ctrl.look(-0.14, 0);
       } else if (e.key === " " && tag !== "BUTTON" && tag !== "A") {
         e.preventDefault();
+        setAutoTour(false);
         ctrl.nudge(e.shiftKey ? -8 : 8, true);
       } else if (key === "m") {
         e.preventDefault();
@@ -902,12 +1004,15 @@ export function Museum3D({
         ctrl.goToRoom(Number(key) - 1);
       } else if (e.key === "Home") {
         e.preventDefault();
+        setAutoTour(false);
         ctrl.goToStart();
       } else if (e.key === "End") {
         e.preventDefault();
+        setAutoTour(false);
         ctrl.goToEnd();
       } else if (walkSteps[key] !== undefined) {
         e.preventDefault();
+        setAutoTour(false);
         ctrl.nudge(walkSteps[key], Math.abs(walkSteps[key]) > 2);
       }
     };
@@ -946,39 +1051,21 @@ export function Museum3D({
     colors.accent,
     colors.ink,
     colors.paper,
-    config.rooms,
-    config.epochs,
     config.closing,
     config.walkSpeed,
     config.theme,
     prefs.liteMode,
     prefs.language,
-    openWorkDetail,
-    openSection,
-    leaveArticle,
-    closeSheet,
-    stepOpenWork,
   ]);
 
-  // Auto-guided tour for motor/elderly/child accessibility
+  // Reset automated tour tracking when paused or stopped
   useEffect(() => {
-    if (!autoTour || prefs.liteMode || drawerOpen) return;
-    const timer = window.setInterval(() => {
-      const ctrl = controllerRef.current;
-      if (!ctrl) return;
-      if (activeWork < 0) {
-        ctrl.goTo(0);
-        return;
-      }
-      const nextIdx = activeWork + 1;
-      if (nextIdx >= works.length) {
-        setAutoTour(false);
-        return;
-      }
-      ctrl.goTo(nextIdx);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, [autoTour, prefs.liteMode, drawerOpen, activeWork, works.length]);
+    if (!autoTour) {
+      tourOpenedIdxRef.current = -1;
+      tourOpenedSheetRef.current = false;
+      tourClosingRef.current = false;
+    }
+  }, [autoTour]);
 
   // Sync live shader reduced-motion state
   useEffect(() => {
@@ -1002,7 +1089,7 @@ export function Museum3D({
     const text = prefs.simpleLanguage
       ? `${w.title}. ${w.year}. ${summary}`
       : [w.title, w.year, summary, w.brief, w.idea, w.result].filter(Boolean).join(" ");
-    speech.speak(text, prefs.language, `auto-${w.id}`);
+    speechRef.current.speak(text, prefs.language, `auto-${w.id}`);
   }, [
     prefs.autoRead,
     prefs.liteMode,
@@ -1011,7 +1098,6 @@ export function Museum3D({
     drawerOpen,
     activeWork,
     works,
-    speech,
   ]);
 
   const handleFormSubmit = async (e: FormEvent) => {
@@ -1062,7 +1148,6 @@ export function Museum3D({
       ["collection", labels.collection],
       ["about", labels.about],
       ["services", labels.services],
-      ["journal", labels.journal],
       ["contact", labels.contact],
     ];
 
@@ -1112,6 +1197,80 @@ export function Museum3D({
     [prefs.simpleLanguage],
   );
 
+  // Auto-guided tour ("Visites guidées"): walks to each statue, opens its description drawer,
+  // narrates aloud, closes the drawer when done, and advances smoothly to the next statue.
+  useEffect(() => {
+    if (!autoTour || prefs.liteMode) return;
+    const ctrl = controllerRef.current;
+
+    // Phase B: Description drawer opened by the tour — wait for narration to finish, then advance
+    if (drawerOpen) {
+      if (!tourOpenedSheetRef.current || openWork < 0) return;
+      if (speech.isSpeaking) return;
+      const closeTimer = window.setTimeout(() => {
+        const nextIdx = tourOpenedIdxRef.current + 1;
+        tourOpenedSheetRef.current = false;
+        tourClosingRef.current = true;
+        queuedActionRef.current = () => {
+          tourClosingRef.current = false;
+          if (nextIdx < works.length) {
+            controllerRef.current?.goTo(nextIdx);
+          } else {
+            setAutoTour(false);
+          }
+        };
+        closeSheetRef.current();
+      }, 1500);
+      return () => window.clearTimeout(closeTimer);
+    }
+
+    // Phase A: Walking in 3D museum — approach first statue or open description upon arrival
+    if (activeWork < 0) {
+      const startTimer = window.setTimeout(() => {
+        if (works.length) ctrl?.goTo(0);
+      }, 650);
+      return () => window.clearTimeout(startTimer);
+    }
+
+    if (activeWork !== tourOpenedIdxRef.current) {
+      const w = works[activeWork];
+      if (!w) return;
+      const openTimer = window.setTimeout(() => {
+        tourOpenedIdxRef.current = activeWork;
+        tourOpenedSheetRef.current = true;
+        openWorkDetailRef.current(activeWork);
+        speechRef.current.speak(buildWorkSpeechText(w), prefs.language, `tour-${w.id}`);
+      }, 950);
+      return () => window.clearTimeout(openTimer);
+    }
+  }, [
+    autoTour,
+    prefs.liteMode,
+    prefs.language,
+    drawerOpen,
+    openWork,
+    activeWork,
+    works,
+    speech.isSpeaking,
+    buildWorkSpeechText,
+  ]);
+
+  // Restart active audio-guide narration seamlessly in the newly selected language
+  useEffect(() => {
+    const pendingId = resumeLangSpeechRef.current;
+    if (!pendingId) return;
+    resumeLangSpeechRef.current = null;
+    if (pendingId === "dock-intro") {
+      speechRef.current.speak(`${config.heading}. ${config.intro}`, prefs.language, pendingId);
+      return;
+    }
+    const prefixMatch = /^(work|dock|lite|auto|tour)-(.+)$/.exec(pendingId);
+    const workId = prefixMatch?.[2];
+    const targetWork = workId ? works.find((w) => w.id === workId) : null;
+    if (!targetWork) return;
+    speechRef.current.speak(buildWorkSpeechText(targetWork), prefs.language, pendingId);
+  }, [prefs.language, works, config.heading, config.intro, buildWorkSpeechText]);
+
   const liveAnnouncement =
     activeWork >= 0 && works[activeWork]
       ? a11y.roomAnnounce(
@@ -1132,11 +1291,9 @@ export function Museum3D({
           ? labels.about
           : section === "services"
             ? labels.services
-            : section === "journal"
-              ? labels.journal
-              : section === "contact"
-                ? labels.contact
-                : labels.menu;
+            : section === "contact"
+              ? labels.contact
+              : labels.menu;
 
   const headerEl = (
     <header
@@ -1276,12 +1433,16 @@ export function Museum3D({
           prefs={prefs}
           strings={a11y}
           onUpdate={updatePrefs}
-          onReset={resetPrefs}
-          onStartAutoTour={() => {
-            closeSheet();
-            setAutoTour(true);
-            if (!prefs.liteMode && activeWork < 0 && works.length) {
-              controllerRef.current?.goTo(0);
+          autoTour={autoTour}
+          onToggleAutoTour={() => {
+            if (autoTour) {
+              setAutoTour(false);
+            } else {
+              closeSheet();
+              setAutoTour(true);
+              if (!prefs.liteMode && activeWork < 0 && works.length) {
+                controllerRef.current?.goTo(0);
+              }
             }
           }}
           accentColor={colors.accent}
@@ -1300,7 +1461,10 @@ export function Museum3D({
           ? openWorkItem.simpleDescription
           : openWorkItem.description;
       const speechId = `work-${openWorkItem.id}`;
-      const isReadingThis = speech.isSpeaking && speech.activeId === speechId;
+      const tourSpeechId = `tour-${openWorkItem.id}`;
+      const isReadingThis =
+        speech.isSpeaking &&
+        (speech.activeId === speechId || speech.activeId === tourSpeechId);
 
       const storySections = [
         [labels.brief, openWorkItem.brief],
@@ -1333,25 +1497,43 @@ export function Museum3D({
           {openWorkItem.badge && (
             <span className={styles.badge}>{openWorkItem.badge}</span>
           )}
-          <button
-            type="button"
-            className={styles.audioAction}
-            aria-pressed={isReadingThis}
-            onClick={() =>
-              speech.toggle(
-                buildWorkSpeechText(openWorkItem),
-                prefs.language,
-                speechId,
-              )
-            }
-          >
-            {isReadingThis ? (
-              <VolumeX size={16} strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Volume2 size={16} strokeWidth={1.75} aria-hidden="true" />
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+            <button
+              type="button"
+              className={styles.audioAction}
+              aria-pressed={isReadingThis}
+              onClick={() =>
+                speech.toggle(
+                  buildWorkSpeechText(openWorkItem),
+                  prefs.language,
+                  speech.activeId === tourSpeechId ? tourSpeechId : speechId,
+                )
+              }
+            >
+              {isReadingThis ? (
+                <VolumeX size={16} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Volume2 size={16} strokeWidth={1.75} aria-hidden="true" />
+              )}
+              <span>{isReadingThis ? a11y.stopListening : a11y.listen}</span>
+            </button>
+            {autoTour && (
+              <button
+                type="button"
+                className={styles.audioAction}
+                aria-pressed="true"
+                onClick={() => {
+                  setAutoTour(false);
+                  if (speech.activeId?.startsWith("tour-")) {
+                    speech.stop();
+                  }
+                }}
+              >
+                <Pause size={15} strokeWidth={1.75} aria-hidden="true" />
+                <span>{a11y.autoTourStop}</span>
+              </button>
             )}
-            <span>{isReadingThis ? a11y.stopListening : a11y.listen}</span>
-          </button>
+          </div>
           {prefs.simpleLanguage && (
             <p className={styles.simpleBanner}>
               <Sparkles size={15} strokeWidth={1.75} aria-hidden="true" />
@@ -1516,6 +1698,47 @@ export function Museum3D({
               </li>
             ))}
           </ul>
+
+          <section className={styles.ephemeralSection} aria-label={a11y.ephemeralHeading}>
+            <div className={styles.ephemeralHeader}>
+              <div>
+                <span className={styles.ephemeralBadge}>{a11y.ephemeralBadge}</span>
+                <h3>{a11y.ephemeralHeading}</h3>
+              </div>
+              <button
+                type="button"
+                className={styles.ephemeralCta}
+                style={{
+                  background: colors.primary,
+                  color: colors.primaryInk,
+                }}
+                onClick={(e) => openSection("contact", e.currentTarget)}
+              >
+                {a11y.ephemeralCta}
+              </button>
+            </div>
+            <p className={styles.ephemeralIntro}>{a11y.ephemeralIntro}</p>
+            <ul className={styles.ephemeralList}>
+              {a11y.ephemeralItems.map((item) => (
+                <li key={item.title} className={styles.ephemeralCard}>
+                  <div className={styles.ephemeralCardTop}>
+                    <strong>{item.title}</strong>
+                    <span>{item.tag}</span>
+                  </div>
+                  <p>{item.summary}</p>
+                </li>
+              ))}
+              {contributions.map((entry) => (
+                <li key={entry.id} className={styles.ephemeralCard}>
+                  <div className={styles.ephemeralCardTop}>
+                    <strong>{entry.name}</strong>
+                    <span>{a11y.ephemeralBadge} · {entry.createdAt}</span>
+                  </div>
+                  <p>{entry.project}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
         </>
       );
     }
@@ -1591,78 +1814,6 @@ export function Museum3D({
           >
             {config.services.ctaLabel}
           </button>
-        </>
-      );
-    }
-
-    if (section === "journal") {
-      const post = articleIndex >= 0 ? config.journal[articleIndex] : null;
-      if (post) {
-        return (
-          <>
-            <button
-              type="button"
-              className={`${styles.link} ${styles.back}`}
-              style={{ color: colors.ink }}
-              onClick={leaveArticle}
-            >
-              {labels.journalBack}
-            </button>
-            <h2>{post.title}</h2>
-            <span className={styles.date}>{post.date}</span>
-            {post.image && (
-              <div className={styles.fig}>
-                <img
-                  src={imageSrc(post.image)}
-                  srcSet={imageSrcSet(post.image)}
-                  sizes="(max-width: 809px) 100vw, 42vw"
-                  alt={imageAlt(post.image, post.title)}
-                />
-              </div>
-            )}
-            <div className={styles.text}>
-              {post.body
-                .split(/\n\s*\n/)
-                .filter(Boolean)
-                .map((para, idx) => (
-                  <p key={idx}>{para}</p>
-                ))}
-            </div>
-          </>
-        );
-      }
-
-      return (
-        <>
-          <h2>{labels.journalHeading}</h2>
-          <p className={styles.lead}>{labels.journalIntro}</p>
-          <ul className={styles.posts}>
-            {config.journal.map((item, idx) => (
-              <li key={item.id || idx}>
-                <button
-                  type="button"
-                  style={{ color: colors.ink }}
-                  onClick={() => openArticle(idx)}
-                >
-                  {item.image && (
-                    <img
-                      src={imageSrc(item.image)}
-                      srcSet={imageSrcSet(item.image)}
-                      sizes="120px"
-                      loading="lazy"
-                      decoding="async"
-                      alt=""
-                    />
-                  )}
-                  <span>
-                    <strong>{item.title}</strong>
-                    <small>{item.date}</small>
-                    <i>{item.excerpt}</i>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
         </>
       );
     }
@@ -1824,7 +1975,7 @@ export function Museum3D({
         >
           <div
             className={styles.page}
-            key={`${section ?? "work"}-${openWork}-${articleIndex}`}
+            key={`${section ?? "work"}-${openWork}`}
           >
             {renderDrawerBody()}
           </div>
@@ -2017,10 +2168,132 @@ export function Museum3D({
 
         <div
           className={ready ? `${styles.load} ${styles.loaded}` : styles.load}
-          aria-hidden="true"
-          style={{ background: colors.floor }}
+          role={ready ? undefined : "status"}
+          aria-live="polite"
+          aria-hidden={ready || undefined}
+          inert={ready || undefined}
         >
-          <i style={{ background: isFuturistic ? colors.accent : colors.ink }} />
+          {/* Monumental obsidian-gold split museum doors that glide apart on reveal */}
+          <div className={styles.loadDoorLeft} aria-hidden="true">
+            <div className={styles.loadDoorBezel} />
+          </div>
+          <div className={styles.loadDoorRight} aria-hidden="true">
+            <div className={styles.loadDoorBezel} />
+          </div>
+          <div className={styles.loadSeam} aria-hidden="true" />
+          <div className={styles.loadAmbient} aria-hidden="true" />
+          <div className={styles.loadDust} aria-hidden="true" />
+
+          <div className={styles.loadCard}>
+            <div className={styles.loadDial} aria-hidden="true">
+              {/* Precision brass astrolabe rings & degree markings */}
+              <svg
+                className={styles.loadAstrolabeOuter}
+                viewBox="0 0 360 360"
+                fill="none"
+              >
+                <circle
+                  cx="180"
+                  cy="180"
+                  r="170"
+                  stroke="rgba(244,202,94,0.26)"
+                  strokeWidth="1"
+                  strokeDasharray="2 10"
+                />
+                <circle
+                  cx="180"
+                  cy="180"
+                  r="156"
+                  stroke="rgba(94,234,212,0.18)"
+                  strokeWidth="0.8"
+                />
+                <path
+                  d="M180 4 L183 14 L180 20 L177 14 Z M180 356 L183 346 L180 340 L177 346 Z M4 180 L14 177 L20 180 L14 183 Z M356 180 L346 177 L340 180 L346 183 Z"
+                  fill="#F4CA5E"
+                  opacity="0.72"
+                />
+              </svg>
+              <svg
+                className={styles.loadAstrolabeInner}
+                viewBox="0 0 360 360"
+                fill="none"
+              >
+                <ellipse
+                  cx="180"
+                  cy="180"
+                  rx="162"
+                  ry="98"
+                  transform="rotate(-22 180 180)"
+                  stroke="rgba(244,202,94,0.34)"
+                  strokeWidth="1.1"
+                />
+                <ellipse
+                  cx="180"
+                  cy="180"
+                  rx="162"
+                  ry="98"
+                  transform="rotate(38 180 180)"
+                  stroke="rgba(56,189,248,0.24)"
+                  strokeWidth="0.9"
+                  strokeDasharray="6 6"
+                />
+              </svg>
+
+              <div className={styles.loadPortal}>
+                <div className={styles.loadOrbit} />
+                <div className={styles.loadArch}>
+                  <img
+                    src="/logo.png"
+                    alt={config.brand}
+                    className={styles.loadLogo}
+                  />
+                  <span className={styles.loadDivider} />
+                  <span className={styles.loadSubtitle}>{config.heading}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 4-epoch lit chronometer milestone bar */}
+            <div className={styles.loadTimeline} aria-hidden="true">
+              {["2006", "2016", "2026", "2036", "2046"].map((yr, idx) => {
+                const threshold = idx * 24;
+                const lit = loadProgress >= threshold;
+                return (
+                  <span
+                    key={yr}
+                    className={
+                      lit
+                        ? `${styles.loadNode} ${styles.loadNodeLit}`
+                        : styles.loadNode
+                    }
+                  >
+                    <i />
+                    <small>{yr}</small>
+                  </span>
+                );
+              })}
+            </div>
+
+            <div className={styles.loadTrack} aria-hidden="true">
+              <div
+                className={styles.loadFill}
+                style={{ transform: `scaleX(${loadProgress / 100})` }}
+              />
+            </div>
+
+            <div className={styles.loadMeta}>
+              <span className={styles.loadStage}>
+                {loadProgress < 42
+                  ? a11y.loadingStages[0]
+                  : loadProgress < 92
+                    ? a11y.loadingStages[1]
+                    : a11y.loadingStages[2]}
+              </span>
+              <span className={styles.loadPct} aria-label={a11y.loadingLabel}>
+                {loadProgress}%
+              </span>
+            </div>
+          </div>
         </div>
 
         {headerEl}
@@ -2293,6 +2566,8 @@ export function Museum3D({
                   const next = !prev;
                   if (next && activeWork < 0 && works.length) {
                     controllerRef.current?.goTo(0);
+                  } else if (!next) {
+                    controllerRef.current?.hold();
                   }
                   return next;
                 });
@@ -2359,7 +2634,7 @@ export function Museum3D({
             )}
             <button
               type="button"
-              className={styles.dockBtn}
+              className={`${styles.dockBtn} ${styles.shortcutsBtn}`}
               aria-expanded={showShortcuts}
               onClick={() => setShowShortcuts((prev) => !prev)}
             >

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const links = [
   { href: "/", label: "Visiter le musée" },
-  { href: "/docs", label: "Guide du projet" },
+  { href: "/docs", label: "Guide du visiteur" },
   { href: "/terms", label: "Conditions d'utilisation" },
   { href: "/privacy", label: "Confidentialité" },
 ];

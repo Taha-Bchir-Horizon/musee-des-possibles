@@ -4,38 +4,35 @@ import { MarketingArticle } from "@/components/common/marketing-article";
 export const metadata: Metadata = {
   title: "Confidentialité",
   description:
-    "Informations sur les données utilisées par le Musée des possibles.",
+    "Politique de confidentialité et respect des données des visiteurs du Musée des possibles.",
 };
 
 export default function PrivacyPage() {
   return (
     <MarketingArticle
       title="Confidentialité"
-      description="Informations de transparence pour cette version de démonstration."
+      description="Un espace culturel pensé pour préserver votre tranquillité et vos données personnelles."
     >
-      <h2>Ce que fait le site</h2>
+      <h2>Aucune inscription requise</h2>
       <p>
-        Le musée ne propose actuellement ni compte utilisateur, ni formulaire de
-        contact, ni publication de contenu par les visiteurs. Il charge une
-        collection de salles depuis son API et peut afficher une copie locale de
-        démonstration si l'API est indisponible.
+        La visite du Musée des possibles est entièrement libre et anonyme. Vous
+        n'avez pas besoin de créer de compte pour explorer les quatre salles,
+        écouter l'audioguide ou parcourir les œuvres.
       </p>
 
-      <h2>Services techniques</h2>
+      <h2>Préférences enregistrées localement</h2>
       <p>
-        L'hébergement du site et de l'API peut traiter des données techniques
-        nécessaires à la sécurité et au fonctionnement, comme les journaux de
-        requêtes. Les salles éditoriales sont stockées dans MongoDB Atlas. Les
-        visiteurs ne doivent pas transmettre de données personnelles à
-        l'application.
+        Vos réglages d'accessibilité (langue choisie, taille de texte, contraste
+        élevé, sous-titres ou mode 2D) ainsi que les idées déposées dans le
+        carnet de contribution restent enregistrés uniquement sur votre appareil
+        afin d'améliorer votre confort lors de votre prochaine visite.
       </p>
 
-      <h2>Projet étudiant</h2>
+      <h2>Vos droits</h2>
       <p>
-        Cette page décrit le prototype actuel et ne constitue pas une notice
-        juridique exhaustive. Avant toute mise en production publique, l'équipe
-        devra identifier le responsable de traitement, les prestataires, les
-        durées de conservation et les modalités d'exercice des droits.
+        Vous pouvez effacer vos préférences à tout moment directement depuis le
+        panneau <strong>Accessibilité</strong> grâce au bouton de
+        réinitialisation, ou via les paramètres de votre navigateur.
       </p>
     </MarketingArticle>
   );

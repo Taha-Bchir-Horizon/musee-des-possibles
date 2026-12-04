@@ -11,14 +11,14 @@ const exhibitImg = (file: string, alt: string): MuseumImage => ({
 
 export const defaultMuseumConfig: Museum3DConfig = {
   theme: "futuristic",
-  eyebrow: "LA NUIT DE L'INFO 2026 · 20e ÉDITION · 2006 — 2046",
+  eyebrow: "EXPOSITION PERMANENTE · QUATRE ÉPOQUES · 2006 — 2046",
   brand: "Musée des Possibles",
   heading: "Les réussites de l'Humanité",
   intro:
-    "Projetés en 2046 le temps d'un prompt, nous en avons rapporté douze salles d'inventions, de hasards heureux et de futurs désirables.",
+    "De 2006 à 2046, traversez quatre salles immersives dédiées aux inventions, aux découvertes scientifiques et aux futurs que nous pouvons bâtir ensemble.",
   enterLabel: "Entrer dans le musée",
   rooms: [
-    "2006 — 2016 · Révolution Mobile & Tactile",
+    "2006 — 2016 · Smartphones, Inventeurs & Sérendipité",
     "2016 — 2026 · Cloud, Science & IA",
     "2026 — 2036 · Transition Énergie & Villes",
     "2036 — 2046 · Robotique, Santé & Espace",
@@ -27,8 +27,8 @@ export const defaultMuseumConfig: Museum3DConfig = {
     {
       id: "2006-2016",
       range: "2006 — 2016",
-      title: "Révolution Mobile & Tactile",
-      subtitle: "Claviers physiques, essor des smartphones & Internet de poche",
+      title: "Smartphones, Inventeurs & Hasards",
+      subtitle: "Essor mobile, inventeurs Lépine & découvertes par hasard",
       accent: "#F5A623",
       surface: "#DDD6C8",
     },
@@ -108,91 +108,88 @@ export const defaultMuseumConfig: Museum3DConfig = {
     {
       id: "knowledge",
       slug: "le-basculement-tactile",
-      title: "Le basculement tactile",
-      client: "iPhone (2007), App Store & Android (2008)",
+      title: "Smartphones & Révolution Mobile",
+      client: "Du premier tactile à l'accès universel",
       discipline: "Informatique mobile",
-      year: "2006 — 2008",
+      year: "2006 — 2016",
       badge: "Repère historique",
       role: "Rupture fondatrice",
-      materials: "Écran multipoint, écosystèmes d'applications",
-      size: "Industrie mondiale",
-      madeIn: "Cupertino & consortium Android",
+      materials: "Écran multipoint, capteurs, réseaux mobiles",
+      size: "Planétaire",
+      madeIn: "Ateliers & consortiums mondiaux",
       description:
-        "Avant 2007, les claviers physiques régnaient (Nokia, Motorola, BlackBerry) : le tactile multipoint et les magasins d'applications transforment le téléphone en ordinateur de poche.",
+        "Des téléphones à touches aux premiers smartphones multipoints (2007), puis au point de bascule de 2013 et aux modèles abordables de 2016, le téléphone portable rassemble photo, GPS, musique et Internet sur tous les continents.",
       simpleDescription:
-        "En 2007 et 2008, les téléphones à touches sont remplacés par des écrans tactiles avec des applications : le téléphone devient un mini-ordinateur.",
+        "Entre 2006 et 2016, les vieux téléphones à touches ont laissé place aux smartphones tactiles : un seul téléphone réunit appareil photo, carte GPS, musique et accès à Internet.",
       glossary: [
         { term: "Écran multipoint", explanation: "Un écran qui reconnaît plusieurs doigts à la fois pour zoomer ou faire défiler sans clavier." },
+        { term: "Convergence numérique", explanation: "Le fait qu'un seul appareil rassemble musique, appareil photo, carte GPS et Internet." },
       ],
       brief:
-        "Au début des années 2000, les téléphones servent d'abord à téléphoner et envoyer des SMS sur des touches mécaniques.",
-      idea: "L'iPhone lancé en juin 2007, suivi de l'App Store et du premier appareil Android en 2008, ouvre l'ère des plateformes applicatives mobiles.",
+        "Au début des années 2000, les téléphones servent surtout à appeler et envoyer des SMS tandis qu'il faut un appareil séparé pour la photo ou l'orientation.",
+      idea: "Associer l'écran tactile intuitif (2007), des boutiques d'applications ouvertes (2008) et des modèles accessibles partout dès 2013–2016.",
       result:
-        "Des millions de développeurs peuvent créer des outils quotidiens directement accessibles au creux de la main.",
-      image: exhibitImg("01-savoir-partage.jpg", "Le basculement tactile 2006–2008"),
+        "En 2016, l'Internet mobile dépasse l'ordinateur de bureau dans le monde et met cartes, traduction et bibliothèque publique dans la poche de milliards de personnes.",
+      image: exhibitImg("01-savoir-partage.jpg", "L'ordinateur de poche 2006–2016"),
       gallery: [
-        exhibitImg("01-savoir-partage.jpg", "L'interface tactile multipoint"),
-        exhibitImg("02-communs-numeriques.jpg", "Écosystèmes applicatifs"),
+        exhibitImg("01-savoir-partage.jpg", "L'ordinateur de poche 2006–2016"),
       ],
     },
     {
       id: "commons",
-      slug: "le-point-de-bascule-grand-public",
-      title: "Le point de bascule grand public",
-      client: "iPhone 4 & série Samsung Galaxy S",
-      discipline: "Adoption de masse",
-      year: "2010 — 2013",
-      badge: "Repère historique",
-      role: "Tournant commercial",
-      materials: "Réseaux 3G/4G, capteurs haute définition",
-      size: "~50 % d'équipement",
-      madeIn: "Amérique du Nord, Europe, Asie",
+      slug: "concours-lepine-inventeurs-frugaux",
+      title: "Inventions insolites & Concours Lépine",
+      client: "Inventeurs indépendants & ateliers solidaires",
+      discipline: "Ingéniosité & Entraide",
+      year: "2010 — 2014",
+      badge: "Concours Lépine & Makers",
+      role: "Invention frugale",
+      materials: "Mécanique fine, impression 3D solidaire, arômes naturels",
+      size: "Ateliers locaux & réseau ouvert",
+      madeIn: "Paris & fablabs citoyens",
       description:
-        "Portés par l'iPhone 4 et les Galaxy S, les smartphones dépassent les téléphones classiques et atteignent près de 50 % d'adoption vers 2013.",
+        "Des réveils olfactifs salués au Concours Lépine aux prothèses de mains articulées imprimées en 3D et offertes gratuitement aux enfants, inventeurs indépendants et bricoleurs passionnés transforment des idées simples — parfois farfelues — en solutions concrètes.",
       simpleDescription:
-        "Entre 2010 et 2013, presque une personne sur deux en Europe, en Amérique du Nord et en Asie utilise désormais un smartphone plutôt qu'un vieux téléphone à clapet.",
+        "Des inventeurs du quotidien imaginent des objets astucieux et parfois surprenants, comme un réveil par les odeurs ou des mains mécaniques imprimées en 3D offertes aux enfants.",
       glossary: [
-        { term: "Feature phone", explanation: "Un téléphone classique centré sur les appels et SMS, avant l'arrivée des applications modernes." },
+        { term: "Concours Lépine", explanation: "Un célèbre concours d'invention où des créateurs présentent des objets ingénieux pour faciliter la vie de tous les jours." },
+        { term: "Invention frugale", explanation: "Une solution maligne fabriquée avec peu de moyens et des matériaux simples pour rester accessible à chacun." },
       ],
-      brief:
-        "En quelques années seulement, les écrans haute densité et la 3G/4G font basculer le grand public.",
-      idea: "Les gammes emblématiques comme l'iPhone 4 et la série Samsung Galaxy S rendent la photo, la messagerie instantanée et la navigation web fluides partout.",
-      result:
-        "Vers 2013, les ventes mondiales de smartphones dépassent définitivement celles des téléphones traditionnels.",
-      image: exhibitImg("02-communs-numeriques.jpg", "Point de bascule grand public 2010–2013"),
+      brief: "Les idées qui changent la vie ne naissent pas toujours dans de grands laboratoires : elles partent souvent d'une observation attentive du quotidien.",
+      idea: "Réunir la tradition inventive du Concours Lépine et l'entraide des ateliers partagés : horlogerie maligne, objets sensoriels doux et prothèses open source fabriquées localement.",
+      result: "Des milliers de prothèses solidaires distribuées dans le monde et la preuve joyeuse qu'un garage ou un établi peut améliorer le quotidien de tous.",
+      image: exhibitImg("02-communs-numeriques.jpg", "Inventions insolites & Concours Lépine"),
       gallery: [
-        exhibitImg("02-communs-numeriques.jpg", "Croissance des smartphones"),
-        exhibitImg("03-planete-reseau.jpg", "Connectivité mondiale"),
+        exhibitImg("02-communs-numeriques.jpg", "Mécanique ingénieuse & ateliers"),
       ],
     },
     {
       id: "planet",
-      slug: "lubiquite-mondiale-2016",
-      title: "L'ubiquité mondiale",
-      client: "Android accessible & web mobile",
-      discipline: "Société connectée",
-      year: "2014 — 2016",
-      badge: "Repère historique",
-      role: "Transformation globale",
-      materials: "Appareils abordables, GPS, capteurs intégrés",
+      slug: "serendipite-hasards-heureux",
+      title: "Hasards heureux de la science",
+      client: "Chimistes curieux & observateurs attentifs",
+      discipline: "Sérendipité & Découvertes",
+      year: "2012 — 2016",
+      badge: "Hasard fécond",
+      role: "Découverte inattendue",
+      materials: "Enzymes recycleuses, matériaux ultrafins, observation",
       size: "Planétaire",
-      madeIn: "Afrique, Amériques, Asie & Europe",
+      madeIn: "Japon, Europe & réseaux ouverts",
       description:
-        "Les appareils Android abordables accélèrent l'équipement dans les pays émergents : en 2016, le smartphone absorbe baladeur MP3, appareil photo et GPS et dépasse l'ordinateur de bureau.",
+        "De l'enzyme identifiée par hasard près d'un centre de recyclage japonais en 2016 — capable de décomposer le plastique des bouteilles — aux feuillets de graphène isolés avec un simple ruban adhésif, la curiosité transforme les surprises de laboratoire en avancées majeures.",
       simpleDescription:
-        "En 2016, des téléphones accessibles à tous remplacent l'appareil photo, le lecteur MP3 et le GPS, et deviennent la première porte d'entrée vers Internet dans le monde entier.",
+        "Parfois la science avance grâce à une heureuse surprise : en 2016, des chercheurs ont découvert par hasard une minuscule protéine naturelle capable de digérer le plastique pour mieux le recycler.",
       glossary: [
-        { term: "Convergence numérique", explanation: "Le fait qu'un seul appareil rassemble musique, appareil photo, carte GPS et Internet." },
+        { term: "Sérendipité", explanation: "Le fait de découvrir quelque chose d'extraordinaire par hasard alors qu'on cherchait autre chose." },
+        { term: "Enzyme", explanation: "Une minuscule molécule naturelle qui accélère une réaction chimique, par exemple dégrader des déchets plastiques." },
       ],
-      brief:
-        "Longtemps réservé aux appareils haut de gamme, l'accès mobile devait devenir économiquement accessible sur tous les continents.",
-      idea: "L'essor de smartphones Android à bas coût déclenche une adoption majoritaire en Afrique et dans de nombreux pays en développement entre 2013 et 2016.",
-      result:
-        "En 2016, le trafic web mobile dépasse pour la première fois celui des ordinateurs de bureau à l'échelle mondiale.",
-      image: exhibitImg("03-planete-reseau.jpg", "Ubiquité mondiale 2014–2016"),
+      brief: "En recherche comme en atelier, une anomalie ou une erreur de manipulation cache parfois la clé d'un problème réputé insoluble.",
+      idea: "Prendre le temps d'observer l'inattendu : bactéries mangeuses de plastique étudiées en 2016, matériaux isolés au scotch ou mondes lointains repérés par des volontaires.",
+      result: "Le recyclage biologique du plastique prend son essor et rappelle que la curiosité humaine reste notre meilleure boussole face à l'imprévu.",
+      image: exhibitImg("03-planete-reseau.jpg", "Hasards heureux & sérendipité 2012–2016"),
       gallery: [
-        exhibitImg("03-planete-reseau.jpg", "Convergence mobile globale"),
-        exhibitImg("04-science-rassemble.jpg", "Vers le cloud et l'IA"),
+        exhibitImg("03-planete-reseau.jpg", "Sérendipité scientifique"),
+        exhibitImg("04-science-rassemble.jpg", "Vers la science ouverte"),
       ],
     },
     {
@@ -266,7 +263,7 @@ export const defaultMuseumConfig: Museum3DConfig = {
       role: "Tournant actuel",
       materials: "Assistants multimodaux, WCAG AAA, audio-guides",
       size: "Universelle",
-      madeIn: "Campus, studios & Nuit de l'Info",
+      madeIn: "Centres de recherche & créateurs du monde entier",
       description:
         "Les assistants multimodaux et modèles ouverts entrent dans le quotidien tandis que les lois d'accessibilité (EAA 2025) imposent un numérique pensé pour chaque handicap.",
       simpleDescription:
@@ -278,7 +275,7 @@ export const defaultMuseumConfig: Museum3DConfig = {
         "En 2026, la technologie n'est plus jugée uniquement à sa puissance, mais à qui elle inclut ou exclut.",
       idea: "Combiner IA frugale, synthèse vocale, contraste élevé et mode bas débit pour faire de chaque service un bien commun — jusqu'à ce musée.",
       result:
-        "Le tremplin exact depuis lequel la génération de la 20e Nuit de l'Info imagine les vingt prochaines années.",
+        "Une technologie plus ouverte, plus humaine et accessible au plus grand nombre.",
       image: exhibitImg("06-creer-intelligence.jpg", "IA générative et accessibilité 2026"),
       gallery: [
         exhibitImg("06-creer-intelligence.jpg", "Co-création humaine"),
@@ -395,8 +392,7 @@ export const defaultMuseumConfig: Museum3DConfig = {
         "Des campagnes riches en biodiversité qui produisent sainement tout en soulageant le travail humain.",
       image: exhibitImg("10-regenerer-paysages.jpg", "Robotique frugale et régénération"),
       gallery: [
-        exhibitImg("10-regenerer-paysages.jpg", "Écoute bioacoustique"),
-        exhibitImg("05-observation-climat.jpg", "Surveillance écologique"),
+        exhibitImg("10-regenerer-paysages.jpg", "Robotique solaire agricole"),
       ],
     },
     {
@@ -425,8 +421,7 @@ export const defaultMuseumConfig: Museum3DConfig = {
         "Une société où chacun peut être soigné tôt, apprendre sans barrière et participer pleinement.",
       image: exhibitImg("11-education-universelle.jpg", "CRISPR et accessibilité universelle"),
       gallery: [
-        exhibitImg("11-education-universelle.jpg", "Interface universelle"),
-        exhibitImg("01-savoir-partage.jpg", "Savoir ouvert"),
+        exhibitImg("11-education-universelle.jpg", "Interface et médecine accessibles"),
       ],
     },
     {
@@ -449,7 +444,7 @@ export const defaultMuseumConfig: Museum3DConfig = {
         "De l'iPhone de 2007 à 2046, quarante ans montrent que la technologie brille lorsqu'elle sert la coopération plutôt que la fuite en avant.",
       idea: "Faire des avant-postes lunaires des laboratoires de recyclage à 100 % dont chaque innovation profite d'abord aux habitants de la Terre.",
       result:
-        "À vous d'écrire la suite dès cette Nuit de l'Info 2026 : chaque avenir désirable commence par un premier prototype.",
+        "À chacune et chacun d'écrire la suite : chaque avenir désirable commence par un geste concret aujourd'hui.",
       image: exhibitImg("12-avenir-partager.jpg", "Observatoires lunaires et horizon 2046"),
       gallery: [
         exhibitImg("12-avenir-partager.jpg", "Horizon lunaire 2046"),
@@ -461,11 +456,11 @@ export const defaultMuseumConfig: Museum3DConfig = {
     {
       id: "souvenirs-du-futur",
       slug: "souvenirs-du-futur",
-      title: "Avant que les souvenirs ne s'effacent",
-      date: "3 décembre 2026 · 20h00",
+      title: "Garder la mémoire des possibles",
+      date: "Note curatoriale · 2046",
       excerpt:
-        "Pourquoi nous avons vingt heures pour graver ce que nous avons vu en 2046.",
-      body: "En saisissant quelques mots au hasard dans une IA obscure, le temps s'est replié : nous étions en 2046. Les villes respiraient, les réseaux énergétiques coopéraient et la science restait ouverte.\n\nDe retour en 2026 à quelques minutes du coup d'envoi de la 20e édition, ces images s'effacent déjà. Ce musée 3D est notre capsule de mémoire pour ne rien perdre et donner envie de construire la suite.",
+        "Relier les grandes inventions récentes aux sociétés respirables et solidaires de demain.",
+      body: "En observant la trajectoire des quarante dernières et prochaines années, une évidence se dessine : le progrès prend tout son sens lorsqu'il sert la vie quotidienne. Des villes qui respirent, une énergie partagée et une science ouverte à tous ne sont pas de simples rêves.\n\nCe musée réunit douze étapes concrètes pour garder une trace vivante de ce que l'ingéniosité humaine permet déjà — et de ce qu'il reste à bâtir.",
       image: exhibitImg("12-avenir-partager.jpg", "Souvenirs du futur"),
     },
     {
@@ -475,28 +470,28 @@ export const defaultMuseumConfig: Museum3DConfig = {
       date: "Projection 2036",
       excerpt:
         "Comment les pavillons de 2046 utilisent la lumière naturelle, l'ombre et la matière.",
-      body: "Ce qui frappe d'abord en 2046, ce n'est pas la démesure : c'est le calme. Les bâtiments cherchent la lumière zénithale, réemploient la pierre et refroidissent leurs cours grâce au végétal.\n\nLes trois halls de ce musée reprennent cette géométrie courbe où chaque couloir guide le regard vers l'essentiel.",
+      body: "Ce qui frappe d'abord en 2046, ce n'est pas la démesure : c'est le calme. Les bâtiments cherchent la lumière zénithale, réemploient la pierre et refroidissent leurs cours grâce au végétal.\n\nLes quatre salles de ce musée reprennent cette géométrie accueillante où chaque passage guide le regard vers l'essentiel.",
       image: exhibitImg("08-ville-vivante.jpg", "Sobriété lumineuse"),
     },
     {
       id: "le-prompt-de-2046",
       slug: "le-prompt-de-2046",
-      title: "Le prompt qui a ouvert 2046",
-      date: "Nuit de l'Info · 20e édition",
+      title: "L'étincelle des inventeurs",
+      date: "Carnet d'exposition",
       excerpt:
-        "Note technique sur la traversée temporelle et l'art du hasard heureux.",
-      body: "Les grandes découvertes viennent parfois d'inventeurs un peu fous, du concours Lépine ou d'un hasard heureux. Notre visite en 2046 a montré que l'intelligence artificielle la plus utile est celle qui éclaire la décision humaine sans jamais la remplacer.\n\nChaque salle du musée garde une trace de cet équilibre entre audace technique et utilité sociale.",
-      image: exhibitImg("06-creer-intelligence.jpg", "Le prompt de 2046"),
+        "Comment la curiosité humaine et les outils numériques éclairent la décision sans la remplacer.",
+      body: "Les grandes découvertes naissent de la curiosité, de la persévérance et parfois d'un hasard heureux. Notre voyage jusqu'en 2046 montre que les outils les plus précieux sont ceux qui épaulent la créativité humaine et restent compréhensibles par chacun.\n\nChaque salle du musée cultive cet équilibre entre audace scientifique et utilité sociale.",
+      image: exhibitImg("06-creer-intelligence.jpg", "L'étincelle des inventeurs"),
     },
     {
       id: "vingt-ans-didees",
       slug: "vingt-ans-didees",
-      title: "2006 — 2026 — 2046 : vingt ans d'élans",
-      date: "Édition spéciale",
+      title: "2006 — 2026 — 2046 : quarante ans d'élans",
+      date: "Rétrospective",
       excerpt:
-        "Vingt ans de nuits blanches, de défis climatiques et de camaraderie étudiante.",
-      body: "Depuis 2006, des milliers de Nuitudiants se retrouvent pour imaginer des réponses numériques à des enjeux bien réels : accessibilité, climat, santé, éducation.\n\nRegarder vingt ans en arrière donne l'élan pour imaginer vingt ans devant nous.",
-      image: exhibitImg("01-savoir-partage.jpg", "Vingt ans d'idées"),
+        "Quarante ans d'inventions numériques, climatiques et médicales au service du bien commun.",
+      body: "Depuis 2006, chercheurs, artisans, médecins et citoyens imaginent des solutions concrètes à de grands défis : accessibilité, climat, santé, éducation.\n\nRegarder vingt ans en arrière donne l'élan pour dessiner vingt ans devant nous.",
+      image: exhibitImg("01-savoir-partage.jpg", "Quarante ans d'idées"),
     },
   ],
   about: {
@@ -505,11 +500,11 @@ export const defaultMuseumConfig: Museum3DConfig = {
       "Un musée ouvert à toutes et tous pour relier les inventions de 2006–2025 aux futurs désirables de 2046.",
     image: exhibitImg("09-architecture-frugale.jpg", "Pavillon du Musée des Possibles"),
     paragraphs: [
-      "Né pour la 20e édition de la Nuit de l'Info (du jeudi 3 décembre 16h39 au vendredi 4 décembre 8h01), ce musée rassemble des repères historiques réels jusqu'en 2025 et des projections imaginées de 2026 à 2046.",
-      "Conçu en WebGL2 pur sans dépendance lourde, il privilégie la fluidité, la navigation au clavier, au pointeur ou au tactile, et un repli automatique en grille accessible lorsque l'accélération 3D est désactivée.",
+      "Pensé pour tous les publics, ce musée rassemble des repères historiques majeurs jusqu'en 2025 et des projections scientifiques et écologiques imaginées de 2026 à 2046.",
+      "Accessible au clavier, à la souris ou au tactile, il propose un audioguide naturel, des sous-titres en direct, un mode de lecture simplifiée et une vue 2D légère adaptée aux connexions modestes.",
     ],
     facts: [
-      { label: "Événement", value: "La Nuit de l'Info 2026 (20e édition)" },
+      { label: "Exposition", value: "Collection permanente · Musée des Possibles" },
       { label: "Fenêtre temporelle", value: "2006 — 2046 (4 époques de 10 ans)" },
       { label: "Architecture", value: "4 salles thématiques reliées par portes" },
       { label: "Accessibilité", value: "Clavier, audio, sous-titres & repli 2D" },
@@ -540,10 +535,10 @@ export const defaultMuseumConfig: Museum3DConfig = {
       "Quatre salles séparées par des portes temporelles, une pour chaque décennie de 2006 à 2046.",
     items: [
       {
-        title: "Salle I · 2006 — 2016 · Révolution Mobile",
+        title: "Salle I · 2006 — 2016 · Tactile, Inventeurs & Sérendipité",
         price: "Œuvres 01 à 03",
         description:
-          "Des claviers physiques (Nokia, BlackBerry) à l'iPhone 2007, au point de bascule de 2013 (~50 %) et à l'ubiquité Android en 2016.",
+          "De l'écran tactile multipoint et l'accès mobile universel aux inventeurs ingénieux du Concours Lépine et aux découvertes nées d'un hasard heureux.",
       },
       {
         title: "Salle II · 2016 — 2026 · Cloud, Science & IA",
@@ -569,26 +564,26 @@ export const defaultMuseumConfig: Museum3DConfig = {
   contact: {
     heading: "Contribuer au musée",
     intro:
-      "Une invention méconnue, un lauréat du concours Lépine ou une idée de 2046 à exposer ? Laissez une trace avant la fin de la nuit.",
-    nameLabel: "Nom ou équipe",
-    namePlaceholder: "Votre nom / nom d'équipe",
-    emailLabel: "Contact",
-    emailPlaceholder: "equipe@nuitdelinfo.org",
+      "Une invention inspirante, une avancée scientifique ou une idée pour 2046 à partager ? Déposez votre proposition dans le carnet ouvert du musée.",
+    nameLabel: "Nom ou collectif",
+    namePlaceholder: "Votre nom",
+    emailLabel: "Adresse e-mail",
+    emailPlaceholder: "bonjour@musee-des-possibles.org",
     projectLabel: "Réussite ou projection à exposer",
     projectPlaceholder:
       "Décrivez l'invention, la période (2006–2046) et pourquoi elle inspire l'avenir...",
     submitLabel: "Déposer dans l'archive",
-    sendingLabel: "Archivage en cours...",
-    sentLabel: "Souvenir enregistré",
+    sendingLabel: "Enregistrement...",
+    sentLabel: "Contribution enregistrée",
     errorLabel: "Réessayer",
     details: [
-      { label: "Édition", value: "La Nuit de l'Info 2026 — 20e édition" },
-      { label: "Horaires", value: "Jeudi 3 déc. 16h39 → Vendredi 4 déc. 8h01" },
-      { label: "Portail", value: "nuitdelinfo.com" },
+      { label: "Musée", value: "Musée des Possibles · 2006 — 2046" },
+      { label: "Horaires", value: "Visite libre en continu · Ouvert à tous" },
+      { label: "Langues", value: "Français · English · العربية" },
     ],
     social: [
-      { label: "Nuit de l'Info", href: "https://www.nuitdelinfo.com" },
-      { label: "Documentation", href: "/docs" },
+      { label: "Guide du visiteur", href: "/docs" },
+      { label: "Confidentialité", href: "/privacy" },
     ],
   },
 };
