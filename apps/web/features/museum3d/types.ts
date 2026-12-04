@@ -303,6 +303,7 @@ export interface MuseumStageController {
   walkTo: (nx: number, ny: number) => boolean;
   pick: (nx: number, ny: number) => number;
   pickDoor: (nx: number, ny: number) => number;
+  pickSecretVault: (nx: number, ny: number) => boolean;
   focus: (index: number) => Promise<void>;
   setInset: (ratio: number) => void;
   setReducedMotion: (enabled: boolean) => void;

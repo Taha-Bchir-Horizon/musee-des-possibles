@@ -1256,6 +1256,33 @@ export function createWebGLMuseum(
   pushTorusRing(0, 5.15, -90, 0.96, 0.055, 0.85, -0.30, MAT.FIN);
   pushEllipsoid(0, 5.15, -90, 0.38, 0.38, 0.38, MAT.EMIT, 0, 0, 0, 32, 20);
 
+  // Camouflaged architectural pillar in Epoch IV apse corner [3.1, -99.6]:
+  // Blends with MAT.WALL limestone geometry, betrayed only by a recessed dark-bronze seam & pinhole gleam.
+  const SECRET_VAULT_POS: [number, number] = [3.1, -99.6];
+  pushLathe(
+    SECRET_VAULT_POS[0],
+    SECRET_VAULT_POS[1],
+    [
+      [0.60, 0.0],
+      [0.60, 0.14],
+      [0.44, 0.18],
+      [0.42, 0.36],
+      [0.24, 0.44],
+      [0.21, 1.88],
+      [0.16, 2.08],
+      [0.01, 2.14],
+    ],
+    20,
+    MAT.WALL,
+    1,
+    1,
+    0.03,
+    6,
+  );
+  pushTorusRing(SECRET_VAULT_POS[0], 1.28, SECRET_VAULT_POS[1], 0.23, 0.016, 0, 0, MAT.BRONZE);
+  pushTorusRing(SECRET_VAULT_POS[0], 2.26, SECRET_VAULT_POS[1], 0.14, 0.014, 0.36, -0.28, MAT.BRONZE);
+  pushEllipsoid(SECRET_VAULT_POS[0], 2.26, SECRET_VAULT_POS[1], 0.042, 0.056, 0.042, MAT.EMIT, 0, 0, 0, 14, 10);
+
   // Stepped skylight oculi rings
   const oculusProfile: Array<[number, number]> = [
     [1.42, 0],
@@ -2047,6 +2074,10 @@ export function createWebGLMuseum(
       for (const rk of rockColumns) {
         d = Math.min(d, Math.hypot(px - rk[0], pz - rk[1]) - rk[2]);
       }
+      d = Math.min(
+        d,
+        Math.hypot(px - SECRET_VAULT_POS[0], pz - SECRET_VAULT_POS[1]) - 0.72,
+      );
       if (Math.abs(px) > apseCorner.x && pz < apseCorner.z) {
         d = Math.min(
           d,
@@ -3953,6 +3984,15 @@ export function createWebGLMuseum(
     return bestIdx;
   };
 
+  const pickSecretVault = (nx: number, ny: number): boolean => {
+    const { o, d } = screenRay(nx, ny);
+    const t = rayCyl(o, d, [SECRET_VAULT_POS[0], SECRET_VAULT_POS[1], 0.72]);
+    if (t <= 0.4 || t >= 1e8) return false;
+    const hy = o[1] + d[1] * t;
+    if (hy < 0 || hy > 3.25) return false;
+    return !rayOccluded(o, d, t);
+  };
+
   const walkToS = (s: number) => {
     flingVel = 0;
     allowFastStep = false;
@@ -3998,6 +4038,7 @@ export function createWebGLMuseum(
       circles: [
         ...portalColumns,
         ...rockColumns.map((r): [number, number, number] => [r[0], r[1], r[2]]),
+        [SECRET_VAULT_POS[0], SECRET_VAULT_POS[1], 0.72],
       ],
       plinths: plinths.map((p): [number, number, number] => [p[0], p[1], p[2]]),
       doors: doorZs.map((zd, idx) => ({
@@ -4161,6 +4202,7 @@ export function createWebGLMuseum(
     },
     pick,
     pickDoor,
+    pickSecretVault,
     focus(index: number) {
       return new Promise<void>((resolve) => {
         if (!works[index]) {

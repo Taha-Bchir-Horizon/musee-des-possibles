@@ -66,6 +66,13 @@ export interface A11yUiStrings {
   ephemeralIntro: string;
   ephemeralCta: string;
   ephemeralItems: Array<{ title: string; tag: string; summary: string }>;
+  secretWingBadge: string;
+  secretWingTitle: string;
+  secretWingSummary: string;
+  secretWingCta: string;
+  secretWingStageLabels: [string, string, string, string];
+  secretWingStatusLabel: string;
+  secretWingEnteredToast: string;
 }
 
 export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
@@ -160,6 +167,13 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
           "Un litre d'eau purifiée encastré dans un toit diffuse la lumière du jour sans électricité, puis une minuscule batterie solaire éclaire le foyer le soir.",
       },
     ],
+    secretWingBadge: "Archive 2046-B",
+    secretWingTitle: "13 · Dossier [Non classé]",
+    secretWingSummary: "███ · Réserve 2046-B",
+    secretWingCta: "Inspecter l'anomalie 2046-B",
+    secretWingStageLabels: ["2046?", "◇ I/3", "◇ II/3", "◆ III/3"],
+    secretWingStatusLabel: "2046?",
+    secretWingEnteredToast: "Ouverture du Salon Noir · Réserve 2046-B…",
   },
   en: {
     skipToContent: "Skip to museum content",
@@ -252,6 +266,13 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
           "A sealed bottle of clean water set into a roof refracts bright daylight indoors without wiring, paired with a tiny solar cell for evening light.",
       },
     ],
+    secretWingBadge: "Archive 2046-B",
+    secretWingTitle: "13 · Record [Unlisted]",
+    secretWingSummary: "███ · Wing 2046-B",
+    secretWingCta: "Inspect anomaly 2046-B",
+    secretWingStageLabels: ["2046?", "◇ I/3", "◇ II/3", "◆ III/3"],
+    secretWingStatusLabel: "2046?",
+    secretWingEnteredToast: "Decrypting Salon Noir Airlock · Archive 2046-B…",
   },
   ar: {
     skipToContent: "الانتقال مباشرة إلى محتوى المتحف",
@@ -344,6 +365,13 @@ export const a11yStrings: Record<MuseumLanguage, A11yUiStrings> = {
           "زجاجة ماء نقية مثبّتة في السقف تعكس ضوء النهار داخل الغرفة بلا كهرباء، مع خلية شمسية صغيرة لإضاءة المساء.",
       },
     ],
+    secretWingBadge: "أرشيف 2046-B",
+    secretWingTitle: "13 · ملف [غير مصنّف]",
+    secretWingSummary: "███ · الجناح 2046-B",
+    secretWingCta: "فحص الملاحظة 2046-B",
+    secretWingStageLabels: ["2046؟", "◇ 1/3", "◇ 2/3", "◆ 3/3"],
+    secretWingStatusLabel: "2046؟",
+    secretWingEnteredToast: "جارٍ فتح بوابة الرواق الأسود · الأرشيف 2046-B…",
   },
 };
 

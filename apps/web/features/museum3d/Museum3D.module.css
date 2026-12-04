@@ -2968,3 +2968,97 @@
     display: none;
   }
 }
+
+.camoTick i {
+  background: #d4af37 !important;
+  opacity: 0.34;
+  animation: camoTickPulse 4.6s ease-in-out infinite;
+}
+
+.camoTick:hover i,
+.camoTick:focus-visible i {
+  opacity: 1 !important;
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.75);
+}
+
+@keyframes camoTickPulse {
+  0%,
+  72%,
+  100% {
+    opacity: 0.28;
+    transform: scale(1);
+  }
+  84% {
+    opacity: 0.88;
+    transform: scale(1.45);
+  }
+}
+
+.camoRowButton {
+  opacity: 0.76;
+}
+
+.camoRowButton:hover,
+.camoRowButton:focus-visible {
+  opacity: 1;
+}
+
+.camoThumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    #0e1118;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  color: rgba(212, 175, 55, 0.42);
+  transition: border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.camoRowButton:hover .camoThumb,
+.camoRowButton:focus-visible .camoThumb {
+  border-color: rgba(235, 200, 100, 0.65);
+  color: #ebc864;
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.24);
+}
+
+.camoYear {
+  font-family: var(--font-mono), monospace;
+  font-size: 12px !important;
+  letter-spacing: 0.06em;
+  opacity: 0.55 !important;
+}
+
+.vaultPortalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.18), transparent 48%), #06070a;
+  color: #ebc864;
+  font-family: var(--font-mono), monospace;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  animation: vaultOverlayIn 0.28s ease forwards;
+}
+
+@keyframes vaultOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

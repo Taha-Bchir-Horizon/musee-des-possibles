@@ -21,6 +21,7 @@ import {
   EyeOff,
   Headphones,
   History,
+  KeyRound,
   Keyboard,
   Leaf,
   Monitor,
@@ -50,6 +51,8 @@ import { createWebGLMuseum } from "./webgl-museum";
 
 const A11Y_STORAGE_KEY = "museum3d-a11y-prefs-v1";
 const CONTRIBUTIONS_STORAGE_KEY = "museum3d-contributions-v1";
+const CYBER_ESCAPE_URL =
+  "https://nuit-d-info-2026-jobless-baddies-cy.vercel.app/black-gallery";
 
 function EpochIcon({ roomIdx, size = 14 }: { roomIdx: number; size?: number }) {
   if (roomIdx === 0) return <History size={size} strokeWidth={1.9} aria-hidden="true" />;
@@ -104,6 +107,8 @@ export function Museum3D({
   showShortcutsRef.current = showShortcuts;
   const [roomToast, setRoomToast] = useState<number | null>(null);
   const [contributions, setContributions] = useState<MuseumContributionEntry[]>([]);
+  const [vaultEntering, setVaultEntering] = useState(false);
+  const vaultNavTimerRef = useRef<number | null>(null);
 
   const speech = useSpeechGuide();
   const speechRef = useRef(speech);
@@ -156,6 +161,12 @@ export function Museum3D({
     } catch {
       // Ignore storage restrictions
     }
+
+    return () => {
+      if (vaultNavTimerRef.current !== null) {
+        window.clearTimeout(vaultNavTimerRef.current);
+      }
+    };
   }, []);
 
   const resumeLangSpeechRef = useRef<string | null>(null);
@@ -195,6 +206,21 @@ export function Museum3D({
   const works = useMemo(() => config.projects.slice(0, 12), [config.projects]);
   const worksRef = useRef(works);
   worksRef.current = works;
+
+  const enterSecretVault = useCallback(() => {
+    setAutoTour(false);
+    ambientRef.current.playSelectCue();
+    setVaultEntering(true);
+    if (vaultNavTimerRef.current !== null) {
+      window.clearTimeout(vaultNavTimerRef.current);
+    }
+    const delay = reducedMotionRef.current ? 40 : 420;
+    vaultNavTimerRef.current = window.setTimeout(() => {
+      window.location.assign(CYBER_ESCAPE_URL);
+    }, delay);
+  }, []);
+  const enterSecretVaultRef = useRef(enterSecretVault);
+  enterSecretVaultRef.current = enterSecretVault;
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -894,7 +920,9 @@ export function Museum3D({
         ctrl.pointer(nx, ny);
         const overInteractive =
           e.target === canvas &&
-          (ctrl.pick(nx, ny) >= 0 || ctrl.pickDoor(nx, ny) >= 0);
+          (ctrl.pick(nx, ny) >= 0 ||
+            ctrl.pickDoor(nx, ny) >= 0 ||
+            ctrl.pickSecretVault(nx, ny));
         canvas.style.cursor = overInteractive ? "pointer" : "grab";
       }
     };
@@ -919,6 +947,10 @@ export function Museum3D({
         setAutoTour(false);
         ambientRef.current.playSelectCue();
         ctrl.openDoor(doorHit);
+        return;
+      }
+      if (ctrl.pickSecretVault(nx, ny)) {
+        enterSecretVaultRef.current();
         return;
       }
       // On touch devices (or while on the entrance screen), taps open exhibits/doors only
@@ -1697,6 +1729,22 @@ export function Museum3D({
                 </button>
               </li>
             ))}
+            <li key="archive-2046-b">
+              <button
+                type="button"
+                className={styles.camoRowButton}
+                style={{ color: colors.ink }}
+                aria-label={`${a11y.secretWingTitle} — ${a11y.secretWingSummary}`}
+                onClick={enterSecretVault}
+              >
+                <span className={styles.camoThumb} aria-hidden="true">
+                  <KeyRound size={15} strokeWidth={1.6} />
+                </span>
+                <strong>{a11y.secretWingTitle}</strong>
+                <span>{a11y.secretWingSummary}</span>
+                <span className={styles.camoYear}>{a11y.secretWingStatusLabel}</span>
+              </button>
+            </li>
           </ul>
 
           <section className={styles.ephemeralSection} aria-label={a11y.ephemeralHeading}>
@@ -2445,6 +2493,20 @@ export function Museum3D({
                   <i />
                 </button>
               ))}
+              <button
+                key="tick-archive-2046-b"
+                type="button"
+                className={styles.camoTick}
+                aria-label={a11y.secretWingCta}
+                title={a11y.secretWingBadge}
+                style={{
+                  left: `${((13 - -99.6) / 118) * 100}%`,
+                  top: `${((3.1 + 12) / 24) * 100}%`,
+                }}
+                onClick={enterSecretVault}
+              >
+                <i />
+              </button>
             </div>
 
             <div className={styles.track}>
@@ -2722,6 +2784,19 @@ export function Museum3D({
 
         {captionLayer}
         {drawerLayer}
+        {vaultEntering && (
+          <div className={styles.vaultPortalOverlay} role="status" aria-live="polite">
+            <div>
+              <KeyRound
+                size={28}
+                strokeWidth={1.8}
+                aria-hidden="true"
+                style={{ margin: "0 auto 12px", display: "block" }}
+              />
+              <div>{a11y.secretWingEnteredToast}</div>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );
